@@ -12,6 +12,25 @@ _PROTEIN_DELINS_PTC = re.compile(
 )
 
 
+_C_INTERVAL = re.compile(r"^c\.(\d+)([+-]\d+)?_(\d+)([+-]\d+)?")
+
+
+def _crosses_exon_boundary(c_notation: str) -> bool:
+    match = _C_INTERVAL.match(c_notation)
+    if not match:
+        return False
+    start, start_offset, end, end_offset = match.groups()
+    if not start_offset or not end_offset:
+        return True
+    if start == end and start_offset[0] == end_offset[0]:
+        return False
+    return not (
+        int(end) == int(start) + 1
+        and start_offset[0] == "+"
+        and end_offset[0] == "-"
+    )
+
+
 def _delins_protein_type(p_notation: str) -> str:
     """Return the rule-facing type of a coding DNA delins consequence.
 
@@ -59,9 +78,9 @@ def infer_variant_type(c_notation: str, p_notation: str) -> str:
     if "(" in c and "dup" in c:
         return "exon_duplication"
 
-    if "+" in c or "-" in c:
-        match = re.search(r"[+-](\d+)", c)
-        if match and int(match.group(1)) <= 2:
+    if ("+" in c or "-" in c) and not _crosses_exon_boundary(c):
+        offsets = re.findall(r"[+-](\d+)", c)
+        if any(int(offset) <= 2 for offset in offsets):
             return "splice_site"
         return "intronic"
 

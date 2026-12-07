@@ -127,14 +127,6 @@ def evaluate_bp7_rna_variant_context(
         )
         return details
 
-    if variant_type != "missense":
-        details["reason"] = (
-            "ENIGMA permits BP7 Strong (RNA) for in-frame variants outside a "
-            "clinically important functional domain; this variant overlaps "
-            f"{', '.join(domains)}."
-        )
-        return details
-
     details["requires_bs3"] = True
     details["bs3_met"] = _has_calibrated_bs3(base_criteria)
     if details["bs3_met"]:
@@ -142,14 +134,14 @@ def evaluate_bp7_rna_variant_context(
             eligible=True,
             status="eligible",
             reason=(
-                "The missense variant is inside an ENIGMA functional domain and "
+                "The missense/in-frame variant is inside an ENIGMA functional domain and "
                 "BS3 is met by calibrated ENIGMA Table 9 evidence or a complete "
                 "expert review under the same VCEP specifications."
             ),
         )
     else:
         details["reason"] = (
-            "The missense variant is inside an ENIGMA functional domain "
+            "The missense/in-frame variant is inside an ENIGMA functional domain "
             f"({', '.join(domains)}), but BS3 is not met by calibrated ENIGMA "
             "Table 9 evidence or a complete expert review under the same VCEP "
             "specifications. BP7 Strong (RNA) cannot be applied."

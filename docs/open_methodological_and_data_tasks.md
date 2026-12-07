@@ -401,3 +401,27 @@ V české laboratorní kohortě se proto ruší dvě změny zavedené ve verzi 1
 Obě varianty nadále dostávají předvyplněnou RNA revizi. Změna je metodická a
 nepopírá existenci RNA evidence, pouze brání automatickému předpokladu, že leaky
 splicing byl vyloučen.
+
+## 13. BRCA1 c.5468-10_5521dup a oříznuté sekvence v exportu
+
+Kontrola 7. prosince 2026 potvrdila, že interval na `NM_007294.4` zahrnuje
+64 bází: 10 intronových a 54 kódujících. Původní HGVS s připsanou sekvencí má
+48 znaků a obsahuje jen 31 duplikovaných bází. Genomový ALT má také 48 znaků,
+tedy kotvu a 47 vložených bází. Obě zdrojová SQL pole, `aa_change` a `alt`,
+jsou deklarována jako `varchar(48)`. Zkrácení při ukládání nebo exportu je proto
+pravděpodobným vysvětlením nesouladu. Samotný interval zůstal zachovaný a jeho
+úplnou sekvenci lze rekonstruovat z ověřené lokální reference.
+
+ARIANE chybně odvozovala intronový typ pouze z první souřadnice intervalu a
+přidělovala BP4. Oprava rozpoznává interval přes exonovou hranici jako duplikaci.
+Lokální HGVS engine pro ni ponechává `p.?`, takže automatické hodnocení končí
+stavem `protein_consequence_unresolved` před přiřazením kritérií. V uložené sadě
+818 variant se mění typ pouze u této varianty. Historický výsledek 1.9.53 byl
+VUS s BP4 a −1 bodem; laboratorní konsenzus je třída 4.
+
+Model kódující inserce všech 64 rekonstruovaných bází za `c.5521` dává
+`p.(Ser1841ThrfsTer10)`, což odpovídá začátku zdrojového `p.Ser1841fs`.
+Tento model předpokládá zachování všech vložených bází ve zralé mRNA.
+Duplikace zahrnuje také akceptorové místo a skutečný sestřih tímto výpočtem
+není ověřen. Zbývá doložit transkriptový důsledek původní kurace nebo RNA
+výsledek. Zdrojový export ani historické klasifikace se nepřepisují.

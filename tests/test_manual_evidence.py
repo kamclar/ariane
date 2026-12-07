@@ -357,7 +357,7 @@ class ManualStrengthSuggestionTests(unittest.TestCase):
         )
         self.assertIsNone(suggest_strength("BP7_RNA", evidence))
 
-    def test_bp7_rna_domain_missense_requires_table9_bs3(self):
+    def test_bp7_rna_domain_missense_and_inframe_require_table9_bs3(self):
         evidence = {
             "assay_scope": "mrna_only",
             "rna_conclusion": "no_damaging_effect",
@@ -365,14 +365,6 @@ class ManualStrengthSuggestionTests(unittest.TestCase):
             "tissue_or_cell_type": "blood",
             "nmd_assessed": "not_applicable",
         }
-        context = {
-            "gene": "BRCA1",
-            "c_notation": "c.5123C>T",
-            "p_notation": "p.(Ala1708Val)",
-        }
-        self.assertIsNone(
-            suggest_strength("BP7_RNA", evidence, variant_context=context)
-        )
         bs3 = [{
             "name": "BS3",
             "applies": True,
@@ -382,15 +374,34 @@ class ManualStrengthSuggestionTests(unittest.TestCase):
                 "sources": [{"source_id": "enigma-v1.2-table9"}],
             },
         }]
-        self.assertEqual(
-            suggest_strength(
-                "BP7_RNA",
-                evidence,
-                variant_context=context,
-                base_criteria=bs3,
-            ),
-            "Strong",
-        )
+        for c_notation, p_notation in [
+            ("c.5123C>T", "p.(Ala1708Val)"),
+            ("c.4945_4953del", "p.(Arg1649_Ser1651del)"),
+            ("c.5124_5125insGGT", "p.(Ala1708_Val1709insGly)"),
+            ("c.5122_5127delinsGGT", "p.(Ala1708_Val1709delinsGly)"),
+        ]:
+            with self.subTest(c_notation=c_notation):
+                context = {
+                    "gene": "BRCA1",
+                    "c_notation": c_notation,
+                    "p_notation": p_notation,
+                }
+                self.assertIsNone(
+                    suggest_strength("BP7_RNA", evidence, variant_context=context)
+                )
+                self.assertEqual(
+                    suggest_strength(
+                        "BP7_RNA", evidence, variant_context=context, base_criteria=bs3
+                    ),
+                    "Strong",
+                )
+                for invalid_evidence in [
+                    evidence | {"tissue_or_cell_type": ""},
+                    evidence | {"assay_scope": "combined"},
+                ]:
+                    self.assertIsNone(suggest_strength(
+                        "BP7_RNA", invalid_evidence, variant_context=context, base_criteria=bs3
+                    ))
 
     def test_complete_manual_bs3_can_satisfy_bp7_rna_domain_stipulation(self):
         manual_bs3 = {
@@ -420,19 +431,26 @@ class ManualStrengthSuggestionTests(unittest.TestCase):
                 "nmd_assessed": "not_applicable",
             },
         }
-        result = evaluate_manual_evidence(
-            [],
-            [manual_bp7, manual_bs3],
-            {
-                "gene": "BRCA1",
-                "c_notation": "c.5123C>T",
-                "p_notation": "p.(Ala1708Val)",
-            },
-        )
-        applied = {
-            item["code"] for item in result["manual_criteria"] if item["applies"]
-        }
-        self.assertEqual(applied, {"BS3", "BP7_RNA"})
+        for c_notation, p_notation in [
+            ("c.5123C>T", "p.(Ala1708Val)"),
+            ("c.4945_4953del", "p.(Arg1649_Ser1651del)"),
+            ("c.5124_5125insGGT", "p.(Ala1708_Val1709insGly)"),
+            ("c.5122_5127delinsGGT", "p.(Ala1708_Val1709delinsGly)"),
+        ]:
+            with self.subTest(c_notation=c_notation):
+                result = evaluate_manual_evidence(
+                    [],
+                    [manual_bp7, manual_bs3],
+                    {
+                        "gene": "BRCA1",
+                        "c_notation": c_notation,
+                        "p_notation": p_notation,
+                    },
+                )
+                applied = {
+                    item["code"] for item in result["manual_criteria"] if item["applies"]
+                }
+                self.assertEqual(applied, {"BS3", "BP7_RNA"})
 
     def test_bp7_rna_does_not_accept_unproven_bs3_for_domain_missense(self):
         evidence = {

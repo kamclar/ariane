@@ -87,9 +87,8 @@ stipulation:
   at `PP1 Strong`.
 - `BP7_RNA` is permitted for intronic and synonymous variants and for
   missense or in-frame variants outside the ENIGMA clinically important
-  functional domains. A missense variant inside such a domain must already
-  meet BS3. An in-frame variant inside such a domain is not eligible for BP7
-  Strong (RNA) under the stated BP7 rule.
+  functional domains. Missense and in-frame variants overlapping such a
+  domain must also meet BS3, as specified in Appendix E and Figure 1B.
 
 The reviewer enters the evidence values and supporting provenance. ARIANE
 derives the criterion strength from the ENIGMA v1.2 rule. A generic manual
@@ -116,7 +115,7 @@ The BP7 RNA form does not contain a general eligibility checkbox. The server
 derives the variant type from the classified c. and p. notation, checks the
 complete affected protein interval against the ENIGMA domains and reads BS3
 from either the automated result or the submitted manual evidence. For a domain
-missense variant, the prerequisite is satisfied by applied BS3 with ENIGMA
+missense or in-frame variant, the prerequisite is satisfied by applied BS3 with ENIGMA
 Table 9 provenance or by a complete manual BS3 record whose VCEP calibration,
 controls, variant-specific result, source and reviewer pass backend validation.
 Missing variant context, an unresolved protein position, a standalone checkbox

@@ -126,6 +126,16 @@ def test_orchestrator_rejects_unresolved_coding_delins_with_explicit_reason():
     assert error.value.code == "protein_consequence_unresolved"
 
 
+def test_orchestrator_requires_review_for_intron_exon_interval_duplication():
+    with pytest.raises(VariantPreparationError) as error:
+        EvidenceOrchestrationService.prepare(
+            ClassificationCommand("BRCA1", "c.5468-10_5521dup")
+        )
+
+    assert error.value.code == "protein_consequence_unresolved"
+    assert "No classification was returned" in str(error.value)
+
+
 def test_orchestrator_rejects_recognized_stop_loss_without_automatic_path():
     with pytest.raises(VariantPreparationError) as error:
         EvidenceOrchestrationService.prepare(

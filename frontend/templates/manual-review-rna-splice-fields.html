@@ -50,7 +50,7 @@
                                 </div>
 
                                 <p class="field-hint" x-show="item.code === 'BP7_RNA'">
-                                    ARIANE checks BP7 Strong (RNA) against the classified variant. A missense variant inside an ENIGMA functional domain must meet BS3 through calibrated Table 9 evidence or the complete manual BS3 review above. This condition cannot be confirmed by a standalone checkbox.
+                                    ARIANE checks BP7 Strong (RNA) against the classified variant. A missense or in-frame variant inside an ENIGMA functional domain must meet BS3 through calibrated Table 9 evidence or the complete manual BS3 review above. This condition cannot be confirmed by a standalone checkbox.
                                 </p>
                                 <p class="curation-warning" x-show="item.code === 'BP7_RNA' && result?.bp7_rna_context && !result.bp7_rna_context.eligible"
                                     x-text="result?.bp7_rna_context?.reason || ''"></p>
