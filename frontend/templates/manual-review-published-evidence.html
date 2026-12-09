@@ -17,6 +17,27 @@
                         <template x-for="candidate in phase2Candidates" :key="candidate.selection.key">
                             <article class="phase2-evidence-record">
                                 <h4 x-text="candidate.review_defaults?.study_label || candidate.dataset.title"></h4>
+                                <div class="phase2-publication" x-show="candidate.review_defaults?.publication">
+                                    <p x-text="candidate.review_defaults?.publication?.citation"></p>
+                                    <div class="phase2-source-links">
+                                        <a x-show="candidate.review_defaults?.publication?.pmid"
+                                           :href="candidate.review_defaults?.publication?.url" target="_blank" rel="noopener"
+                                           x-text="`PMID: ${candidate.review_defaults?.publication?.pmid || ''}`"></a>
+                                        <a x-show="candidate.review_defaults?.publication?.doi"
+                                           :href="`https://doi.org/${candidate.review_defaults?.publication?.doi || ''}`" target="_blank" rel="noopener"
+                                           x-text="`DOI: ${candidate.review_defaults?.publication?.doi || ''}`"></a>
+                                    </div>
+                                </div>
+                                <div class="phase2-source-links" x-show="!candidate.review_defaults?.publication">
+                                    <template x-for="reference in candidate.dataset.references" :key="reference">
+                                        <a :href="reference" target="_blank" rel="noopener">Open publication</a>
+                                    </template>
+                                </div>
+                                <p class="phase2-data-source">Data source:
+                                    <a :href="candidate.review_defaults?.source_url || candidate.dataset.source_url" target="_blank" rel="noopener"
+                                       x-text="candidate.dataset.source === 'mavedb' ? 'MaveDB' : candidate.dataset.source"></a>
+                                    <code x-text="candidate.dataset.dataset_id"></code>
+                                </p>
                                 <dl class="phase2-review-summary">
                                     <div><dt>Variant</dt><dd x-text="`${candidate.mapping.transcript}:${candidate.mapping.c_notation}`"></dd></div>
                                     <div><dt>Measured result</dt><dd>
@@ -36,9 +57,6 @@
                                         </select>
                                     </dd></div>
                                 </dl>
-                                <template x-for="reference in candidate.dataset.references" :key="reference">
-                                    <a :href="reference" target="_blank" rel="noopener">Open publication</a>
-                                </template>
                                 <p class="curation-warning" x-show="phase2BaseHasCriterion(candidate)">This criterion is already part of the automatic result.</p>
                                 <div class="phase2-review-checks" x-show="phase2SelectedProposal(candidate) &amp;&amp; !phase2BaseHasCriterion(candidate)">
                                     <label><input type="checkbox" x-model="candidate.assayConfirmed" :disabled="phase2Applying"

@@ -103,8 +103,10 @@ across studies or import protein-only/RNA datasets into this catalogue.
 ## Review forms and audit
 
 The link below the main classification opens a compact review with a proposed
-criterion, reported functional result, calibration and assay type. Hu 2024 assay
-defaults come from the source profile in `data/phase2/release.json` and are attached
+criterion, reported functional result, calibration and assay type.
+The publication citation, PMID and DOI links, and data-source dataset identifier
+are visible in this summary without opening study details.
+Hu 2024 assay defaults come from the source profile in `data/phase2/release.json` and are attached
 only when both the dataset identifier and metadata checksum match. The profile
 describes the full-length BRCA2 cDNA HDR assay and supplies a protein-only scope
 proposal. Missing scope information remains for the reviewer to provide.

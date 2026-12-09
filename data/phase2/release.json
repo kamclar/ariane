@@ -10,6 +10,12 @@
     "license": "CC0",
     "review_defaults": {
       "study_label": "Hu et al. (2024)",
+      "publication": {
+        "citation": "Hu C et al. Functional analysis and clinical classification of 462 germline BRCA2 missense variants affecting the DNA binding domain. Am J Hum Genet. 2024;111(3):584-593.",
+        "pmid": "38417439",
+        "doi": "10.1016/j.ajhg.2024.02.002",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/38417439/"
+      },
       "assay_scope": "protein_only",
       "assay_scope_description": "HDR complementation assay using full-length BRCA2 cDNA in V-C8 cells.",
       "source_url": "https://www.mavedb.org/score-sets/urn:mavedb:00001224-a-1"
