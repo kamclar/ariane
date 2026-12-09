@@ -28,19 +28,17 @@
     margin: 0.5rem 0;
 }
 
-.phase2-calibration-suggestion {
-    display: grid;
-    justify-items: start;
-    gap: 0.5rem;
-    margin: 0.75rem 0;
-    padding: 0.85rem;
-    border-left: 3px solid var(--color-primary);
-    background: #f2f6ff;
-}
-
-.phase2-calibration-suggestion p {
-    margin: 0;
-}
+.phase2-reviewer { max-width: 22rem; display: grid; gap: 0.35rem; margin-top: 1rem; }
+.phase2-reviewer input { padding: 0.5rem; border: 1px solid var(--color-border); border-radius: var(--radius); }
+.phase2-review-summary { display: grid; gap: 0.65rem; margin: 1rem 0; }
+.phase2-review-summary > div { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; }
+.phase2-review-summary dt { flex: 0 0 9rem; color: var(--color-text-muted); }
+.phase2-review-summary dd { flex: 1 1 14rem; margin: 0; }
+.phase2-review-checks { display: grid; justify-items: start; gap: 0.75rem; margin: 1rem 0; }
+.phase2-review-checks label { display: flex; gap: 0.6rem; align-items: baseline; margin: 0; }
+.phase2-study-details { margin-top: 1rem; }
+.phase2-study-details p { margin: 0.75rem 0; }
+.manual-entry-details > summary { cursor: pointer; margin: 1rem 0; font-weight: 600; }
 
 .phase2-evidence-record select {
     width: 100%;

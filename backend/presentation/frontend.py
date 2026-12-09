@@ -18,6 +18,7 @@ PARTIAL_NAMES = (
 
 NESTED_PARTIAL_NAMES = (
     "manual-review-form",
+    "manual-review-published-evidence",
     "manual-review-clinical-fields",
     "manual-review-functional-fields",
     "manual-review-rna-splice-fields",

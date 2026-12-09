@@ -45,6 +45,44 @@ def test_catalogue_not_configured_or_unavailable_is_distinct_from_no_matches(mon
     assert response.json()["status"] == "unavailable"
 
 
+def test_original_json_preserves_prefill_hash_after_a_browser_numeric_roundtrip():
+    import json
+
+    source = source_evidence()["phase2_source"]
+    payload = source["snapshot"]
+    payload["calibration_options"][0]["ranges"] = [{"bounds": [0.0, 2.5], "reported_points": 4.0}]
+    payload["payload_sha256"] = canonical_json_sha256({key: value for key, value in payload.items()
+                                                     if key != "payload_sha256"})
+    original = json.dumps(payload)
+    browser_payload = json.loads(original, parse_float=lambda value: int(float(value)) if float(value).is_integer() else float(value))
+    evidence = {"phase2_source": {"snapshot": browser_payload, "calibration_id": "calibration-1"}}
+    with pytest.raises(ValueError, match="hash"):
+        validate_source_prefill(evidence, CONTEXT)
+    evidence["phase2_source"]["snapshot_json"] = original
+    validate_source_prefill(evidence, CONTEXT)
+    assert type(evidence["phase2_source"]["snapshot"]["calibration_options"][0]["ranges"][0]["reported_points"]) is float
+    evidence["phase2_source"]["snapshot"]["calibration_options"][0]["ranges"][0]["reported_points"] = 8
+    with pytest.raises(ValueError, match="differs"):
+        validate_source_prefill(evidence, CONTEXT)
+    evidence["phase2_source"]["snapshot_json"] = json.dumps(evidence["phase2_source"]["snapshot"])
+    with pytest.raises(ValueError, match="hash"):
+        validate_source_prefill(evidence, CONTEXT)
+
+
+def test_assay_scope_proposal_is_attached_only_to_the_verified_source_snapshot():
+    import json
+    from pathlib import Path
+
+    source = json.loads((Path(__file__).resolve().parents[1] / "data/phase2/release.json").read_bytes())["source"]
+    candidate = {"dataset": {"dataset_id": source["dataset_id"]}, "selection": {"input_refs": [
+        {"kind": "source_snapshot", "sha256": source["metadata"]["sha256"]},
+    ]}}
+    result = service.review_candidates({"candidates": [deepcopy(candidate)]})
+    assert result["candidates"][0]["review_defaults"]["assay_scope"] == "protein_only"
+    candidate["selection"]["input_refs"][0]["sha256"] = "different source version"
+    assert "review_defaults" not in service.review_candidates({"candidates": [candidate]})["candidates"][0]
+
+
 def test_source_snapshot_is_checked_against_variant_hash_and_calibration():
     evidence = source_evidence()
     validate_source_prefill(evidence, CONTEXT)

@@ -73,6 +73,7 @@
         },
 
         async evaluateManualEvidence() {
+            const requestId = ++this.manualEvaluationRequestId;
             this.manualError = "";
             this.manualResult = null;
             this.manualSavedRecord = null;
@@ -89,16 +90,22 @@
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(this.manualEvidenceRequestPayload()),
                 });
+                if (requestId !== this.manualEvaluationRequestId) return;
                 if (!response.ok) {
                     const error = await response.json().catch(() => ({}));
-                    this.manualError = this.formatApiError(error, response.status);
+                    if (requestId === this.manualEvaluationRequestId) {
+                        this.manualError = this.formatApiError(error, response.status);
+                    }
                     return;
                 }
-                this.manualResult = await response.json();
+                const result = await response.json();
+                if (requestId === this.manualEvaluationRequestId) this.manualResult = result;
             } catch (e) {
-                this.manualError = "Network error - amended result could not be calculated.";
+                if (requestId === this.manualEvaluationRequestId) {
+                    this.manualError = "Network error - amended result could not be calculated.";
+                }
             } finally {
-                this.manualLoading = false;
+                if (requestId === this.manualEvaluationRequestId) this.manualLoading = false;
             }
         },
     };

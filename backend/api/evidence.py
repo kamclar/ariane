@@ -30,7 +30,9 @@ def query_evidence(request: EvidenceQuery):
     if not evidence.configured():
         return {"status": "not_configured", "candidates": []}
     try:
-        return evidence.catalogue().find_candidates(evidence.variant_query(request.gene, request.c_notation))
+        return evidence.review_candidates(
+            evidence.catalogue().find_candidates(evidence.variant_query(request.gene, request.c_notation))
+        )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except (ImportError, RuntimeError):

@@ -100,7 +100,7 @@ calibration.matching_ranges[0].reported_strength = 'STRONG';
 """
 
 
-def test_published_evidence_never_preselects_the_suggested_calibration():
+def test_published_evidence_prepares_a_proposal_without_confirming_it():
     result = run_javascript(PHASE2_RECOMMENDATION + """
 (async () => {
     window.ArianeFrontend.api = { request: async () => ({ ok: true, json: async () => ({
@@ -112,7 +112,7 @@ def test_published_evidence_never_preselects_the_suggested_calibration():
         opened: model.manualReviewOpen, enabled: model.manualItems.some(item => item.enabled) }));
 })();
 """)
-    assert result == {"choice": "", "suggested": "calibration-1", "opened": True, "enabled": False}
+    assert result == {"choice": "calibration-1", "suggested": "calibration-1", "opened": True, "enabled": False}
 
 
 @pytest.mark.parametrize(("code", "conclusion"), [("PS3", "abnormal"), ("BS3", "normal")])
@@ -174,7 +174,7 @@ def test_source_copy_preserves_snapshot_and_requires_a_new_manual_decision():
     const snapshot = { schema_version: "2.0", payload_sha256: "snapshot-1", calibration_selections: {},
         manual_criteria: [{ code: "BS3", evidence: { curated_strength: "", calibration_status: "not_reviewed",
             pathogenic_and_benign_controls_confirmed: false }, notes: "Reported score", references: ["PMID:38417439"] }] };
-    window.ArianeFrontend.api = { request: async () => ({ ok: true, json: async () => snapshot }) };
+    window.ArianeFrontend.api = { request: async () => ({ ok: true, text: async () => JSON.stringify(snapshot) }) };
     model.phase2Baseline = baseline;
     candidate.calibrationChoice = calibration.source_id;
     const form = model.manualItems.find(item => item.code === "BS3");
@@ -224,6 +224,117 @@ def test_source_copy_requires_an_explicit_calibration_choice():
 })();
 """)
     assert result == {"calls": 0, "sources": 0}
+
+
+PHASE2_CONFIRMATION = PHASE2_RECOMMENDATION + """
+model.manualAssessor = 'Reviewer';
+model.phase2Baseline = baseline;
+candidate.calibrationChoice = calibration.source_id;
+candidate.assayScope = 'protein_only';
+candidate.assayConfirmed = true;
+candidate.calibrationConfirmed = true;
+const calls = [];
+const snapshot = { schema_version: '2.0', payload_sha256: 'snapshot-1', calibration_selections: {},
+    candidate_selections: [candidate.selection], manual_criteria: [{ code: 'BS3',
+        evidence: { curated_strength: '', calibration_status: 'not_reviewed',
+            pathogenic_and_benign_controls_confirmed: false }, notes: 'Reported score', references: ['PMID:1'] }] };
+model.refreshManualFormStatuses = async () => {
+    model.manualCriterionStatuses = {BS3: {status: 'ready'}};
+};
+window.ArianeFrontend.api = { request: async (path, request) => {
+    calls.push({path, payload: JSON.parse(request.body)});
+    return {ok: true, text: async () => JSON.stringify(snapshot), json: async () => ({evaluated: true})};
+} };
+"""
+
+
+@pytest.mark.parametrize("missing", [
+    "candidate.assayConfirmed = false;",
+    "candidate.calibrationConfirmed = false;",
+    "candidate.assayScope = '';",
+    "model.manualAssessor = ' ';",
+    "calibration.research_use_only = true;",
+    "model.result.criteria = [{name: 'BS3', applies: true}];",
+])
+def test_compact_review_requires_both_confirmations_identity_and_applicable_source(missing):
+    result = run_javascript(PHASE2_CONFIRMATION + missing + """
+(async () => {
+    await model.applyPhase2Evidence(candidate);
+    process.stdout.write(JSON.stringify({calls, enabled: model.manualItems.some(item => item.enabled)}));
+})();
+""")
+    assert result == {"calls": [], "enabled": False}
+
+
+def test_confirmed_compact_review_uses_existing_evaluation_and_preserves_the_original_source():
+    result = run_javascript(PHASE2_CONFIRMATION + """
+(async () => {
+    await model.applyPhase2Evidence(candidate);
+    process.stdout.write(JSON.stringify({calls, result: model.manualResult, applying: model.phase2Applying}));
+})();
+""")
+    assert [call["path"] for call in result["calls"]] == [
+        "/ui-api/phase2-evidence/prepare", "/ui-api/manual-evidence/evaluate",
+    ]
+    payload = result["calls"][1]["payload"]
+    item = next(item for item in payload["manual_criteria"] if item["code"] == "BS3")
+    assert payload["assessor"] == "Reviewer"
+    assert item["enabled"] is True
+    assert item["evidence"]["curated_strength"] == "Strong"
+    assert item["evidence"]["functional_reviewed_by"] == "Reviewer"
+    assert item["evidence"]["functional_conclusion"] == "normal"
+    assert item["evidence"]["assay_scope"] == "protein_only"
+    assert item["evidence"]["calibration_status"] == "reviewed_under_enigma_vcep"
+    assert item["evidence"]["pathogenic_and_benign_controls_confirmed"] is True
+    snapshot = item["evidence"]["phase2_source"]["snapshot"]
+    assert snapshot["calibration_selections"] == {}
+    assert snapshot["manual_criteria"][0]["evidence"]["curated_strength"] == ""
+    assert snapshot["manual_criteria"][0]["evidence"]["pathogenic_and_benign_controls_confirmed"] is False
+    assert result["result"] == {"evaluated": True}
+    assert result["applying"] is False
+
+
+def test_compact_review_does_not_evaluate_evidence_rejected_by_existing_status_checks():
+    result = run_javascript(PHASE2_CONFIRMATION + """
+(async () => {
+    model.refreshManualFormStatuses = async () => {
+        model.manualCriterionStatuses = {BS3: {status: 'incomplete', message: 'Calibration needs information'}};
+    };
+    await model.applyPhase2Evidence(candidate);
+    process.stdout.write(JSON.stringify({paths: calls.map(call => call.path),
+        enabled: model.manualItems.some(item => item.enabled), error: model.phase2EvidenceError}));
+})();
+""")
+    assert result == {"paths": ["/ui-api/phase2-evidence/prepare"], "enabled": False,
+                      "error": "Calibration needs information"}
+
+
+def test_changing_a_review_selection_removes_its_criterion_and_confirmation():
+    result = run_javascript(PHASE2_CONFIRMATION + """
+(async () => {
+    await model.applyPhase2Evidence(candidate);
+    model.invalidatePhase2Review(candidate, true);
+    process.stdout.write(JSON.stringify({enabled: model.manualItems.some(item => item.enabled),
+        assay: candidate.assayConfirmed, calibration: candidate.calibrationConfirmed, result: model.manualResult}));
+})();
+""")
+    assert result == {"enabled": False, "assay": False, "calibration": False, "result": None}
+
+
+def test_previous_variant_manual_evaluation_cannot_replace_the_new_variant_result():
+    result = run_javascript(PHASE2_CONFIRMATION + """
+(async () => {
+    let finish;
+    window.ArianeFrontend.api = {request: () => new Promise(resolve => {finish = resolve;})};
+    const pending = model.evaluateManualEvidence();
+    model.result = {gene: 'BRCA1', c_notation: 'c.1A>G', criteria: []};
+    model.resetManualItems();
+    finish({ok: true, json: async () => ({old: true})});
+    await pending;
+    process.stdout.write(JSON.stringify({result: model.manualResult, loading: model.manualLoading}));
+})();
+""")
+    assert result == {"result": None, "loading": False}
 
 
 def test_frontend_composition_rejects_duplicate_state_or_method_keys():

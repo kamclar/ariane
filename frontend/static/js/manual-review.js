@@ -9,6 +9,7 @@
         manualReviewerRole: "",
         manualAssessedAt: new Date().toISOString().slice(0, 10),
         manualLoading: false,
+        manualEvaluationRequestId: 0,
         manualError: "",
         manualResult: null,
         ps1ReferenceLoading: false,
@@ -106,6 +107,8 @@
                 references: "",
             }));
             this.manualResult = null;
+            this.manualEvaluationRequestId += 1;
+            this.manualLoading = false;
             this.manualReviewOpen = false;
             this.manualError = "";
             this.ps1ReferenceError = "";
@@ -312,6 +315,7 @@
             }
             if (this.manualReviewRecommendations().length) {
                 this.manualReviewOpen = true;
+                this.phase2ManualEntryOpen = true;
             }
             void this.refreshManualFormStatuses();
             void this.loadPhase2Evidence?.();

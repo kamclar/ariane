@@ -102,24 +102,35 @@ across studies or import protein-only/RNA datasets into this catalogue.
 
 ## Review forms and audit
 
-The panel shows the assay, score, publication and reported calibrations.
-A link below the main classification
-opens the published-evidence section when matching records are available.
+The link below the main classification opens a compact review with a proposed
+criterion, reported functional result, calibration and assay type. Hu 2024 assay
+defaults come from the source profile in `data/phase2/release.json` and are attached
+only when both the dataset identifier and metadata checksum match. The profile
+describes the full-length BRCA2 cDNA HDR assay and supplies a protein-only scope
+proposal. Missing scope information remains for the reviewer to provide.
 
-The panel suggests a calibration for review when it is the single public primary
-calibration in the imported MaveDB data, is explicitly non-RUO, has no recorded
-replacement and has method, threshold and evidence references. The variant mapping
-must be exact, and its score must match one range with a consistent PS3/abnormal or
-BS3/normal conclusion and a strength supported by the current ENIGMA review form.
-The user accepts the suggestion with a button or chooses another reported
-calibration. Suggestions leave criteria, strengths and ENIGMA review confirmations
-unset. Source-primary status is recorded by MaveDB and does not establish ENIGMA
-approval of that calibration.
+A proposal uses the single public primary calibration in the imported MaveDB
+data. It must be explicitly non-RUO, have no recorded replacement, include method,
+threshold and evidence references, and match one score range. The mapping must be
+exact and the PS3/abnormal or BS3/normal conclusion and strength must be supported
+by the existing ENIGMA form. This preselection prepares the review; it does not
+confirm the assay, controls or strength under ENIGMA.
 
-Choosing a calibration and copying its data opens the existing PS3 or BS3 review workflow.
-The criterion remains disabled, the strength is blank and calibration review
-fields are reset. The original source strengths, including Moderate and RUO
-results, stay visible alongside ARIANE's existing VCEP strength options.
+The reviewer provides an identity and confirms assay applicability and calibration
+with pathogenic/benign controls. Clicking Apply prepares the immutable source
+snapshot, fills the existing manual criterion and runs the existing status and
+evaluation endpoints. A failed eligibility check leaves the criterion disabled.
+Removing a confirmation disables its criterion, clears review confirmations and
+invalidates the working result. Responses for a previous variant are discarded.
+
+Study methods, original scores and all calibration alternatives are in a collapsed
+details section. Other criteria and the full manual-entry forms remain available
+below. Changing the calibration or assay scope requires new confirmation.
+
+The original response JSON is retained with the parsed source snapshot. This
+preserves numeric serialization such as `4.0` across a browser round trip. The
+backend checks the original content hash and agreement with the parsed snapshot,
+then restores the original values for the audit record.
 
 The manual evidence record stores the complete original prefill envelope and the
 user's calibration choice separately. Its source hash, variant and calibration

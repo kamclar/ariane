@@ -8,6 +8,12 @@
     "dataset_id": "urn:mavedb:00001224-a-1",
     "retrieved": "2026-12-08",
     "license": "CC0",
+    "review_defaults": {
+      "study_label": "Hu et al. (2024)",
+      "assay_scope": "protein_only",
+      "assay_scope_description": "HDR complementation assay using full-length BRCA2 cDNA in V-C8 cells.",
+      "source_url": "https://www.mavedb.org/score-sets/urn:mavedb:00001224-a-1"
+    },
     "metadata": {
       "path": "hu2024/metadata.json",
       "sha256": "b261fd7d1fecf04cd5bd36b4699aeeddb261602ee5673fae3ed94f7fa40b1620"

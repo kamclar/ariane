@@ -1,5 +1,5 @@
                     <div class="audit-grid">
-                        <label>Assessor
+                        <label x-show="!phase2Candidates.length">Assessor
                             <input type="text" x-model="manualAssessor" placeholder="Name or identifier">
                         </label>
                         <label>Reviewer role
@@ -14,6 +14,7 @@
                         Do not enter names, dates of birth or other direct patient identifiers in evidence notes.
                     </p>
                     <button class="btn-primary" @click="evaluateManualEvidence()"
+                        x-show="!phase2Candidates.length || phase2ManualEntryOpen"
                         :disabled="manualLoading">
                         <span x-show="!manualLoading">Calculate amended result</span>
                         <span x-show="manualLoading">Calculating...</span>
@@ -21,7 +22,7 @@
                     <p class="input-hint" x-show="manualError" x-text="manualError"
                         style="color: var(--color-error);"></p>
 
-                    <div class="amended-result" x-show="manualResult">
+                    <div class="amended-result" id="manual-amended-result" x-show="manualResult">
                         <div class="amended-result-heading">
                             <div class="class-badge compact"
                                 :class="'class-' + manualResult?.predicted_class">

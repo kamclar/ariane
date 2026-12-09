@@ -1,5 +1,6 @@
 """Connect the optional evidence catalogue to ARIANE's reference provider."""
 
+import json
 import os
 from pathlib import Path
 import sqlite3
@@ -11,6 +12,18 @@ from backend.variant_processing.hgvs_provider import load_panel_provider
 
 def configured() -> bool:
     return bool(os.environ.get("ARIANE_PHASE2_DATABASE_URL"))
+
+
+def review_candidates(result: dict) -> dict:
+    release = json.loads((Path(__file__).resolve().parents[2] / "data/phase2/release.json").read_bytes())
+    source = release["source"]
+    for candidate in result.get("candidates", []):
+        if candidate["dataset"]["dataset_id"] == source["dataset_id"] and any(
+            item["kind"] == "source_snapshot" and item["sha256"] == source["metadata"]["sha256"]
+            for item in candidate["selection"]["input_refs"]
+        ):
+            candidate["review_defaults"] = dict(source.get("review_defaults", {}))
+    return result
 
 
 def catalogue():

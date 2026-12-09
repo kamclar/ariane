@@ -1,0 +1,92 @@
+                    <section class="phase2-evidence" id="phase2-evidence"
+                             x-show="!['idle', 'not_configured'].includes(phase2EvidenceStatus)">
+                        <div class="phase2-evidence-heading">
+                            <strong>Functional evidence review</strong>
+                            <button type="button" @click="loadPhase2Evidence()"
+                                    :disabled="phase2EvidenceStatus === 'loading' || phase2PrefillLoading || phase2Applying">Reload</button>
+                        </div>
+                        <p x-show="phase2EvidenceStatus === 'loading'">Loading published evidence...</p>
+                        <p x-show="phase2EvidenceStatus === 'ready' &amp;&amp; !phase2Candidates.length">No matching records in the imported datasets.</p>
+                        <p class="manual-status-error" role="alert" x-show="phase2EvidenceError" x-text="phase2EvidenceError"></p>
+                        <p class="manual-status-error" x-show="phase2EvidenceMessage" x-text="phase2EvidenceMessage"></p>
+                        <label class="phase2-reviewer" x-show="phase2Candidates.length">Reviewer
+                            <input type="text" x-model="manualAssessor" placeholder="Name or identifier"
+                                   :disabled="phase2Applying"
+                                   @input="phase2Candidates.forEach(candidate => invalidatePhase2Review(candidate))">
+                        </label>
+                        <template x-for="candidate in phase2Candidates" :key="candidate.selection.key">
+                            <article class="phase2-evidence-record">
+                                <h4 x-text="candidate.review_defaults?.study_label || candidate.dataset.title"></h4>
+                                <dl class="phase2-review-summary">
+                                    <div><dt>Variant</dt><dd x-text="`${candidate.mapping.transcript}:${candidate.mapping.c_notation}`"></dd></div>
+                                    <div><dt>Measured result</dt><dd>
+                                        <span x-text="phase2SelectedProposal(candidate)?.conclusion === 'abnormal' ? 'Abnormal function' : phase2SelectedProposal(candidate)?.conclusion === 'normal' ? 'Normal function' : 'Review required'"></span>;
+                                        score <span x-text="candidate.measurement.score?.toPrecision(4) || candidate.measurement.raw_score"></span>
+                                    </dd></div>
+                                    <div x-show="phase2SelectedProposal(candidate)"><dt>Proposed criterion</dt>
+                                        <dd><strong x-text="`${phase2SelectedProposal(candidate)?.code || ''} ${phase2SelectedProposal(candidate)?.strength || ''}`"></strong></dd>
+                                    </div>
+                                    <div><dt>Calibration</dt><dd x-text="candidate.calibrations.find(item => item.source_id === candidate.calibrationChoice)?.title || 'Select in study details'"></dd></div>
+                                    <div><dt>Assay type</dt><dd>
+                                        <select x-model="candidate.assayScope" aria-label="Assay type"
+                                                :disabled="phase2Applying" @change="invalidatePhase2Review(candidate, true)">
+                                            <option value="">Select assay type</option>
+                                            <option value="protein_only">Protein-only assay</option>
+                                            <option value="combined_mrna_protein">Combined mRNA and protein assay</option>
+                                        </select>
+                                    </dd></div>
+                                </dl>
+                                <template x-for="reference in candidate.dataset.references" :key="reference">
+                                    <a :href="reference" target="_blank" rel="noopener">Open publication</a>
+                                </template>
+                                <p class="curation-warning" x-show="phase2BaseHasCriterion(candidate)">This criterion is already part of the automatic result.</p>
+                                <div class="phase2-review-checks" x-show="phase2SelectedProposal(candidate) &amp;&amp; !phase2BaseHasCriterion(candidate)">
+                                    <label><input type="checkbox" x-model="candidate.assayConfirmed" :disabled="phase2Applying"
+                                                  @change="invalidatePhase2Review(candidate)">
+                                        I confirm that the assay and reported result apply to this variant.
+                                    </label>
+                                    <label><input type="checkbox" x-model="candidate.calibrationConfirmed" :disabled="phase2Applying"
+                                                  @change="invalidatePhase2Review(candidate)">
+                                        <span x-text="`I confirm that the calibration and pathogenic/benign controls support ${phase2SelectedProposal(candidate)?.code || ''} ${phase2SelectedProposal(candidate)?.strength || ''} under ENIGMA.`"></span>
+                                    </label>
+                                    <button type="button" class="btn-primary phase2-apply" @click="applyPhase2Evidence(candidate)"
+                                            :disabled="!phase2ReviewReady(candidate) || phase2Applying || manualLoading">
+                                        <span x-text="phase2Applying ? 'Calculating...' : `Apply ${phase2SelectedProposal(candidate)?.code || ''} ${phase2SelectedProposal(candidate)?.strength || ''}`"></span>
+                                    </button>
+                                </div>
+                                <p x-show="!phase2SelectedProposal(candidate)">Review the calibration in study details or use manual entry below.</p>
+                                <details class="phase2-study-details">
+                                    <summary>Study details and other calibrations</summary>
+                                    <p x-text="candidate.dataset.title"></p>
+                                    <p x-text="candidate.experimental_unit?.method"></p>
+                                    <p x-text="candidate.review_defaults?.assay_scope_description"></p>
+                                    <p x-show="candidate.mapping.reason" x-text="candidate.mapping.reason"></p>
+                                    <p>Original score: <span x-text="candidate.measurement.raw_score"></span></p>
+                                    <ul>
+                                        <template x-for="calibration in candidate.calibrations" :key="calibration.source_id">
+                                            <li>
+                                                <strong x-text="phase2CalibrationLabel(calibration)"></strong>
+                                                <span x-text="phase2RangeSummary(calibration)"></span>
+                                                <small x-text="phase2CalibrationSources(calibration)"></small>
+                                            </li>
+                                        </template>
+                                    </ul>
+                                    <label>Calibration to review
+                                        <select x-model="candidate.calibrationChoice" :disabled="phase2Applying || phase2PrefillLoading"
+                                                @change="invalidatePhase2Review(candidate, true)">
+                                            <option value="">Choose a calibration</option>
+                                            <template x-for="calibration in candidate.calibrations" :key="calibration.source_id">
+                                                <option :value="calibration.source_id" x-text="phase2CalibrationLabel(calibration)"></option>
+                                            </template>
+                                        </select>
+                                    </label>
+                                    <div class="phase2-evidence-actions" x-show="!phase2SelectedProposal(candidate)">
+                                        <button type="button" @click="prefillPhase2Evidence(candidate, 'PS3'); phase2ManualEntryOpen = true"
+                                                :disabled="!candidate.calibrationChoice || phase2PrefillLoading">Open PS3 manual entry</button>
+                                        <button type="button" @click="prefillPhase2Evidence(candidate, 'BS3'); phase2ManualEntryOpen = true"
+                                                :disabled="!candidate.calibrationChoice || phase2PrefillLoading">Open BS3 manual entry</button>
+                                    </div>
+                                </details>
+                            </article>
+                        </template>
+                    </section>

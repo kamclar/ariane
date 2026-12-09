@@ -10,77 +10,10 @@
                     <span x-text="manualReviewOpen ? '&#9660;' : '&#9654;'"></span>
                 </h3>
                 <p class="panel-intro">
-                    Add evidence that cannot be automated. The original Module 1
-                    result remains unchanged; ARIANE calculates a separate amended
-                    working result.
+                    Review the evidence below to calculate a working result.
                 </p>
                 <div x-show="manualReviewOpen" x-transition>
-                    <section class="phase2-evidence" id="phase2-evidence"
-                        x-show="!['idle', 'not_configured'].includes(phase2EvidenceStatus)">
-                        <div class="phase2-evidence-heading">
-                            <strong>Published functional evidence</strong>
-                            <button type="button" @click="loadPhase2Evidence()"
-                                :disabled="phase2EvidenceStatus === 'loading' || phase2PrefillLoading">Reload</button>
-                        </div>
-                        <p x-show="phase2EvidenceStatus === 'loading'">Loading published evidence...</p>
-                        <p x-show="phase2EvidenceStatus === 'ready' &amp;&amp; !phase2Candidates.length">
-                            No matching records in the imported datasets.
-                        </p>
-                        <p class="manual-status-error" x-show="phase2EvidenceError" x-text="phase2EvidenceError"></p>
-                        <p x-show="phase2EvidenceMessage" x-text="phase2EvidenceMessage"></p>
-                        <template x-for="candidate in phase2Candidates" :key="candidate.selection.key">
-                            <article class="phase2-evidence-record">
-                                <h4 x-text="candidate.dataset.title"></h4>
-                                <p x-text="`${candidate.mapping.transcript}:${candidate.mapping.c_notation}; score ${candidate.measurement.raw_score}`"></p>
-                                <p x-show="candidate.mapping.reason" x-text="candidate.mapping.reason"></p>
-                                <details x-show="candidate.experimental_unit?.method">
-                                    <summary>Assay description from source</summary>
-                                    <p x-text="candidate.experimental_unit?.method"></p>
-                                </details>
-                                <template x-for="reference in candidate.dataset.references" :key="reference">
-                                    <a :href="reference" target="_blank" rel="noopener" x-text="reference"></a>
-                                </template>
-                                <details>
-                                    <summary>Reported calibrations</summary>
-                                    <ul>
-                                        <template x-for="calibration in candidate.calibrations" :key="calibration.source_id">
-                                            <li>
-                                                <strong x-text="phase2CalibrationLabel(calibration)"></strong>
-                                                <span x-text="phase2RangeSummary(calibration)"></span>
-                                                <small x-text="phase2CalibrationSources(calibration)"></small>
-                                                <small x-show="calibration.disease" x-text="`Disease scope reported by source: ${calibration.disease?.name || 'not reported'}`"></small>
-                                            </li>
-                                        </template>
-                                    </ul>
-                                </details>
-                                <div class="phase2-calibration-suggestion"
-                                     x-show="phase2CalibrationRecommendation(candidate)">
-                                    <strong>Suggested calibration for review</strong>
-                                    <span x-text="phase2CalibrationRecommendation(candidate)?.label"></span>
-                                    <p x-text="phase2CalibrationRecommendation(candidate)?.reason"></p>
-                                    <p>Confirm applicability under ENIGMA in the review form.</p>
-                                    <button type="button"
-                                            @click="candidate.calibrationChoice = phase2CalibrationRecommendation(candidate).calibration_id"
-                                            :disabled="phase2PrefillLoading">Use suggested calibration</button>
-                                </div>
-                                <label>Calibration to include in the review
-                                    <select x-model="candidate.calibrationChoice" :disabled="phase2PrefillLoading">
-                                        <option value="">Choose a calibration</option>
-                                        <template x-for="calibration in candidate.calibrations" :key="calibration.source_id">
-                                            <option :value="calibration.source_id" x-text="phase2CalibrationLabel(calibration)"></option>
-                                        </template>
-                                    </select>
-                                </label>
-                                <div class="phase2-evidence-actions">
-                                    <button type="button" @click="prefillPhase2Evidence(candidate, 'PS3')"
-                                        :disabled="!candidate.calibrationChoice || phase2PrefillLoading">Copy to PS3 form</button>
-                                    <button type="button" @click="prefillPhase2Evidence(candidate, 'BS3')"
-                                        :disabled="!candidate.calibrationChoice || phase2PrefillLoading">Copy to BS3 form</button>
-                                </div>
-                                <p class="field-hint">Copying source data resets the selected form for review.</p>
-                            </article>
-                        </template>
-                    </section>
+<!-- ARIANE_INCLUDE:manual-review-published-evidence -->
                     <section class="manual-review-recommendations"
                         x-show="manualReviewRecommendations().length">
                         <div>
@@ -106,6 +39,9 @@
                     <p class="manual-status-error" x-show="manualStatusError"
                         x-text="manualStatusError"></p>
 
+                    <details class="manual-entry-details" :open="!phase2Candidates.length || phase2ManualEntryOpen"
+                             @toggle="if (phase2Candidates.length) phase2ManualEntryOpen = $event.target.open">
+                        <summary x-show="phase2Candidates.length">Other evidence and manual entry</summary>
                     <template x-for="group in manualReviewGroups()" :key="group.id">
                         <details class="manual-evidence-group"
                             :open="manualGroupRecommendedCount(group) > 0 || group.items.some(item => item.evidence.phase2_source)">
@@ -177,6 +113,8 @@
                     </template>
                         </details>
                     </template>
+
+                    </details>
 
 <!-- ARIANE_INCLUDE:manual-review-result -->
                 </div>
