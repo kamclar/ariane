@@ -68,7 +68,7 @@ def install_library(release):
     run("git", "-C", LIBRARY, "merge-base", "--is-ancestor", revision, "origin/main", user=True)
     run("git", "-C", LIBRARY, "checkout", "--detach", revision, user=True)
     run(PYTHON, "-m", "pip", "install", "--disable-pip-version-check",
-        "--constraint", ROOT / "requirements.txt", "--requirement", ROOT / "requirements-phase2.txt",
+        "--requirement", ROOT / "requirements.txt", "--requirement", ROOT / "requirements-phase2.txt",
         f"{LIBRARY}[postgres]", user=True)
 
 
