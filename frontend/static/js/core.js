@@ -5,6 +5,7 @@
         return {
         mode: "single",
         appVersion: "",
+        appReleaseDate: "",
         buildRevision: "",
         issueTrackerUrl: "",
         configuredGenes: [],
@@ -25,7 +26,7 @@
                 const response = await namespace.api.request("/ui-api/resources");
                 if (response.ok) {
                     const resources = await response.json();
-                    this.setAppVersion(resources.version);
+                    this.setAppRelease(resources);
                     this.buildRevision = String(resources.build_revision || "").trim();
                     this.issueTrackerUrl = String(resources.issue_tracker_url || "").trim();
                     this.configuredGenes = resources.genes || [];
@@ -70,6 +71,23 @@
             if (footerVersion) footerVersion.textContent = label;
         },
 
+        setAppRelease(resources) {
+            this.setAppVersion(resources.version);
+            this.appReleaseDate = String(resources.release_date || "").trim();
+            for (const id of ["ariane-release-date", "ariane-footer-release-date"]) {
+                const element = document.getElementById(id);
+                if (!element) continue;
+                element.dateTime = this.appReleaseDate;
+                element.textContent = this.appReleaseDate ? `Released ${this.appReleaseDate}` : "";
+                element.hidden = !this.appReleaseDate;
+            }
+            const stage = document.getElementById("ariane-release-stage");
+            if (stage) {
+                stage.textContent = String(resources.release_stage || "").trim();
+                stage.hidden = !stage.textContent;
+            }
+        },
+
         currentPolicyInfo() {
             const symbol = String(this.result?.gene || this.gene || "").toUpperCase();
             return this.policyByGene[symbol] || null;
@@ -90,6 +108,7 @@
                 "Technical context added by ARIANE",
                 `ARIANE version: ${this.appVersion || "not reported"}`,
             ];
+            if (this.appReleaseDate) lines.push(`Release date: ${this.appReleaseDate}`);
             if (this.buildRevision) lines.push(`Build revision: ${this.buildRevision}`);
             lines.push(`Page: ${this.mode === "batch" ? "Batch" : "Single variant"}`);
             const policy = this.currentPolicyInfo();
@@ -111,7 +130,7 @@
             const response = await namespace.api.request(`/ui-api/resources?gene=${encodeURIComponent(this.gene)}`);
             if (!response.ok) throw new Error(`Manual evidence resources HTTP ${response.status}`);
             const resources = await response.json();
-            this.setAppVersion(resources.version);
+            this.setAppRelease(resources);
             this.buildRevision = String(resources.build_revision || "").trim();
             this.issueTrackerUrl = String(resources.issue_tracker_url || "").trim();
             this.manualDefinitions = resources.manual_criteria || {};

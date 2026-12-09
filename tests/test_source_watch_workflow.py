@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import subprocess
+from datetime import date
 from pathlib import Path
 
 from scripts.prepare_source_update import _clinical_lr_diff, _increment_patch_version
@@ -37,13 +38,22 @@ def test_issue_body_links_report_and_manual_candidate_workflow() -> None:
 
 def test_candidate_version_increment_changes_only_patch(tmp_path: Path) -> None:
     version_path = tmp_path / "version.py"
-    version_path.write_text('ARIANE_VERSION = "1.9.36"\n', encoding="utf-8")
+    version_path.write_text(
+        'ARIANE_VERSION = "1.10.0"\n'
+        'ARIANE_RELEASE_DATE = "2026-12-08"\n'
+        'ARIANE_RELEASE_STAGE = "Phase 2 integration in progress"\n',
+        encoding="utf-8",
+    )
 
-    previous, candidate = _increment_patch_version(version_path)
+    previous, candidate = _increment_patch_version(version_path, release_date=date(2026, 12, 9))
 
-    assert previous == "1.9.36"
-    assert candidate == "1.9.37"
-    assert version_path.read_text(encoding="utf-8") == 'ARIANE_VERSION = "1.9.37"\n'
+    assert previous == "1.10.0"
+    assert candidate == "1.10.1"
+    assert version_path.read_text(encoding="utf-8") == (
+        'ARIANE_VERSION = "1.10.1"\n'
+        'ARIANE_RELEASE_DATE = "2026-12-09"\n'
+        'ARIANE_RELEASE_STAGE = "Phase 2 integration in progress"\n'
+    )
 
 
 def test_generated_source_update_review_is_not_gitignored() -> None:

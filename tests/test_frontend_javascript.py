@@ -20,10 +20,24 @@ APPLICATION_SCRIPTS = (
     "manual-review-api.js",
     "manual-review-ps1.js",
     "manual-review-persistence.js",
+    "phase2-evidence.js",
     "batch.js",
     "app.js",
 )
 SHELL_SCRIPTS = ("startup.js", *APPLICATION_SCRIPTS)
+
+PHASE2_SCENARIO = """
+const model = ariane();
+model.result = { gene: "BRCA2", c_notation: "c.7448G>A", p_notation: "p.(Ser2483Asn)", criteria: [] };
+model.resetManualItems();
+model.refreshManualFormStatuses = () => Promise.resolve();
+const calibration = { source_id: "calibration-1", title: "Reported calibration", primary: true,
+    research_use_only: false, matching_ranges: [{ label: "Normal", functional_classification: "normal",
+    reported_criterion: "BS3", reported_strength: "MODERATE" }] };
+const candidate = { selection: { key: "candidate-1" }, calibrations: [calibration],
+    dataset: { references: ["https://pubmed.ncbi.nlm.nih.gov/38417439/"] } };
+const baseline = { query: { gene: "BRCA2", c_notation: "c.7448G>A" } };
+"""
 
 
 def test_browser_shell_loads_every_application_script_in_dependency_order():
@@ -77,6 +91,78 @@ for (const filename of {json.dumps(APPLICATION_SCRIPTS)}) {{
     return json.loads(completed.stdout)
 
 
+def test_published_evidence_never_preselects_the_source_primary_calibration():
+    result = run_javascript(PHASE2_SCENARIO + """
+(async () => {
+    window.ArianeFrontend.api = { request: async () => ({ ok: true, json: async () => ({
+        schema_version: "2.0", status: "ready", candidates: [candidate], baseline,
+    }) }) };
+    await model.loadPhase2Evidence();
+    process.stdout.write(JSON.stringify({ choice: model.phase2Candidates[0].calibrationChoice,
+        opened: model.manualReviewOpen, enabled: model.manualItems.some(item => item.enabled) }));
+})();
+""")
+    assert result == {"choice": "", "opened": True, "enabled": False}
+
+
+def test_source_copy_preserves_snapshot_and_requires_a_new_manual_decision():
+    result = run_javascript(PHASE2_SCENARIO + """
+(async () => {
+    const snapshot = { schema_version: "2.0", payload_sha256: "snapshot-1", calibration_selections: {},
+        manual_criteria: [{ code: "BS3", evidence: { curated_strength: "", calibration_status: "not_reviewed",
+            pathogenic_and_benign_controls_confirmed: false }, notes: "Reported score", references: ["PMID:38417439"] }] };
+    window.ArianeFrontend.api = { request: async () => ({ ok: true, json: async () => snapshot }) };
+    model.phase2Baseline = baseline;
+    candidate.calibrationChoice = calibration.source_id;
+    const form = model.manualItems.find(item => item.code === "BS3");
+    form.enabled = true;
+    form.evidence.curated_strength = "Strong";
+    form.evidence.pathogenic_and_benign_controls_confirmed = true;
+    await model.prefillPhase2Evidence(candidate, "BS3");
+    process.stdout.write(JSON.stringify({ enabled: form.enabled, strength: form.evidence.curated_strength,
+        controls: form.evidence.pathogenic_and_benign_controls_confirmed,
+        conclusion: form.evidence.functional_conclusion, source: form.evidence.phase2_source,
+        summary: form.evidence.calibration_summary }));
+})();
+""")
+    assert result["enabled"] is False
+    assert result["strength"] == ""
+    assert result["controls"] is False
+    assert result["conclusion"] == "normal"
+    assert result["source"]["calibration_id"] == "calibration-1"
+    assert result["source"]["snapshot"]["calibration_selections"] == {}
+    assert "BS3 Moderate" in result["summary"]
+
+
+def test_source_request_for_previous_variant_cannot_overwrite_current_state():
+    result = run_javascript(PHASE2_SCENARIO + """
+(async () => {
+    let finish;
+    window.ArianeFrontend.api = { request: () => new Promise(resolve => { finish = resolve; }) };
+    const pending = model.loadPhase2Evidence();
+    model.result = { gene: "BRCA1", c_notation: "c.1A>G" };
+    model.resetManualItems();
+    finish({ ok: true, json: async () => ({ schema_version: "2.0", status: "ready", candidates: [candidate], baseline }) });
+    await pending;
+    process.stdout.write(JSON.stringify({ status: model.phase2EvidenceStatus, candidates: model.phase2Candidates }));
+})();
+""")
+    assert result == {"status": "idle", "candidates": []}
+
+
+def test_source_copy_requires_an_explicit_calibration_choice():
+    result = run_javascript(PHASE2_SCENARIO + """
+(async () => {
+    let calls = 0;
+    window.ArianeFrontend.api = { request: () => { calls += 1; } };
+    candidate.calibrationChoice = "";
+    await model.prefillPhase2Evidence(candidate, "BS3");
+    process.stdout.write(JSON.stringify({ calls, sources: model.manualItems.filter(item => item.evidence.phase2_source).length }));
+})();
+""")
+    assert result == {"calls": 0, "sources": 0}
+
+
 def test_frontend_composition_rejects_duplicate_state_or_method_keys():
     result = run_javascript(
         """
@@ -117,6 +203,40 @@ process.stdout.write(JSON.stringify({
 
     assert result["keyCount"] >= 160
     assert set(result["methods"].values()) == {"function"}
+
+
+def test_release_metadata_updates_header_and_footer_without_retaining_a_stale_date():
+    result = run_javascript(
+        """
+const ids = ["ariane-version", "ariane-footer-version", "ariane-release-date",
+    "ariane-footer-release-date", "ariane-release-stage"];
+const elements = Object.fromEntries(ids.map(id => [id, { textContent: "", hidden: true }]));
+document.getElementById = id => elements[id] || null;
+const component = ariane();
+component.setAppRelease({
+    version: "1.10.0",
+    release_date: "2026-12-08",
+    release_stage: "Phase 2 integration in progress",
+});
+const first = JSON.parse(JSON.stringify(elements));
+component.setAppRelease({ version: "1.10.1" });
+process.stdout.write(JSON.stringify({ first, second: elements, date: component.appReleaseDate }));
+"""
+    )
+
+    first = result["first"]
+    assert first["ariane-version"]["textContent"] == "v1.10.0"
+    assert first["ariane-footer-version"]["textContent"] == "v1.10.0"
+    for element_id in ("ariane-release-date", "ariane-footer-release-date"):
+        assert first[element_id]["textContent"] == "Released 2026-12-08"
+        assert first[element_id]["dateTime"] == "2026-12-08"
+        assert first[element_id]["hidden"] is False
+        assert result["second"][element_id]["textContent"] == ""
+        assert result["second"][element_id]["hidden"] is True
+    assert first["ariane-release-stage"]["textContent"] == "Phase 2 integration in progress"
+    assert first["ariane-release-stage"]["hidden"] is False
+    assert result["second"]["ariane-release-stage"]["hidden"] is True
+    assert result["date"] == ""
 
 
 def test_classification_prefills_but_does_not_enable_recommended_manual_review():

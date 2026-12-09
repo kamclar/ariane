@@ -35,7 +35,7 @@ from backend.reference_data.paths import (
 from backend.reference_data.ps1_splice_evidence import list_splice_ps1_candidate_discovery
 from backend.review.definitions import manual_criteria_for_gene, resource_links_for_gene
 from backend.variant_processing.hgvs_provider import load_panel_provider
-from backend.version import ARIANE_VERSION
+from backend.version import ARIANE_RELEASE_DATE, ARIANE_RELEASE_STAGE, ARIANE_VERSION
 
 
 AuditWriter = Callable[..., None]
@@ -88,6 +88,8 @@ def create_system_router(
             "status": status,
             "ready": startup["ready"],
             "version": ARIANE_VERSION,
+            "release_date": ARIANE_RELEASE_DATE,
+            "release_stage": ARIANE_RELEASE_STAGE,
             "classification_engine": CLASSIFICATION_ENGINE_ID,
             "startup": startup,
             "data": {
@@ -111,6 +113,8 @@ def create_system_router(
     async def resources(gene: str | None = None):
         return {
             "version": ARIANE_VERSION,
+            "release_date": ARIANE_RELEASE_DATE,
+            "release_stage": ARIANE_RELEASE_STAGE,
             "build_revision": os.getenv("ARIANE_BUILD_REVISION", "").strip(),
             "issue_tracker_url": os.getenv("ARIANE_ISSUE_TRACKER_URL", "").strip(),
             "manual_criteria": manual_criteria_for_gene(gene) if gene else {},

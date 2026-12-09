@@ -18,7 +18,7 @@ import sys
 import tempfile
 import urllib.request
 from email.utils import parsedate_to_datetime
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -51,7 +51,9 @@ def _write_json(path: Path, value: dict[str, Any]) -> None:
     )
 
 
-def _increment_patch_version(path: Path = VERSION_PATH) -> tuple[str, str]:
+def _increment_patch_version(
+    path: Path = VERSION_PATH, *, release_date: date | None = None
+) -> tuple[str, str]:
     text = path.read_text(encoding="utf-8")
     match = re.search(r'ARIANE_VERSION = "(\d+)\.(\d+)\.(\d+)"', text)
     if match is None:
@@ -59,7 +61,13 @@ def _increment_patch_version(path: Path = VERSION_PATH) -> tuple[str, str]:
     old = match.group(0)
     previous = ".".join(match.groups())
     current = f"{match.group(1)}.{match.group(2)}.{int(match.group(3)) + 1}"
-    path.write_text(text.replace(old, f'ARIANE_VERSION = "{current}"'), encoding="utf-8")
+    text = text.replace(old, f'ARIANE_VERSION = "{current}"')
+    released_on = (release_date or datetime.now(timezone.utc).date()).isoformat()
+    date_line = f'ARIANE_RELEASE_DATE = "{released_on}"'
+    text, replacements = re.subn(r'^ARIANE_RELEASE_DATE = "[^"\n]*"$', date_line, text, flags=re.MULTILINE)
+    if not replacements:
+        text = text.rstrip() + "\n" + date_line + "\n"
+    path.write_text(text, encoding="utf-8")
     return previous, current
 
 

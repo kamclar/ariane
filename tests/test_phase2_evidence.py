@@ -1,0 +1,225 @@
+from copy import deepcopy
+
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+import pytest
+
+from backend.api.evidence import router
+from backend.api.session import require_ui_session
+from backend.contracts.review import ManualEvidenceRequest
+from backend.contracts.source_evidence import validate_source_prefill
+from backend.infrastructure.review_repository import ReviewRecordRepository
+from backend.integrity.checksums import canonical_json_sha256
+from backend.services import literature_evidence_service as service
+
+
+CONTEXT = {"gene": "BRCA2", "c_notation": "c.7448G>A", "p_notation": "p.(Ser2483Asn)"}
+
+
+def source_evidence():
+    payload = {"schema_version": "2.0", "variant_context": {**CONTEXT, "transcript": "NM_000059.4"},
+               "calibration_options": [{"source_id": "calibration-1"}], "manual_criteria": []}
+    payload["payload_sha256"] = canonical_json_sha256(payload)
+    return {"phase2_source": {"snapshot": payload, "calibration_id": "calibration-1"}}
+
+
+def client():
+    app = FastAPI()
+    app.include_router(router)
+    app.dependency_overrides[require_ui_session] = lambda: None
+    return TestClient(app)
+
+
+def test_catalogue_not_configured_or_unavailable_is_distinct_from_no_matches(monkeypatch):
+    browser = client()
+    monkeypatch.delenv("ARIANE_PHASE2_DATABASE_URL", raising=False)
+    assert browser.post("/ui-api/phase2-evidence/query", json=CONTEXT).json()["status"] == "not_configured"
+    monkeypatch.setenv("ARIANE_PHASE2_DATABASE_URL", "configured")
+
+    def unavailable():
+        raise RuntimeError("Database is unavailable")
+
+    monkeypatch.setattr(service, "catalogue", unavailable)
+    response = browser.post("/ui-api/phase2-evidence/query", json=CONTEXT)
+    assert response.status_code == 200
+    assert response.json()["status"] == "unavailable"
+
+
+def test_source_snapshot_is_checked_against_variant_hash_and_calibration():
+    evidence = source_evidence()
+    validate_source_prefill(evidence, CONTEXT)
+    for changed in ("content", "variant", "calibration", "transcript"):
+        damaged = deepcopy(evidence)
+        source = damaged["phase2_source"]
+        if changed == "content":
+            source["snapshot"]["manual_criteria"] = [{"changed": True}]
+        elif changed == "variant":
+            source["snapshot"]["variant_context"]["c_notation"] = "c.7451T>A"
+        elif changed == "transcript":
+            source["snapshot"]["variant_context"]["transcript"] = "NM_000059.3"
+        else:
+            source["calibration_id"] = "unavailable-calibration"
+        if changed in {"variant", "transcript"}:
+            payload = source["snapshot"]
+            payload["payload_sha256"] = canonical_json_sha256({k: v for k, v in payload.items() if k != "payload_sha256"})
+        with pytest.raises(ValueError):
+            validate_source_prefill(damaged, CONTEXT)
+
+
+def test_manual_evidence_cannot_submit_a_tampered_source_snapshot():
+    evidence = source_evidence()
+    evidence["phase2_source"]["snapshot"]["schema_version"] = "unsupported"
+    with pytest.raises(ValueError, match="prefill"):
+        ManualEvidenceRequest(
+            base_criteria=[], variant_context=CONTEXT, assessor="Reviewer", assessed_at="2026-12-08",
+            manual_criteria=[{"code": "BS3", "enabled": True, "evidence": evidence,
+                              "notes": "Reviewed source", "references": ["PMID:38417439"]}],
+        )
+
+
+def test_excluded_source_snapshot_is_also_validated():
+    evidence = source_evidence()
+    evidence["phase2_source"]["snapshot"]["schema_version"] = "unsupported"
+    with pytest.raises(ValueError, match="prefill"):
+        ManualEvidenceRequest(
+            base_criteria=[], variant_context=CONTEXT, assessor="Reviewer", assessed_at="2026-12-08",
+            manual_criteria=[
+                {"code": "BS3", "enabled": False, "evidence": evidence},
+                {"code": "PP1", "enabled": True, "notes": "Reviewed pedigree", "references": ["PMID:1"]},
+            ],
+        )
+
+
+def test_review_and_usage_outbox_are_saved_together_and_delivery_is_idempotent(tmp_path, monkeypatch):
+    repository = ReviewRecordRepository(tmp_path / "reviews.sqlite3")
+    evidence = source_evidence()
+    record = repository.create_draft(
+        variant_context=CONTEXT, module1_result=CONTEXT,
+        manual_evidence={"criteria": [{"code": "BS3", "evidence": evidence}]},
+        amended_result={"predicted_class": 3}, reviewer_name="Reviewer", reviewer_role="Curator",
+        review_date="2026-12-08", authenticated_account="test-account",
+    )
+    assert len(repository.pending_source_uses()) == 1
+    monkeypatch.setenv("ARIANE_PHASE2_DATABASE_URL", "configured")
+    calls = []
+
+    class Catalogue:
+        failing = True
+
+        def record_use(self, record_id, digest):
+            if self.failing:
+                raise RuntimeError("Unavailable")
+            calls.append((record_id, digest))
+
+    catalogue = Catalogue()
+    monkeypatch.setattr(service, "catalogue", lambda: catalogue)
+    assert service.deliver_pending_uses(repository) == 0
+    assert len(repository.pending_source_uses()) == 1
+    assert repository.get(record["record_id"])["integrity_status"] == "verified"
+    catalogue.failing = False
+    assert service.deliver_pending_uses(repository) == 1
+    assert service.deliver_pending_uses(repository) == 0
+    assert calls == [(record["record_id"], evidence["phase2_source"]["snapshot"]["payload_sha256"])]
+    approved = repository.approve(record["record_id"], approver_name="Approver", approver_role="Curator",
+                                  approval_comment="Reviewed", authenticated_account="test-account")
+    assert len(repository.pending_source_uses()) == 1
+    assert service.deliver_pending_uses(repository) == 1
+    assert calls[-1][0] == approved["record_id"]
+
+
+def test_failed_outbox_insert_rolls_back_the_review(tmp_path):
+    repository = ReviewRecordRepository(tmp_path / "reviews.sqlite3")
+    with pytest.raises(KeyError):
+        repository.create_draft(
+            variant_context=CONTEXT, module1_result=CONTEXT,
+            manual_evidence={"criteria": [{"evidence": {"phase2_source": {"snapshot": {}}}}]},
+            amended_result={}, reviewer_name="Reviewer", reviewer_role="Curator",
+            review_date="2026-12-08", authenticated_account="test-account",
+        )
+    assert repository.list() == []
+
+
+def test_review_api_preserves_copied_source_when_its_criterion_is_disabled(tmp_path, monkeypatch):
+    from backend.api.admin import require_admin
+    from backend.api.review import router as review_router
+    from backend.contracts import ClassificationResult
+
+    monkeypatch.setenv("ARIANE_RUNTIME_DATA_DIR", str(tmp_path))
+    monkeypatch.delenv("ARIANE_PHASE2_DATABASE_URL", raising=False)
+    app = FastAPI()
+    app.include_router(review_router)
+    app.dependency_overrides[require_admin] = lambda: "test-account"
+    module1 = ClassificationResult(variant="BRCA2 c.7448G>A", predicted_class=3, **CONTEXT)
+    response = TestClient(app).post("/api/review-records", json={
+        "module1_result": module1.model_dump(mode="json"), "reviewer_role": "Curator",
+        "manual_evidence": {
+            "base_criteria": [], "variant_context": CONTEXT, "assessor": "Reviewer", "assessed_at": "2026-12-08",
+            "manual_criteria": [
+                {"code": "PP1", "enabled": True, "evidence": {"likelihood_ratio": 18.7},
+                 "notes": "Reviewed pedigree", "references": ["PMID:1"]},
+                {"code": "BS3", "enabled": False, "evidence": source_evidence()},
+            ],
+        },
+    })
+    assert response.status_code == 200, response.text
+    considered = next(item for item in response.json()["manual_evidence"]["criteria"] if item["code"] == "BS3")
+    assert considered["enabled"] is False
+    assert considered["evidence"]["phase2_source"] == source_evidence()["phase2_source"]
+
+
+def test_full_hu2024_path_to_an_http_prefill(tmp_path, monkeypatch):
+    import os
+    from pathlib import Path
+    import uuid
+
+    psycopg = pytest.importorskip("psycopg")
+    pytest.importorskip("litevidence")
+    from psycopg import sql
+    from psycopg.conninfo import make_conninfo
+    from litevidence.ingestion.pipeline import prepare_mavedb_import
+    from litevidence.ingestion.policy import load_policy
+    from litevidence.persistence.postgres import PostgresCatalogue
+
+    conninfo = os.environ.get("LITEVIDENCE_TEST_DSN")
+    if not conninfo:
+        pytest.skip("LITEVIDENCE_TEST_DSN is required")
+    name = "phase2_http_test_" + uuid.uuid4().hex
+    with psycopg.connect(conninfo, autocommit=True) as connection:
+        connection.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
+    database = make_conninfo(conninfo, dbname=name)
+    snapshots = tmp_path / "snapshots"
+    monkeypatch.setenv("ARIANE_PHASE2_DATABASE_URL", database)
+    monkeypatch.setenv("ARIANE_PHASE2_SNAPSHOT_DIR", str(snapshots))
+    try:
+        import litevidence
+
+        fixtures = Path(os.environ.get("LITEVIDENCE_TEST_FIXTURES",
+                        Path(litevidence.__file__).resolve().parents[1] / "tests" / "fixtures"))
+        metadata = (fixtures / "mavedb_hu2024_metadata.json").read_bytes()
+        scores = (fixtures / "mavedb_hu2024_scores.csv").read_bytes()
+        batch = prepare_mavedb_import(metadata, scores, load_policy(), service.reference_transcript("BRCA2"),
+                                     service.normalizer("BRCA2"))
+        assert len(batch["mappings"]) == 462
+        assert all(item["status"] == "exact_dna" for item in batch["mappings"])
+        repository = PostgresCatalogue(database, snapshots)
+        repository.migrate()
+        repository.save_import(batch, metadata, scores)
+        browser = client()
+        view = browser.post("/ui-api/phase2-evidence/query", json=CONTEXT).json()
+        assert view["status"] == "ready"
+        assert len(view["candidates"]) == 1
+        response = browser.post("/ui-api/phase2-evidence/prepare", json={
+            "baseline": view["baseline"], "candidate_key": view["candidates"][0]["selection"]["key"],
+        })
+        assert response.status_code == 200
+        prefill = response.json()
+        assert len(prefill["calibration_options"]) == 7
+        assert all(item["enabled"] is False and item["evidence"]["curated_strength"] == ""
+                   for item in prefill["manual_criteria"])
+        source = {"phase2_source": {"snapshot": prefill,
+                                  "calibration_id": prefill["calibration_options"][0]["source_id"]}}
+        validate_source_prefill(source, CONTEXT)
+        assert repository.get_prefill(prefill["payload_sha256"]) == prefill
+    finally:
+        with psycopg.connect(conninfo, autocommit=True) as connection:
+            connection.execute(sql.SQL("DROP DATABASE {} WITH (FORCE)").format(sql.Identifier(name)))

@@ -1,7 +1,8 @@
 import re
+from datetime import date
 from pathlib import Path
 
-from backend.version import ARIANE_VERSION
+from backend.version import ARIANE_RELEASE_DATE, ARIANE_VERSION
 
 
 MAIN_SOURCE = (Path(__file__).resolve().parents[1] / "backend" / "main.py").read_text(encoding="utf-8")
@@ -15,6 +16,7 @@ PUBLIC_API_SOURCE = (
 
 def test_application_version_uses_semantic_version_format():
     assert re.fullmatch(r"\d+\.\d+\.\d+", ARIANE_VERSION)
+    assert date.fromisoformat(ARIANE_RELEASE_DATE).isoformat() == ARIANE_RELEASE_DATE
 
 
 def test_fastapi_and_public_endpoints_use_single_version_constant():

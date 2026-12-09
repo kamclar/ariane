@@ -8,6 +8,7 @@ function ariane() {
         { name: "core state", value: frontend.coreState() },
         { name: "classification state", value: frontend.classificationState() },
         { name: "manual-review state", value: frontend.manual_reviewState() },
+        { name: "published evidence state", value: frontend.phase2EvidenceState() },
         { name: "batch state", value: frontend.batchState() },
         { name: "rules state", value: frontend.rulesState() },
         { name: "core methods", value: frontend.coreMethods },
@@ -19,6 +20,7 @@ function ariane() {
         { name: "manual-review API methods", value: frontend.manualReviewApiMethods },
         { name: "manual-review PS1 methods", value: frontend.manualReviewPs1Methods },
         { name: "manual-review persistence methods", value: frontend.manualReviewPersistenceMethods },
+        { name: "published evidence methods", value: frontend.phase2EvidenceMethods },
         { name: "batch methods", value: frontend.batchMethods },
     ]);
 }

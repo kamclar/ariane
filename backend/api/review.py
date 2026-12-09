@@ -15,6 +15,7 @@ from backend.classification_dag import DagNodeExecutionError
 from backend.classification_dag.manual import execute_manual_evidence
 from backend.contracts import ClassificationResult, ManualEvidenceRequest
 from backend.infrastructure.review_repository import ReviewRecordRepository
+from backend.services.literature_evidence_service import deliver_pending_uses
 
 
 router = APIRouter(prefix="/api/review-records", tags=["review records"])
@@ -128,7 +129,8 @@ async def create_review_record(
         "assessed_at": manual.assessed_at,
     }
     context = manual.variant_context.model_dump()
-    record = _repository().create_draft(
+    repository = _repository()
+    record = repository.create_draft(
         variant_context=context,
         module1_result=payload.module1_result.model_dump(mode="json"),
         manual_evidence={
@@ -136,7 +138,7 @@ async def create_review_record(
             "criteria": [
                 item.model_dump(mode="json")
                 for item in manual.manual_criteria
-                if item.enabled
+                if item.enabled or item.evidence.get("phase2_source")
             ],
             "assessor": manual.assessor,
             "assessed_at": manual.assessed_at,
@@ -147,6 +149,7 @@ async def create_review_record(
         review_date=manual.assessed_at,
         authenticated_account=authenticated_account,
     )
+    deliver_pending_uses(repository, record_id=record["record_id"])
     _audit(
         request,
         "review_record_draft_created",
@@ -165,8 +168,9 @@ async def approve_review_record(
     request: Request,
     authenticated_account: Annotated[str, Depends(require_admin)],
 ):
+    repository = _repository()
     try:
-        record = _repository().approve(
+        record = repository.approve(
             record_id,
             approver_name=payload.approver_name,
             approver_role=payload.approver_role,
@@ -177,6 +181,7 @@ async def approve_review_record(
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
+    deliver_pending_uses(repository, record_id=record["record_id"])
     _audit(
         request,
         "review_record_approved",

@@ -7,6 +7,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from backend.contracts.result import CriterionResult, EvidenceInteractionWarning
+from backend.contracts.source_evidence import validate_source_prefill
 from backend.policy.gene import active_genes
 
 
@@ -94,6 +95,11 @@ class ManualEvidenceRequest(BaseModel):
 
     @model_validator(mode="after")
     def require_complete_enabled_records(self):
+        for item in self.manual_criteria:
+            if "phase2_source" in item.evidence:
+                validate_source_prefill(
+                    item.evidence, self.variant_context.model_dump() if self.variant_context else None,
+                )
         enabled = [item for item in self.manual_criteria if item.enabled]
         if not enabled:
             raise ValueError("Select at least one manually reviewed criterion")

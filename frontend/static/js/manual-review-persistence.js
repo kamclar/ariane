@@ -89,7 +89,7 @@
                 amended_working_result: this.manualResult,
                 persisted_review_record: this.manualSavedRecord,
                 submitted_manual_evidence: this.manualItems
-                    .filter(item => item.enabled)
+                    .filter(item => item.enabled || item.evidence.phase2_source)
                     .map(item => ({
                         code: item.code,
                         evidence: item.evidence,

@@ -4,6 +4,28 @@
 
 BRCA1/2 variant classification following ENIGMA VCEP v1.2.
 
+## Application releases
+
+Release metadata lives in `backend/version.py` and is shared by the API and web
+interface. Versions use `MAJOR.MINOR.PATCH`: major for incompatible interface
+changes, minor for new capabilities, and patch for fixes or data updates.
+The `1.10.x` series starts Phase 2 integration. The web interface displays the
+release date and integration status alongside the version.
+
+The beta status is tracked separately from the project phases and version number.
+Release dates belong to software releases and advance with each version bump.
+The source-update workflow increments the patch version and updates its date.
+
+The optional Phase 2 catalogue supplies experimental results to the manual
+review forms. The initial pilot supports Hu 2024 BRCA2 functional scores through
+the sibling `ariane-literature` library and PostgreSQL. Setup and scope are
+documented in [Phase 2 catalogue pilot](docs/phase2_catalogue_pilot.md).
+
+The optional Phase 2 catalogue supplies experimental results to the manual
+review forms. The initial pilot supports Hu 2024 BRCA2 functional scores through
+the sibling `ariane-literature` library and PostgreSQL. Setup and scope are
+documented in [Phase 2 catalogue pilot](docs/phase2_catalogue_pilot.md).
+
 ## Quick start (local)
 
 ```bash

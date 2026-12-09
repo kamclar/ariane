@@ -1,0 +1,87 @@
+"""Connect the optional evidence catalogue to ARIANE's reference provider."""
+
+import os
+from pathlib import Path
+import sqlite3
+
+from backend.variant_processing.hgvs import protein_notations_compatible
+from backend.variant_processing.hgvs_engine import derive_protein_consequence
+from backend.variant_processing.hgvs_provider import load_panel_provider
+
+
+def configured() -> bool:
+    return bool(os.environ.get("ARIANE_PHASE2_DATABASE_URL"))
+
+
+def catalogue():
+    from litevidence.persistence.postgres import PostgresCatalogue
+    from litevidence.service import EvidenceCatalogue
+
+    conninfo = os.environ.get("ARIANE_PHASE2_DATABASE_URL")
+    snapshots = os.environ.get("ARIANE_PHASE2_SNAPSHOT_DIR")
+    if not conninfo or not snapshots:
+        raise RuntimeError("The evidence catalogue connection and snapshot directory must be configured")
+    return EvidenceCatalogue(PostgresCatalogue(conninfo, Path(snapshots)))
+
+
+def reference_transcript(gene: str):
+    from litevidence.domain.catalogue import ReferenceTranscript
+
+    panel = load_panel_provider()
+    transcript = panel.gene_to_transcript[gene]
+    identity = panel.data_provider.get_tx_identity_info(transcript)
+    sequence = panel.seqfetcher.fetch_seq(transcript)
+    return ReferenceTranscript(
+        gene=gene, transcript=transcript, protein_accession=panel.transcript_to_protein[transcript],
+        cds_sequence=sequence[identity["cds_start_i"]:identity["cds_end_i"]],
+        provenance=panel.provenance,
+    )
+
+
+def normalizer(gene: str):
+    from litevidence.domain.catalogue import NormalizedVariant
+
+    def normalize(c_notation: str, supplied_protein: str | None):
+        result = derive_protein_consequence(gene, c_notation)
+        return NormalizedVariant(
+            gene=result.gene, transcript=result.transcript, c_notation=result.canonical_c_notation,
+            p_notation=result.p_notation, sequence_verified=result.consequence_status.startswith("sequence_derived"),
+            protein_agrees=protein_notations_compatible(supplied_protein, result.p_notation)
+            if supplied_protein else None,
+        )
+
+    return normalize
+
+
+def variant_query(gene: str, c_notation: str) -> dict:
+    result = derive_protein_consequence(gene, c_notation)
+    reference = reference_transcript(result.gene)
+    return {"gene": result.gene, "transcript": result.transcript,
+            "c_notation": result.canonical_c_notation, "p_notation": result.p_notation,
+            "cds_sha256": reference.identity()["cds_sha256"]}
+
+
+def validate_baseline(baseline: dict) -> None:
+    query = baseline.get("query")
+    if not isinstance(query, dict) or not isinstance(query.get("gene"), str) or not isinstance(query.get("c_notation"), str):
+        raise ValueError("An assessed variant is required")
+    if query != variant_query(query["gene"], query["c_notation"]):
+        raise ValueError("The assessed variant or reference changed; reload the evidence")
+
+
+def deliver_pending_uses(repository, *, record_id: str | None = None) -> int:
+    if not configured():
+        return 0
+    delivered = 0
+    try:
+        pending = repository.pending_source_uses(record_id=record_id)
+    except sqlite3.Error:
+        return 0
+    for event in pending:
+        try:
+            catalogue().record_use(event["record_id"], event["prefill_sha256"])
+            repository.mark_source_use_delivered(event["record_id"], event["prefill_sha256"])
+        except (ImportError, RuntimeError, ValueError, sqlite3.Error):
+            break
+        delivered += 1
+    return delivered

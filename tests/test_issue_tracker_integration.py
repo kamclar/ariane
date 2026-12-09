@@ -1,7 +1,7 @@
 from fastapi.testclient import TestClient
 
 from backend.main import app
-from backend.version import ARIANE_VERSION
+from backend.version import ARIANE_RELEASE_DATE, ARIANE_RELEASE_STAGE, ARIANE_VERSION
 
 
 def test_resources_expose_configured_issue_tracker_context(monkeypatch):
@@ -15,6 +15,8 @@ def test_resources_expose_configured_issue_tracker_context(monkeypatch):
     assert response.status_code == 200
     payload = response.json()
     assert payload["version"] == ARIANE_VERSION
+    assert payload["release_date"] == ARIANE_RELEASE_DATE
+    assert payload["release_stage"] == ARIANE_RELEASE_STAGE
     assert payload["build_revision"] == "abc1234"
     assert payload["issue_tracker_url"] == "https://bugs.example.org/bug_report_page.php"
 

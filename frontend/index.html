@@ -27,9 +27,11 @@
             <div class="brand-line">
                 <h1>ARIANE</h1>
                 <span id="ariane-version" class="app-version-badge" aria-label="ARIANE application version">version loading</span>
+                <time id="ariane-release-date" class="app-release-date" aria-label="Application release date" hidden></time>
             </div>
             <p class="subtitle">Automated ACMG Rule-based Interpretation and Annotation ENgine</p>
             <p class="version">BRCA1/2 variant classification following ENIGMA VCEP v1.2</p>
+            <p id="ariane-release-stage" class="version" hidden></p>
         </div>
     </header>
 
@@ -78,7 +80,8 @@
 
     <footer>
         <div class="container">
-            <p>ARIANE <span id="ariane-footer-version">version loading</span> - Classification follows ENIGMA VCEP v1.2 (2024-11-18).
+            <p>ARIANE <span id="ariane-footer-version">version loading</span>
+               <time id="ariane-footer-release-date" aria-label="Application release date" hidden></time> - Classification follows ENIGMA VCEP v1.2 (2024-11-18).
                External comparison is read-only and does not influence the predicted class.</p>
             <p>This tool is a research prototype. Do not use for clinical decisions without expert review.</p>
             <p>Usage statistics record the normalized variant, result status, application version, and an authenticated account or anonymous browser identifier. They do not include free text, IP addresses, or user-agent data.</p>
@@ -97,6 +100,7 @@
     <script src="/static/js/manual-review-api.js?v=__ARIANE_ASSET_VERSION__"></script>
     <script src="/static/js/manual-review-ps1.js?v=__ARIANE_ASSET_VERSION__"></script>
     <script src="/static/js/manual-review-persistence.js?v=__ARIANE_ASSET_VERSION__"></script>
+    <script src="/static/js/phase2-evidence.js?v=__ARIANE_ASSET_VERSION__"></script>
     <script src="/static/js/batch.js?v=__ARIANE_ASSET_VERSION__"></script>
     <script src="/static/js/app.js?v=__ARIANE_ASSET_VERSION__"></script>
 </body>

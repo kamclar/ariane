@@ -93,6 +93,7 @@
         },
 
         resetManualItems() {
+            this.resetPhase2Evidence?.();
             this.manualItems = [
                 "PVS1_INIT", "PVS1_RNA", "PS1_PROTEIN", "PS1_SPLICE", "PS3",
                 "PS4", "PM3", "PP1", "PP4", "BS2", "BS3", "BS4", "BP5",
@@ -313,6 +314,7 @@
                 this.manualReviewOpen = true;
             }
             void this.refreshManualFormStatuses();
+            void this.loadPhase2Evidence?.();
         },
 
     };

@@ -11,6 +11,7 @@ from backend.api.admin import router as admin_router
 from backend.api.audit import RequestAuditLogger
 from backend.api.classification import ClassificationApi
 from backend.api.errors import install_exception_handlers
+from backend.api.evidence import router as evidence_router
 from backend.api.frontend import install_frontend
 from backend.api.manual import create_manual_router
 from backend.api.middleware import install_http_middleware
@@ -122,6 +123,7 @@ app.include_router(
         audit=AUDIT,
     )
 )
+app.include_router(evidence_router)
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 FRONTEND_ASSETS = load_frontend_assets(FRONTEND_DIR, ARIANE_VERSION)
