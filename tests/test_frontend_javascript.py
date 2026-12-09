@@ -91,18 +91,81 @@ for (const filename of {json.dumps(APPLICATION_SCRIPTS)}) {{
     return json.loads(completed.stdout)
 
 
-def test_published_evidence_never_preselects_the_source_primary_calibration():
-    result = run_javascript(PHASE2_SCENARIO + """
+PHASE2_RECOMMENDATION = PHASE2_SCENARIO + """
+model.manualDefinitions = { PS3: { allowed_strengths: ['Strong'] }, BS3: { allowed_strengths: ['Strong'] } };
+candidate.mapping = { status: 'exact_dna' };
+calibration.private = false;
+calibration.sources = { methodSources: ['PMID:1'], thresholdSources: ['PMID:2'], evidenceSources: ['PMID:3'] };
+calibration.matching_ranges[0].reported_strength = 'STRONG';
+"""
+
+
+def test_published_evidence_never_preselects_the_suggested_calibration():
+    result = run_javascript(PHASE2_RECOMMENDATION + """
 (async () => {
     window.ArianeFrontend.api = { request: async () => ({ ok: true, json: async () => ({
         schema_version: "2.0", status: "ready", candidates: [candidate], baseline,
     }) }) };
     await model.loadPhase2Evidence();
     process.stdout.write(JSON.stringify({ choice: model.phase2Candidates[0].calibrationChoice,
+        suggested: model.phase2CalibrationRecommendation(model.phase2Candidates[0]).calibration_id,
         opened: model.manualReviewOpen, enabled: model.manualItems.some(item => item.enabled) }));
 })();
 """)
-    assert result == {"choice": "", "opened": True, "enabled": False}
+    assert result == {"choice": "", "suggested": "calibration-1", "opened": True, "enabled": False}
+
+
+@pytest.mark.parametrize(("code", "conclusion"), [("PS3", "abnormal"), ("BS3", "normal")])
+def test_calibration_suggestion_reports_the_source_result_without_assigning_evidence(code, conclusion):
+    result = run_javascript(PHASE2_RECOMMENDATION + f"""
+calibration.matching_ranges[0].reported_criterion = {json.dumps(code)};
+calibration.matching_ranges[0].functional_classification = {json.dumps(conclusion)};
+candidate.calibrationChoice = 'user-choice';
+process.stdout.write(JSON.stringify({{ suggestion: model.phase2CalibrationRecommendation(candidate),
+    choice: candidate.calibrationChoice, enabled: model.manualItems.some(item => item.enabled),
+    strengths: model.manualItems.filter(item => item.evidence.curated_strength) }}));
+""")
+    assert result["suggestion"]["calibration_id"] == "calibration-1"
+    assert "primary by MaveDB" in result["suggestion"]["reason"]
+    assert f"{code} Strong" in result["suggestion"]["reason"]
+    assert result["choice"] == "user-choice"
+    assert result["enabled"] is False
+    assert result["strengths"] == []
+
+
+@pytest.mark.parametrize("change", [
+    "calibration.research_use_only = true;",
+    "delete calibration.research_use_only;",
+    "calibration.primary = false;",
+    "calibration.private = true;",
+    "calibration.superseded_by = 'new-version';",
+    "calibration.has_published_replacement = true;",
+    "candidate.mapping.status = 'ambiguous';",
+    "calibration.matching_ranges = [];",
+    "calibration.matching_ranges.push({...calibration.matching_ranges[0]});",
+    "delete calibration.sources.evidenceSources;",
+    "calibration.matching_ranges[0].reported_strength = 'MODERATE';",
+    "calibration.matching_ranges[0].reported_criterion = 'PS4';",
+    "calibration.matching_ranges[0].functional_classification = 'abnormal';",
+    "candidate.calibrations.push({...calibration, source_id: 'another-primary'});",
+    "model.manualDefinitions = {};",
+])
+def test_calibration_is_not_suggested_when_the_source_or_form_is_unsuitable(change):
+    result = run_javascript(PHASE2_RECOMMENDATION + change + """
+process.stdout.write(JSON.stringify({ suggestion: model.phase2CalibrationRecommendation(candidate) }));
+""")
+    assert result == {"suggestion": None}
+
+
+def test_published_evidence_link_opens_and_scrolls_to_the_form_without_enabling_criteria():
+    result = run_javascript(PHASE2_RECOMMENDATION + """
+let destination;
+document.getElementById = id => ({ scrollIntoView: () => { destination = id; } });
+model.openPhase2Evidence();
+process.stdout.write(JSON.stringify({ destination, opened: model.manualReviewOpen,
+    enabled: model.manualItems.some(item => item.enabled) }));
+""")
+    assert result == {"destination": "phase2-evidence", "opened": True, "enabled": False}
 
 
 def test_source_copy_preserves_snapshot_and_requires_a_new_manual_decision():

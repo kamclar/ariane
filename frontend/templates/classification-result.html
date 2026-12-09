@@ -49,6 +49,11 @@
                         </p>
                     </div>
                 </div>
+                <div class="published-evidence-callout" x-show="phase2Candidates.length"
+                     role="status" aria-live="polite">
+                    <strong>Published functional evidence available</strong>
+                    <a href="#phase2-evidence" @click.prevent="openPhase2Evidence()">Open review form</a>
+                </div>
                 <template x-for="annotation in (result?.clinical_annotations || [])"
                           :key="`${annotation.category}-${annotation.source_row}`">
                     <aside class="clinical-annotation-strip"

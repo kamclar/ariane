@@ -102,8 +102,21 @@ across studies or import protein-only/RNA datasets into this catalogue.
 
 ## Review forms and audit
 
-The panel shows the assay, score, publication and reported calibrations. Choosing
-a calibration and copying its data opens the existing PS3 or BS3 review workflow.
+The panel shows the assay, score, publication and reported calibrations.
+A link below the main classification
+opens the published-evidence section when matching records are available.
+
+The panel suggests a calibration for review when it is the single public primary
+calibration in the imported MaveDB data, is explicitly non-RUO, has no recorded
+replacement and has method, threshold and evidence references. The variant mapping
+must be exact, and its score must match one range with a consistent PS3/abnormal or
+BS3/normal conclusion and a strength supported by the current ENIGMA review form.
+The user accepts the suggestion with a button or chooses another reported
+calibration. Suggestions leave criteria, strengths and ENIGMA review confirmations
+unset. Source-primary status is recorded by MaveDB and does not establish ENIGMA
+approval of that calibration.
+
+Choosing a calibration and copying its data opens the existing PS3 or BS3 review workflow.
 The criterion remains disabled, the strength is blank and calibration review
 fields are reset. The original source strengths, including Moderate and RUO
 results, stay visible alongside ARIANE's existing VCEP strength options.

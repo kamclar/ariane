@@ -58,6 +58,41 @@
             }
         },
 
+        openPhase2Evidence() {
+            this.manualReviewOpen = true;
+            window.requestAnimationFrame(() => {
+                document.getElementById("phase2-evidence")?.scrollIntoView({
+                    behavior: "smooth", block: "start",
+                });
+            });
+        },
+
+        phase2CalibrationRecommendation(candidate) {
+            if (candidate.mapping?.status !== "exact_dna") return null;
+            const primary = candidate.calibrations.filter(calibration =>
+                calibration.primary === true && calibration.research_use_only === false &&
+                calibration.private === false && !calibration.superseded_by &&
+                calibration.has_published_replacement !== true
+            );
+            if (primary.length !== 1) return null;
+            const calibration = primary[0];
+            if (calibration.matching_ranges.length !== 1 ||
+                !calibration.sources?.methodSources?.length ||
+                !calibration.sources?.thresholdSources?.length ||
+                !calibration.sources?.evidenceSources?.length) return null;
+            const range = calibration.matching_ranges[0];
+            const conclusion = { PS3: "abnormal", BS3: "normal" }[range.reported_criterion];
+            if (!conclusion || range.functional_classification !== conclusion) return null;
+            const strength = (this.manualDefinition(range.reported_criterion).allowed_strengths || [])
+                .find(value => value.toUpperCase().replaceAll(" ", "_") === range.reported_strength);
+            if (!strength) return null;
+            return {
+                calibration_id: calibration.source_id,
+                label: this.phase2CalibrationLabel(calibration),
+                reason: `Designated as primary by MaveDB. Reported result: ${range.reported_criterion} ${strength}.`,
+            };
+        },
+
         phase2CalibrationLabel(calibration) {
             const flags = [];
             if (calibration.research_use_only === true) flags.push("research use only");

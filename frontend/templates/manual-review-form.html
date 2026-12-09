@@ -15,7 +15,7 @@
                     working result.
                 </p>
                 <div x-show="manualReviewOpen" x-transition>
-                    <section class="phase2-evidence"
+                    <section class="phase2-evidence" id="phase2-evidence"
                         x-show="!['idle', 'not_configured'].includes(phase2EvidenceStatus)">
                         <div class="phase2-evidence-heading">
                             <strong>Published functional evidence</strong>
@@ -53,6 +53,16 @@
                                         </template>
                                     </ul>
                                 </details>
+                                <div class="phase2-calibration-suggestion"
+                                     x-show="phase2CalibrationRecommendation(candidate)">
+                                    <strong>Suggested calibration for review</strong>
+                                    <span x-text="phase2CalibrationRecommendation(candidate)?.label"></span>
+                                    <p x-text="phase2CalibrationRecommendation(candidate)?.reason"></p>
+                                    <p>Confirm applicability under ENIGMA in the review form.</p>
+                                    <button type="button"
+                                            @click="candidate.calibrationChoice = phase2CalibrationRecommendation(candidate).calibration_id"
+                                            :disabled="phase2PrefillLoading">Use suggested calibration</button>
+                                </div>
                                 <label>Calibration to include in the review
                                     <select x-model="candidate.calibrationChoice" :disabled="phase2PrefillLoading">
                                         <option value="">Choose a calibration</option>
