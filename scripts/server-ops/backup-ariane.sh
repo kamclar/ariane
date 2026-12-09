@@ -88,6 +88,22 @@ else
     echo -e "   ${YELLOW}No classification usage database exists yet${NC}"
 fi
 
+# Review SQLite is copied before PostgreSQL; undelivered references can be retried.
+if [ -f /etc/ariane/phase2-web.env ]; then
+    echo "Backing up the Phase 2 catalogue..."
+    PHASE2_BACKUP="$BACKUP_DIR/ariane-phase2-$TIMESTAMP.pgdump"
+    docker exec ariane-phase2-postgres pg_dump --username=phase2_owner \
+        --dbname=phase2_pilot --format=custom > "${PHASE2_BACKUP}.tmp"
+    docker exec -i ariane-phase2-postgres pg_restore --list < "${PHASE2_BACKUP}.tmp" >/dev/null
+    mv "${PHASE2_BACKUP}.tmp" "$PHASE2_BACKUP"
+    sha256sum "$PHASE2_BACKUP" > "${PHASE2_BACKUP}.sha256"
+    SNAPSHOT_BACKUP="$BACKUP_DIR/ariane-phase2-snapshots-$TIMESTAMP.tar.gz"
+    tar -czf "${SNAPSHOT_BACKUP}.tmp" -C /var/lib/ariane phase2-snapshots/
+    tar -tzf "${SNAPSHOT_BACKUP}.tmp" >/dev/null
+    mv "${SNAPSHOT_BACKUP}.tmp" "$SNAPSHOT_BACKUP"
+    sha256sum "$SNAPSHOT_BACKUP" > "${SNAPSHOT_BACKUP}.sha256"
+fi
+
 # Backup 4: Full application directory
 echo -e "${YELLOW}[4] Backing up full application...${NC}"
 if [ -d "$ARIANE_HOME" ]; then
@@ -110,7 +126,7 @@ fi
 
 # List recent backups
 echo -e "\n${YELLOW}[5] Recent Backups:${NC}"
-find "$BACKUP_DIR" -maxdepth 1 -type f \( -name 'ariane-*.tar.gz' -o -name 'ariane-reviews-*.sqlite3.gz' -o -name 'ariane-usage-*.sqlite3.gz' \) -printf '%TY-%Tm-%Td %TH:%TM %p\n' 2>/dev/null | sort | tail -10
+find "$BACKUP_DIR" -maxdepth 1 -type f \( -name 'ariane-*.tar.gz' -o -name 'ariane-reviews-*.sqlite3.gz' -o -name 'ariane-usage-*.sqlite3.gz' -o -name 'ariane-phase2-*.pgdump' \) -printf '%TY-%Tm-%Td %TH:%TM %p\n' 2>/dev/null | sort | tail -10
 
 # Cleanup old backups
 echo -e "\n${YELLOW}[6] Cleaning up old backups (retention: ${BACKUP_RETENTION_DAYS} days)...${NC}"
@@ -120,7 +136,7 @@ while IFS= read -r file; do
     echo -e "   ${YELLOW}Deleted: $(basename $file)${NC}"
     rm -f "${file}.sha256"
     DELETED_COUNT=$((DELETED_COUNT + 1))
-done < <(find "$BACKUP_DIR" -type f \( -name "ariane-*.tar.gz" -o -name "ariane-reviews-*.sqlite3.gz" -o -name "ariane-usage-*.sqlite3.gz" \) -mtime "+${BACKUP_RETENTION_DAYS}" 2>/dev/null)
+done < <(find "$BACKUP_DIR" -type f \( -name "ariane-*.tar.gz" -o -name "ariane-reviews-*.sqlite3.gz" -o -name "ariane-usage-*.sqlite3.gz" -o -name "ariane-phase2-*.pgdump" \) -mtime "+${BACKUP_RETENTION_DAYS}" 2>/dev/null)
 
 if [ $DELETED_COUNT -eq 0 ]; then
     echo -e "   ${GREEN}No old backups to delete${NC}"
@@ -129,7 +145,7 @@ fi
 # Summary
 echo -e "\n${BLUE}========================================${NC}"
 TOTAL_SIZE=$(du -sh "$BACKUP_DIR" | awk '{print $1}')
-BACKUP_COUNT=$(find "$BACKUP_DIR" -maxdepth 1 -type f \( -name 'ariane-*.tar.gz' -o -name 'ariane-reviews-*.sqlite3.gz' -o -name 'ariane-usage-*.sqlite3.gz' \) | wc -l)
+BACKUP_COUNT=$(find "$BACKUP_DIR" -maxdepth 1 -type f \( -name 'ariane-*.tar.gz' -o -name 'ariane-reviews-*.sqlite3.gz' -o -name 'ariane-usage-*.sqlite3.gz' -o -name 'ariane-phase2-*.pgdump' \) | wc -l)
 echo -e "${GREEN}Backup completed at $(date)${NC}"
 echo -e "Total backups: ${BACKUP_COUNT}"
 echo -e "Total size: ${TOTAL_SIZE}"

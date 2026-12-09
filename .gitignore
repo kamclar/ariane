@@ -88,6 +88,7 @@ htmlcov/
 !requirements.txt
 !requirements-dev.txt
 !requirements-data.txt
+!requirements-phase2.txt
 !scripts/server-ops/
 
 # Allow README and docs

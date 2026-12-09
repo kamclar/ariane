@@ -1,0 +1,27 @@
+{
+  "library": {
+    "repository": "git@github.com:kamclar/ariane-literature.git",
+    "revision": "d44b0cd9dd003cd7a6f648d28a4c4f8c38b48ddc"
+  },
+  "postgres_image": "postgres@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9",
+  "source": {
+    "dataset_id": "urn:mavedb:00001224-a-1",
+    "retrieved": "2026-12-08",
+    "license": "CC0",
+    "metadata": {
+      "path": "hu2024/metadata.json",
+      "sha256": "b261fd7d1fecf04cd5bd36b4699aeeddb261602ee5673fae3ed94f7fa40b1620"
+    },
+    "scores": {
+      "path": "hu2024/scores.csv",
+      "sha256": "0b67b6dc0d43bdd184a62af5e76b19c526bbc46fcf7b732f284dec62b7fd65ce"
+    }
+  },
+  "validation": {
+    "rows": 462,
+    "calibrations": 7,
+    "gene": "BRCA2",
+    "c_notation": "c.7523G>T",
+    "score": 1.0950330774930417
+  }
+}

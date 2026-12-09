@@ -8,6 +8,57 @@ HGVS engine and protein reference `NP_000050.3`.
 
 ## Runtime and import
 
+### Server deployment through GitHub
+
+The server installs both repositories from GitHub. `data/phase2/release.json`
+pins the `ariane-literature` commit, PostgreSQL image and original Hu 2024 files.
+The source files retain their original bytes in Git. Catalogue access uses a
+read-only deploy key for the private library repository; its private key stays
+on the server. GitHub host keys are verified against GitHub's published keys.
+
+After the ARIANE change has passed GitHub checks, run on the server:
+
+```bash
+cd /home/ubuntu/ariane &&
+git pull --ff-only origin main &&
+sudo venv/bin/python scripts/server-ops/install-phase2-catalogue.py
+```
+
+The installer requires the existing Python 3.12 environment, Docker and read-only
+library access configured at `/home/ubuntu/.ssh/ariane-literature-deploy` and
+`/home/ubuntu/.ssh/ariane-literature-known-hosts`. It installs the pinned library
+into ARIANE's environment while preserving its runtime dependency constraints.
+It starts PostgreSQL on `127.0.0.1:55432`, imports the source files and checks all
+462 mappings, the example score, all seven calibration alternatives and disabled
+prefill criteria before restarting ARIANE. A failed health check restores the
+previous Phase 2 systemd setting.
+
+Maintenance credentials are root-only in `/etc/ariane/phase2-postgres.env`.
+The separate web role can read catalogue tables and insert prefill snapshots and
+usage references. `/etc/ariane/phase2-web.env` is readable by root and the service
+group. The service reads it through `ariane.service.d/phase2.conf`; existing
+application secrets remain in their current environment file. Raw snapshots are
+read-only inside the web service at `/var/lib/ariane/phase2-snapshots`.
+
+`scripts/server-ops/backup-ariane.sh` includes the catalogue dump and raw snapshots
+after the SQLite backups. Existing prefills are immutable, and pending usage
+references can be delivered again after restoration. Restore the catalogue with
+`pg_restore` into an empty database using the same pinned PostgreSQL image, then
+restore the snapshot directory and ARIANE's review database from the same backup
+run. Reapply the installer to restore web-role permissions. Credentials are kept
+in the server's protected configuration and require a separate protected backup.
+
+To disable the catalogue while retaining its data, remove the Phase 2 service
+drop-in and restart ARIANE:
+
+```bash
+sudo rm /etc/systemd/system/ariane.service.d/phase2.conf &&
+sudo systemctl daemon-reload &&
+sudo systemctl restart ariane
+```
+
+### Local development
+
 Run these commands from the ARIANE repository with its environment active:
 
 ```bash

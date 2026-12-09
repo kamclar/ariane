@@ -4,6 +4,11 @@ Production scripts for an Ubuntu server with systemd and Nginx.
 
 ## Initial deployment
 
+For the optional Phase 2 evidence catalogue, follow the
+[GitHub deployment instructions](../../docs/phase2_catalogue_pilot.md#server-deployment-through-github).
+The catalogue installer preserves the current web and SpliceAI services and
+validates its pinned import before activating the catalogue.
+
 ```bash
 sudo bash deploy-ariane.sh <git-repository-url>
 sudo bash setup-tls.sh ariane-app.duckdns.org admin@example.org
