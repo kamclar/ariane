@@ -5,9 +5,14 @@ import os
 from pathlib import Path
 import sqlite3
 
+from hgvs.exceptions import HGVSParseError
+from hgvs.parser import Parser
+
+from backend.lookups.coordinates import resolve_variant
 from backend.variant_processing.hgvs import protein_notations_compatible
 from backend.variant_processing.hgvs_engine import derive_protein_consequence
 from backend.variant_processing.hgvs_provider import load_panel_provider
+from backend.variant_processing.variant_input import normalize_variant_input
 
 
 def configured() -> bool:
@@ -16,13 +21,14 @@ def configured() -> bool:
 
 def review_candidates(result: dict) -> dict:
     release = json.loads((Path(__file__).resolve().parents[2] / "data/phase2/release.json").read_bytes())
-    source = release["source"]
+    sources = [release["source"], *release.get("additional_sources", [])]
     for candidate in result.get("candidates", []):
-        if candidate["dataset"]["dataset_id"] == source["dataset_id"] and any(
-            item["kind"] == "source_snapshot" and item["sha256"] == source["metadata"]["sha256"]
-            for item in candidate["selection"]["input_refs"]
-        ):
-            candidate["review_defaults"] = dict(source.get("review_defaults", {}))
+        for source in sources:
+            if candidate["dataset"]["dataset_id"] == source["dataset_id"] and any(
+                item["kind"] == "source_snapshot" and item["sha256"] == source["metadata"]["sha256"]
+                for item in candidate["selection"]["input_refs"]
+            ):
+                candidate["review_defaults"] = dict(source.get("review_defaults", {}))
     return result
 
 
@@ -62,6 +68,31 @@ def normalizer(gene: str):
             protein_agrees=protein_notations_compatible(supplied_protein, result.p_notation)
             if supplied_protein else None,
         )
+
+    return normalize
+
+
+def publication_normalizer(gene: str):
+    from litevidence.domain.catalogue import NormalizedVariant
+
+    parser = Parser()
+    panel = load_panel_provider()
+    protein_accession = panel.transcript_to_protein[panel.gene_to_transcript[gene]]
+
+    def normalize(c_notation: str, supplied_protein: str | None, genomic_notation: str):
+        result = normalize_variant_input(gene, c_notation)
+        coords = resolve_variant(gene, result.c_notation).grch38
+        if not coords or f"chr{coords.chrom}:{coords.pos}:{coords.ref}>{coords.alt}" != genomic_notation:
+            raise ValueError("Published cDNA and GRCh38 coordinates disagree or cannot both be verified")
+        protein = supplied_protein if supplied_protein not in {"NA", "p.NA", "p.Intronic", "p.--PAM", ""} else None
+        if protein:
+            try:
+                protein = str(parser.parse_hgvs_variant(f"{protein_accession}:{protein}")).split(":", 1)[1]
+            except HGVSParseError as exc:
+                raise ValueError("The published protein notation could not be parsed") from exc
+        return NormalizedVariant(gene=gene, transcript=result.reference_transcript,
+            c_notation=result.c_notation, p_notation=result.p_notation, sequence_verified=True,
+            protein_agrees=protein_notations_compatible(protein, result.p_notation) if protein else None)
 
     return normalize
 

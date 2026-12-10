@@ -152,6 +152,56 @@ python -m scripts.phase2_catalogue deliver-uses
 Saving and reading the local review does not depend on successful delivery of that
 reference. Delivery is idempotent. Saved source values are included in audit JSON.
 
+## Kohler 2026 publication source
+
+`data/phase2/kohler2026` contains the original Table S2 workbook and supplementary
+methods, an exported CSV with all source cells and worksheet row numbers, and a
+JSON source profile. The release manifest pins every file. The source is Kohler
+et al., Genome Medicine (2026), DOI `10.1186/s13073-026-01842-4`, licensed CC BY 4.0.
+
+The publication adapter imports these into the same PostgreSQL catalogue:
+
+```bash
+python -m scripts.phase2_catalogue import-publication \
+  data/phase2/kohler2026/metadata.json data/phase2/kohler2026/table_s2.csv
+```
+
+The 981 source rows describe 971 genomic observations. Repeated observations retain
+all original rows. DNA notation, GRCh38 position/alleles and protein consequence
+are checked with ARIANE's existing reference tools. There are 969 exact mappings;
+rows 394 and 398 have inconsistent cDNA and genomic identities and remain unmapped.
+
+Measurements retain separate Huang 2025 and Sahu 2025 readouts, the Hu 2024 HDR
+comparison, original experiment DOIs, source assignment, raw cells and issues.
+The publication represents a clinical reanalysis of those experiments. Each
+functional criterion is reviewed through the existing single PS3/BS3 form;
+reusing an observation through another source adds no independent evidence.
+
+Calibration origin, control counts, combined OddsPath values, exclusions and
+limitations come from Table S1, Figure S1 and Supplementary Methods. The adapter
+keeps reported functional assignments as qualitative results. It applies the
+publication's PAM/protection-edit and single-assay exon exclusions and checks
+Strong MAVE agreement, HDR conflicts and repeated-row inconsistencies. A missing
+author assignment remains without a proposal. These checks yield 524 BS3 and
+30 PS3 proposals among the exact mappings. Other records remain available for
+review with their reported results and explanation.
+
+Ambry source classes, other code meanings and source points remain in the original
+records. The reviewer confirms the proposed PS3/BS3 calibration under ENIGMA;
+ARIANE then calculates its existing ENIGMA points. The automatic classification
+is retained alongside the amended working result.
+
+Original binary files are content-addressed snapshots referenced by the import
+manifest. Preparing a form verifies their hashes as well as the metadata and CSV.
+The saved prefill JSON includes the full measurement, mapping, calibration options,
+source references and worksheet/method locators. A later import leaves saved
+prefills readable. No additional database migration is needed for this source.
+
+BRCA2 `c.7437T>G` provides a BS3 example outside the imported Hu 2024 score set.
+BRCA2 `c.9372C>A` exercises the supported single-MAVE PS3 branch and also has Hu
+HDR data. BRCA2 `c.8851G>C` shows conflicting repeated rows with no proposal.
+BRCA2 `c.7964A>G` is absent from Table S2; this import adds no record for it.
+
 ## Clinical evidence overlap
 
 Clinical imports must retain the families, cohorts and LR components underlying

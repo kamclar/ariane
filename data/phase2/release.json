@@ -1,7 +1,7 @@
 {
   "library": {
     "repository": "git@github.com:kamclar/ariane-literature.git",
-    "revision": "d44b0cd9dd003cd7a6f648d28a4c4f8c38b48ddc"
+    "revision": "ddb21d5784667da7b6068341f015731cf94ff37e"
   },
   "postgres_image": "postgres@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9",
   "source": {
@@ -35,5 +35,52 @@
     "gene": "BRCA2",
     "c_notation": "c.7523G>T",
     "score": 1.0950330774930417
-  }
+  },
+  "additional_sources": [
+    {
+      "dataset_id": "doi:10.1186/s13073-026-01842-4:TableS2",
+      "retrieved": "2026-12-10",
+      "license": "CC-BY-4.0",
+      "review_defaults": {
+        "study_label": "Kohler et al. (2026)",
+        "publication": {
+          "citation": "Kohler K, Weyandt JD, Young C et al. Translating high-throughput multiplexed functional data into clinical classification of BRCA2 variants. Genome Medicine (2026).",
+          "doi": "10.1186/s13073-026-01842-4",
+          "url": "https://doi.org/10.1186/s13073-026-01842-4"
+        },
+        "assay_scope": "combined_mrna_protein",
+        "assay_scope_description": "Saturation genome editing measurements from Huang and Sahu, with Hu HDR results as comparison.",
+        "source_url": "https://static-content.springer.com/esm/art%3A10.1186%2Fs13073-026-01842-4/MediaObjects/13073_2026_1842_MOESM2_ESM.xlsx"
+      },
+      "metadata": {
+        "path": "kohler2026/metadata.json",
+        "sha256": "ebc46e4ef2bd5b8e26b4543ebb1c52be1b687fd4f05ba781a56b335095526259"
+      },
+      "scores": {
+        "path": "kohler2026/table_s2.csv",
+        "sha256": "54a639a6e7b578302ba130d457317ddbe4804421b1e117eaeecee53df63e8ed7"
+      },
+      "resources": [
+        {
+          "path": "kohler2026/supplementary.xlsx",
+          "sha256": "16f353b5af251cff38cd21cf4c6f034e06371b1021ca1645900c8d1ae9379efe"
+        },
+        {
+          "path": "kohler2026/supplementary_methods.docx",
+          "sha256": "7b5958a53e9f6ccb5601ee514b73e2aca4dd4b567b507304853b1192fbd5c276"
+        }
+      ],
+      "validation": {
+        "source_rows": 981,
+        "observations": 971,
+        "mapping_status": {
+          "exact_dna": 969,
+          "unmapped": 2
+        },
+        "gene": "BRCA2",
+        "c_notation": "c.9372C>A",
+        "criterion": "PS3"
+      }
+    }
+  ]
 }

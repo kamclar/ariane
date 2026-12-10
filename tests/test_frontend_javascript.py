@@ -196,6 +196,26 @@ def test_published_evidence_prepares_a_proposal_without_confirming_it():
     assert result == {"choice": "calibration-1", "suggested": "calibration-1", "opened": True, "enabled": False}
 
 
+def test_publication_assignment_uses_its_own_result_without_mavedb_attribution_or_source_points():
+    result = run_javascript(PHASE2_RECOMMENDATION + """
+calibration.input_kind = 'reported_assignment';
+calibration.matching_results = calibration.matching_ranges;
+delete calibration.matching_ranges;
+const suggestion = model.phase2CalibrationRecommendation(candidate);
+const summary = model.phase2RangeSummary(calibration);
+calibration.matching_results = [];
+process.stdout.write(JSON.stringify({ suggestion, summary,
+    withoutResult: model.phase2CalibrationRecommendation(candidate),
+    enabled: model.manualItems.some(item => item.enabled) }));
+""")
+    assert result["suggestion"]["code"] == "BS3"
+    assert "Published functional assignment" in result["suggestion"]["reason"]
+    assert "MaveDB" not in result["suggestion"]["reason"]
+    assert "points" not in result["summary"]
+    assert result["withoutResult"] is None
+    assert result["enabled"] is False
+
+
 @pytest.mark.parametrize(("code", "conclusion"), [("PS3", "abnormal"), ("BS3", "normal")])
 def test_calibration_suggestion_reports_the_source_result_without_assigning_evidence(code, conclusion):
     result = run_javascript(PHASE2_RECOMMENDATION + f"""

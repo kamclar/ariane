@@ -2,4 +2,6 @@
 /data/coordinates/coordinate_sources.manifest*.json text eol=lf
 /backend/data/enigma_erepo_vcep_registry*.json text eol=lf
 *.sh text eol=lf
+/data/phase2/*/*.json -text
+/data/phase2/*/*.csv -text
 /data/spliceai/gencode_v49_basic_reference_transcripts.tsv text eol=lf

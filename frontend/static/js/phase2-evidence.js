@@ -94,11 +94,12 @@
             if (candidate.mapping?.status !== "exact_dna" || !calibration ||
                 calibration.private !== false || calibration.research_use_only !== false ||
                 calibration.superseded_by || calibration.has_published_replacement === true) return null;
-            if (calibration.matching_ranges.length !== 1 ||
+            const matches = this.phase2CalibrationMatches(calibration);
+            if (matches.length !== 1 ||
                 !calibration.sources?.methodSources?.length ||
                 !calibration.sources?.thresholdSources?.length ||
                 !calibration.sources?.evidenceSources?.length) return null;
-            const range = calibration.matching_ranges[0];
+            const range = matches[0];
             const conclusion = { PS3: "abnormal", BS3: "normal" }[range.reported_criterion];
             if (!conclusion || range.functional_classification !== conclusion) return null;
             const strength = (this.manualDefinition(range.reported_criterion).allowed_strengths || [])
@@ -110,7 +111,9 @@
                 strength,
                 conclusion,
                 label: this.phase2CalibrationLabel(calibration),
-                reason: `Designated as primary by MaveDB. Reported result: ${range.reported_criterion} ${strength}.`,
+                reason: calibration.input_kind === "reported_assignment"
+                    ? `Published functional assignment: ${range.reported_criterion} ${strength}.`
+                    : `Designated as primary by MaveDB. Reported result: ${range.reported_criterion} ${strength}.`,
             };
         },
 
@@ -201,14 +204,29 @@
             if (calibration.superseded_by) {
                 flags.push(calibration.has_published_replacement ? "superseded" : "replacement recorded");
             }
-            if (calibration.primary) flags.push("source primary");
+            if (calibration.primary) flags.push(calibration.input_kind === "reported_assignment"
+                ? "publication framework" : "source primary");
             return `${calibration.title} [${calibration.source_id.slice(-8)}]` +
                 (flags.length ? ` (${flags.join(", ")})` : "");
         },
 
+        phase2CalibrationMatches(calibration) {
+            return calibration.matching_results || calibration.matching_ranges || [];
+        },
+
+        phase2ReadoutSummary(readout) {
+            if (readout.score == null && ["", "-", "NA", "N/A"].includes(readout.category)) {
+                return `${readout.study}: result not reported`;
+            }
+            const score = readout.score == null ? "score not reported" : `score ${readout.score.toPrecision(4)}`;
+            return `${readout.study}: ${readout.category}; ${score}` +
+                (readout.excluded_reason ? ` (${readout.excluded_reason})` : "");
+        },
+
         phase2RangeSummary(calibration) {
-            const matches = calibration.matching_ranges || [];
-            if (!matches.length) return "Score outside the reported ranges.";
+            const matches = this.phase2CalibrationMatches(calibration);
+            if (!matches.length) return calibration.input_kind === "reported_assignment"
+                ? "No PS3/BS3 proposal from the published results." : "Score outside the reported ranges.";
             return matches.map(range => {
                 const parts = [range.label];
                 const code = range.reported_criterion;
@@ -254,7 +272,8 @@
                 const item = this.manualItems.find(value => value.code === code);
                 const offered = payload.manual_criteria.find(value => value.code === code);
                 if (!item || !offered) throw new Error("The requested review form is unavailable.");
-                const conclusions = [...new Set(calibration.matching_ranges.map(value => value.functional_classification))];
+                const conclusions = [...new Set(this.phase2CalibrationMatches(calibration)
+                    .map(value => value.functional_classification))];
                 item.evidence = {
                     ...item.evidence, ...offered.evidence,
                     functional_conclusion: conclusions.length === 1 && ["normal", "abnormal"].includes(conclusions[0])

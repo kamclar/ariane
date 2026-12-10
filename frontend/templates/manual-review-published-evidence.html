@@ -35,14 +35,17 @@
                                 </div>
                                 <p class="phase2-data-source">Data source:
                                     <a :href="candidate.review_defaults?.source_url || candidate.dataset.source_url" target="_blank" rel="noopener"
-                                       x-text="candidate.dataset.source === 'mavedb' ? 'MaveDB' : candidate.dataset.source"></a>
+                                       x-text="candidate.dataset.source === 'mavedb' ? 'MaveDB' : candidate.dataset.source === 'publication' ? 'Publication supplement' : candidate.dataset.source"></a>
                                     <code x-text="candidate.dataset.dataset_id"></code>
                                 </p>
                                 <dl class="phase2-review-summary">
                                     <div><dt>Variant</dt><dd x-text="`${candidate.mapping.transcript}:${candidate.mapping.c_notation}`"></dd></div>
                                     <div><dt>Measured result</dt><dd>
-                                        <span x-text="phase2SelectedProposal(candidate)?.conclusion === 'abnormal' ? 'Abnormal function' : phase2SelectedProposal(candidate)?.conclusion === 'normal' ? 'Normal function' : 'Review required'"></span>;
-                                        score <span x-text="candidate.measurement.score?.toPrecision(4) || candidate.measurement.raw_score"></span>
+                                        <span x-text="phase2SelectedProposal(candidate)?.conclusion === 'abnormal' ? 'Abnormal function' : phase2SelectedProposal(candidate)?.conclusion === 'normal' ? 'Normal function' : 'Review required'"></span>
+                                        <span x-show="!candidate.measurement.readouts">; score <span x-text="candidate.measurement.score?.toPrecision(4) || candidate.measurement.raw_score"></span></span>
+                                        <template x-for="readout in candidate.measurement.readouts || []" :key="readout.experiment_id">
+                                            <div x-text="phase2ReadoutSummary(readout)"></div>
+                                        </template>
                                     </dd></div>
                                     <div x-show="phase2SelectedProposal(candidate)"><dt>Proposed criterion</dt>
                                         <dd><strong x-text="`${phase2SelectedProposal(candidate)?.code || ''} ${phase2SelectedProposal(candidate)?.strength || ''}`"></strong></dd>
@@ -57,6 +60,11 @@
                                         </select>
                                     </dd></div>
                                 </dl>
+                                <template x-for="issue in candidate.measurement.issues || []" :key="issue">
+                                    <p class="curation-warning" x-text="issue"></p>
+                                </template>
+                                <p x-show="candidate.experimental_unit?.kind === 'clinical_reanalysis'"
+                                   x-text="candidate.experimental_unit?.method"></p>
                                 <p class="curation-warning" x-show="phase2BaseHasCriterion(candidate)">This criterion is already part of the automatic result.</p>
                                 <div class="phase2-review-checks" x-show="phase2SelectedProposal(candidate) &amp;&amp; !phase2BaseHasCriterion(candidate)">
                                     <label><input type="checkbox" x-model="candidate.assayConfirmed" :disabled="phase2Applying"
@@ -79,13 +87,19 @@
                                     <p x-text="candidate.experimental_unit?.method"></p>
                                     <p x-text="candidate.review_defaults?.assay_scope_description"></p>
                                     <p x-show="candidate.mapping.reason" x-text="candidate.mapping.reason"></p>
-                                    <p>Original score: <span x-text="candidate.measurement.raw_score"></span></p>
+                                    <p x-show="!candidate.measurement.readouts">Original score: <span x-text="candidate.measurement.raw_score"></span></p>
+                                    <p x-show="candidate.measurement.reported_assignment">Publication assignment:
+                                        <span x-text="candidate.measurement.reported_assignment"></span> (source framework).
+                                        ARIANE computes ENIGMA points separately.</p>
                                     <ul>
                                         <template x-for="calibration in candidate.calibrations" :key="calibration.source_id">
                                             <li>
                                                 <strong x-text="phase2CalibrationLabel(calibration)"></strong>
                                                 <span x-text="phase2RangeSummary(calibration)"></span>
                                                 <small x-text="phase2CalibrationSources(calibration)"></small>
+                                                <template x-for="limitation in calibration.limitations || []" :key="limitation">
+                                                    <p x-text="limitation"></p>
+                                                </template>
                                             </li>
                                         </template>
                                     </ul>

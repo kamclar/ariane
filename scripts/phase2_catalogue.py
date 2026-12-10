@@ -8,7 +8,7 @@ from pathlib import Path
 
 from backend.infrastructure.review_repository import ReviewRecordRepository
 from backend.services.literature_evidence_service import (
-    catalogue, deliver_pending_uses, normalizer, reference_transcript, variant_query,
+    catalogue, deliver_pending_uses, normalizer, publication_normalizer, reference_transcript, variant_query,
 )
 
 def check_release(evidence):
@@ -38,6 +38,25 @@ def check_release(evidence):
                       "variant": f"{expected['gene']} {expected['c_notation']}",
                       "score": candidate["measurement"]["score"],
                       "calibrations": len(prefill["calibration_options"])}))
+    for source in release.get("additional_sources", []):
+        expected = source["validation"]
+        with evidence.repository.connection() as connection:
+            rows = connection.execute(
+                "SELECT v.status, count(*) AS n FROM litevidence.variant_mappings v "
+                "JOIN litevidence.import_batches b USING (batch_id) "
+                "WHERE b.dataset_id=%s AND b.status='active' GROUP BY v.status", (source["dataset_id"],),
+            ).fetchall()
+        if {row["status"]: row["n"] for row in rows} != expected["mapping_status"]:
+            raise ValueError("Publication mappings differ from the pinned release")
+        result = evidence.find_candidates(variant_query(expected["gene"], expected["c_notation"]))
+        candidates = [item for item in result["candidates"] if item["dataset"]["dataset_id"] == source["dataset_id"]]
+        if len(candidates) != 1 or candidates[0]["measurement"]["reported_criterion"] != expected["criterion"]:
+            raise ValueError("The publication example differs from its source profile")
+        prefill = evidence.prepare_prefill(result["baseline"], candidates[0]["selection"]["key"])
+        if any(item["enabled"] or item["evidence"]["curated_strength"] for item in prefill["manual_criteria"]):
+            raise ValueError("A publication prefill selected a criterion")
+        print(json.dumps({"status": "ready", "source": source["dataset_id"],
+                          "mapping_status": expected["mapping_status"]}))
 
 
 def main():
@@ -46,6 +65,9 @@ def main():
     sub.add_parser("migrate")
     sub.add_parser("check")
     command = sub.add_parser("import")
+    command.add_argument("metadata", type=Path)
+    command.add_argument("scores", type=Path)
+    command = sub.add_parser("import-publication")
     command.add_argument("metadata", type=Path)
     command.add_argument("scores", type=Path)
     sub.add_parser("deliver-uses")
@@ -61,6 +83,21 @@ def main():
     if args.command == "migrate":
         store.migrate()
         print("Catalogue schema 1 is ready.")
+        return
+    if args.command == "import-publication":
+        from litevidence.sources.kohler2026 import prepare_import
+
+        metadata, scores = args.metadata.read_bytes(), args.scores.read_bytes()
+        batch = prepare_import(metadata, scores, reference_transcript("BRCA2"), publication_normalizer("BRCA2"))
+        resources = {}
+        for item in batch["source_resources"]:
+            path = (args.metadata.parent / item["path"]).resolve()
+            if not path.is_relative_to(args.metadata.parent.resolve()):
+                raise ValueError("A source resource lies outside the import directory")
+            resources[item["sha256"]] = path.read_bytes()
+        store.save_import(batch, metadata, scores, resources=resources)
+        print(json.dumps({"batch_id": batch["batch_id"], "rows": len(batch["measurements"]),
+            "mapping_status": dict(Counter(item["status"] for item in batch["mappings"]))}))
         return
     from litevidence.ingestion.pipeline import prepare_mavedb_import
     from litevidence.ingestion.policy import load_policy

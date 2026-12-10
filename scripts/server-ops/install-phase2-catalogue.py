@@ -161,11 +161,11 @@ def main():
 
 def deploy():
     release = json.loads(RELEASE.read_bytes())
-    for name in ("metadata", "scores"):
-        source = release["source"][name]
-        path = (RELEASE.parent / source["path"]).resolve()
-        if not path.is_relative_to(RELEASE.parent) or hashlib.sha256(path.read_bytes()).hexdigest() != source["sha256"]:
-            raise RuntimeError(f"Pinned {name} file does not match the release")
+    for dataset in [release["source"], *release.get("additional_sources", [])]:
+        for source in [dataset["metadata"], dataset["scores"], *dataset.get("resources", [])]:
+            path = (RELEASE.parent / source["path"]).resolve()
+            if not path.is_relative_to(RELEASE.parent) or hashlib.sha256(path.read_bytes()).hexdigest() != source["sha256"]:
+                raise RuntimeError("A pinned source file does not match the release")
     if not DEPLOY_KEY.is_file() or not KNOWN_HOSTS.is_file():
         raise RuntimeError("The server needs read-only GitHub access to ariane-literature")
     install_library(release)
@@ -198,6 +198,10 @@ def deploy():
     run(PYTHON, "-m", "scripts.phase2_catalogue", "import",
         RELEASE.parent / release["source"]["metadata"]["path"],
         RELEASE.parent / release["source"]["scores"]["path"], user=True, env=environment)
+    for source in release.get("additional_sources", []):
+        run(PYTHON, "-m", "scripts.phase2_catalogue", "import-publication",
+            RELEASE.parent / source["metadata"]["path"], RELEASE.parent / source["scores"]["path"],
+            user=True, env=environment)
     grant_web_access(owner_url, web_url.password)
     run(PYTHON, "-m", "scripts.phase2_catalogue", "check", user=True, env={**os.environ, **web})
     activate()
