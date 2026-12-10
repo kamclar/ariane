@@ -49,11 +49,19 @@
                         </p>
                     </div>
                 </div>
-                <div class="published-evidence-callout" x-show="phase2Candidates.length"
+                <div class="published-evidence-callout" x-show="phase2Candidates.length || fanconiReview?.cases?.length"
                      role="status" aria-live="polite">
-                    <strong>Published functional evidence available</strong>
-                    <a class="btn-primary" href="#phase2-evidence"
-                       @click.prevent="openPhase2Evidence()">Open review form</a>
+                    <strong>Published evidence available</strong>
+                    <div class="phase2-evidence-actions">
+                        <template x-if="phase2Candidates.length">
+                            <a class="btn-primary" href="#phase2-evidence"
+                               @click.prevent="openPhase2Evidence()">Open functional review</a>
+                        </template>
+                        <template x-if="fanconiReview?.cases?.length">
+                            <a class="btn-primary" href="#manual-criterion-PM3"
+                               @click.prevent="enableManualCriterion('PM3')">Open PM3 review</a>
+                        </template>
+                    </div>
                 </div>
                 <template x-for="annotation in (result?.clinical_annotations || [])"
                           :key="`${annotation.category}-${annotation.source_row}`">

@@ -38,6 +38,7 @@
 
                     <p class="manual-status-error" x-show="manualStatusError"
                         x-text="manualStatusError"></p>
+                    <p class="manual-status-error" x-show="fanconiError" x-text="fanconiError"></p>
 
                     <details class="manual-entry-details" :open="!phase2Candidates.length || phase2ManualEntryOpen"
                              @toggle="if (phase2Candidates.length) phase2ManualEntryOpen = $event.target.open">

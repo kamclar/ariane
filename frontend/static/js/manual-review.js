@@ -10,6 +10,9 @@
         manualAssessedAt: new Date().toISOString().slice(0, 10),
         manualLoading: false,
         manualEvaluationRequestId: 0,
+        fanconiReview: null,
+        fanconiError: "",
+        fanconiRequestId: 0,
         manualError: "",
         manualResult: null,
         ps1ReferenceLoading: false,
@@ -95,6 +98,9 @@
 
         resetManualItems() {
             this.resetPhase2Evidence?.();
+            this.fanconiRequestId += 1;
+            this.fanconiReview = null;
+            this.fanconiError = "";
             this.manualItems = [
                 "PVS1_INIT", "PVS1_RNA", "PS1_PROTEIN", "PS1_SPLICE", "PS3",
                 "PS4", "PM3", "PP1", "PP4", "BS2", "BS3", "BS4", "BP5",
@@ -145,6 +151,10 @@
             add("PVS1_INIT", this.result?.initiation_review, "Complete the initiation-codon review.");
             add("PS1_SPLICE", this.result?.splice_ps1_review, "A splice PS1 candidate requires expert review.");
             add("PS1_PROTEIN", this.result?.protein_ps1_review, "A protein PS1 candidate requires expert review.");
+            if (this.fanconiReview?.cases?.length) {
+                add("PM3", { recommended: true, summary:
+                    `${this.fanconiReview.cases.length} reported Fanconi anemia case record(s) in ENIGMA supplementary tables.` });
+            }
             return recommendations;
         },
 
@@ -208,7 +218,20 @@
         enableManualCriterion(code) {
             const item = this.manualItems.find(value => value.code === code);
             if (!item) return;
+            if (code === "PM3" && this.fanconiReview?.cases?.length && !item.evidence.fanconi_source) {
+                const prefill = JSON.parse(JSON.stringify(this.fanconiReview.manual_criterion));
+                item.evidence = { ...prefill.evidence, ...item.evidence,
+                    fanconi_source: prefill.evidence.fanconi_source };
+                item.notes = [item.notes, prefill.notes].filter(Boolean).join("\n\n");
+                item.references = [...new Set([...item.references.split(/\r?\n/), ...prefill.references])]
+                    .filter(Boolean).join("\n");
+                this.manualResult = null;
+                this.manualEvaluationRequestId += 1;
+                this.manualLoading = false;
+                this.manualSavedRecord = null;
+            }
             this.manualReviewOpen = true;
+            this.phase2ManualEntryOpen = true;
             item.enabled = true;
             void this.refreshManualFormStatuses();
             window.requestAnimationFrame(() => {
@@ -319,6 +342,7 @@
             }
             void this.refreshManualFormStatuses();
             void this.loadPhase2Evidence?.();
+            void this.loadFanconiEvidence?.();
         },
 
     };

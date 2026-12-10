@@ -400,6 +400,14 @@ def search_reference_table(
     }
 
 
+def reference_table(table_id: str) -> dict[str, Any]:
+    table = next((item for item in _load_reference_tables()["tables"] if item["id"] == table_id), None)
+    if table is None:
+        raise ValueError(f"Unknown ENIGMA reference table: {table_id}")
+    source = next(item for item in load_rule_catalog()["sources"] if item["id"] == table["source_id"])
+    return {**deepcopy(table), "source": deepcopy(source)}
+
+
 @lru_cache(maxsize=1)
 def _st16_table4_rna_reference_index() -> dict[tuple[str, str], dict[str, Any]]:
     """Index exact Table 4 RNA alleles to their official ST16 publications.

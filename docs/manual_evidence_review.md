@@ -47,6 +47,33 @@ not maintain a second list of required fields or calculate criterion strength.
 The final amended result is still calculated separately by
 `/api/manual-evidence/evaluate`.
 
+## Fanconi anemia source records
+
+ENIGMA v1.2 Supplementary Table 9 (BRCA2) and Supplementary Table 10 (BRCA1)
+supply 65 reported case records covering 58 distinct normalized variants
+(49 BRCA2 and 9 BRCA1). These tables are already part of ARIANE's pinned
+reference data; this lookup does not require the optional PostgreSQL catalogue.
+
+A matching record adds a PM3 review link below the classification. Opening the
+form copies the other allele, the classification and rationale reported in the
+table, clinical features, cancer diagnosis, outcome and publication references.
+The audit retains the table identifier, original row and source workbook SHA-256
+in `fanconi_source`. DNA descriptions are normalized using ARIANE's local HGVS
+engine. A conflicting source protein annotation is shown for review.
+
+The reviewer checks the FA phenotype, phase and current VCEP classification of
+the other allele, then enters the eligible evidence points under Specifications
+Table 6. The source tables do not provide separate fields for phase or chromosome
+breakage testing. Their historical classifications require review against current
+VCEP specifications. Related individuals and repeated publications must be
+accounted for before summing points. The prefill leaves evidence points empty
+and both eligibility confirmations unassessed. Opening the form preserves any
+existing manual assessments.
+
+For BRCA2 c.7964A>G, the source contains one patient record with the other allele
+c.2830A>T and both Ruud 2001 and Bodd 2010 citations. The two publications do not
+create two independent observations.
+
 ## Criterion Thresholds
 
 | Criterion | ARIANE strength suggestion |

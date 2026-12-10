@@ -20,6 +20,7 @@ from backend.contracts import (
     VariantRequest,
 )
 from backend.services import ManualEvidenceService
+from backend.contracts.review import ManualVariantContext
 
 
 AuditWriter = Callable[..., None]
@@ -94,6 +95,15 @@ def create_manual_router(
         req: ManualEvidenceStatusRequest,
     ) -> ManualEvidenceStatusResponse:
         return service.status(req)
+
+    @paired.post("/manual-evidence/fanconi")
+    def fanconi_evidence_endpoint(req: ManualVariantContext):
+        try:
+            return service.fanconi_context(req)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        except RuntimeError as exc:
+            raise HTTPException(status_code=503, detail="The ENIGMA Fanconi anemia tables are unavailable.") from exc
 
     @paired.post("/manual-evidence/resolve-ps1-reference")
     async def resolve_ps1_reference_endpoint(

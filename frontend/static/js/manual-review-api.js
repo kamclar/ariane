@@ -2,6 +2,31 @@
     "use strict";
 
     namespace.manualReviewApiMethods = {
+        async loadFanconiEvidence() {
+            if (!this.result) return;
+            const requestId = ++this.fanconiRequestId;
+            this.fanconiReview = null;
+            this.fanconiError = "";
+            try {
+                const response = await namespace.api.request("/ui-api/manual-evidence/fanconi", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ gene: this.result.gene, c_notation: this.result.c_notation,
+                        p_notation: this.result.p_notation }),
+                });
+                if (!response.ok) throw new Error("Fanconi anemia source records could not be loaded.");
+                const payload = await response.json();
+                if (requestId !== this.fanconiRequestId) return;
+                this.fanconiReview = payload;
+                if (payload.cases?.length) {
+                    this.manualReviewOpen = true;
+                    this.phase2ManualEntryOpen = true;
+                }
+            } catch (error) {
+                if (requestId === this.fanconiRequestId) this.fanconiError = error.message;
+            }
+        },
+
         manualCriteriaPayload() {
             return this.manualItems.map(item => ({
                 code: item.code,

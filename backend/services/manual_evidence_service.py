@@ -15,11 +15,16 @@ from backend.contracts import (
     Ps1ReferenceResolutionResponse,
 )
 from backend.review.validation import manual_criterion_statuses
+from backend.contracts.review import ManualVariantContext
+from backend.review.fanconi_review import fanconi_review
 from backend.services.ps1_reference_resolution import resolve_ps1_reference
 
 
 class ManualEvidenceService:
     """Evaluate complete manual records without exposing DAG details to HTTP routes."""
+
+    def fanconi_context(self, request: ManualVariantContext) -> dict:
+        return fanconi_review(request.gene, request.c_notation, request.p_notation)
 
     def evaluate(self, request: ManualEvidenceRequest) -> ManualEvidenceResult:
         execution = execute_manual_evidence(

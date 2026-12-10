@@ -67,6 +67,10 @@
         },
 
         openPhase2Evidence() {
+            if (!this.phase2Candidates.length && this.fanconiReview?.cases?.length) {
+                this.enableManualCriterion("PM3");
+                return;
+            }
             this.manualReviewOpen = true;
             window.requestAnimationFrame(() => {
                 document.getElementById("phase2-evidence")?.scrollIntoView({

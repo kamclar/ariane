@@ -39,6 +39,87 @@ const candidate = { selection: { key: "candidate-1" }, calibrations: [calibratio
 const baseline = { query: { gene: "BRCA2", c_notation: "c.7448G>A" } };
 """
 
+FANCONI_SCENARIO = """
+const model = ariane();
+model.result = { gene: "BRCA2", c_notation: "c.7964A>G", p_notation: "p.(Gln2655Arg)", criteria: [] };
+model.resetManualItems();
+model.refreshManualFormStatuses = () => Promise.resolve();
+const source = { status: "ready", cases: [{ case_id: "ST9:32" }], manual_criterion: {
+    code: "PM3", enabled: false, evidence: { evidence_points: null,
+        cooccurring_variant_classification_basis: "not_assessed", vua_benign_population_review: "not_assessed",
+        fanconi_source: { cases: [{ case_id: "ST9:32", other_allele: { c_notation: "c.2830A>T" } }] } },
+    notes: "Reported Fanconi anemia case", references: ["https://pubmed.ncbi.nlm.nih.gov/20608899/"] } };
+"""
+
+
+def test_fanconi_context_is_offered_without_selecting_or_scoring_pm3():
+    result = run_javascript(FANCONI_SCENARIO + """
+(async () => {
+    source.manual_criterion.evidence = new Proxy(source.manual_criterion.evidence, {});
+    window.ArianeFrontend.api = { request: async () => ({ ok: true, json: async () => source }) };
+    await model.loadFanconiEvidence();
+    const form = model.manualItems.find(item => item.code === "PM3");
+    const enabledBefore = form.enabled;
+    model.openPhase2Evidence();
+    const offered = form.evidence.fanconi_source.cases[0].other_allele.c_notation;
+    source.manual_criterion.evidence.fanconi_source.cases[0].other_allele.c_notation = "changed";
+    process.stdout.write(JSON.stringify({ enabledBefore, enabledAfter: form.enabled,
+        points: form.evidence.evidence_points, basis: form.evidence.cooccurring_variant_classification_basis,
+        population: form.evidence.vua_benign_population_review, recommendations: model.manualReviewRecommendations().map(x => x.code),
+        original: form.evidence.fanconi_source.cases[0].other_allele.c_notation, offered,
+        references: form.references, opened: model.phase2ManualEntryOpen }));
+})();
+""")
+    assert result == {"enabledBefore": False, "enabledAfter": True, "points": None, "basis": "not_assessed",
+        "population": "not_assessed", "recommendations": ["PM3"], "original": "c.2830A>T", "offered": "c.2830A>T",
+        "references": "https://pubmed.ncbi.nlm.nih.gov/20608899/", "opened": True}
+
+
+def test_opening_fanconi_context_preserves_existing_manual_assessments():
+    result = run_javascript(FANCONI_SCENARIO + """
+model.fanconiReview = source;
+const form = model.manualItems.find(item => item.code === "PM3");
+Object.assign(form.evidence, { evidence_points: 2, cooccurring_variant_classification_basis: "vcep_specifications" });
+form.notes = "Existing review";
+model.manualLoading = true;
+model.enableManualCriterion("PM3");
+model.enableManualCriterion("PM3");
+process.stdout.write(JSON.stringify({ points: form.evidence.evidence_points,
+    basis: form.evidence.cooccurring_variant_classification_basis, notes: form.notes, loading: model.manualLoading }));
+""")
+    assert result == {"points": 2, "basis": "vcep_specifications",
+        "notes": "Existing review\n\nReported Fanconi anemia case", "loading": False}
+
+
+def test_fanconi_response_for_a_previous_variant_is_discarded():
+    result = run_javascript(FANCONI_SCENARIO + """
+(async () => {
+    let finish;
+    window.ArianeFrontend.api = { request: () => new Promise(resolve => { finish = resolve; }) };
+    const pending = model.loadFanconiEvidence();
+    model.resetManualItems();
+    finish({ ok: true, json: async () => source });
+    await pending;
+    process.stdout.write(JSON.stringify({ context: model.fanconiReview, error: model.fanconiError,
+        enabled: model.manualItems.some(item => item.enabled) }));
+})();
+""")
+    assert result == {"context": None, "error": "", "enabled": False}
+
+
+def test_unavailable_fanconi_source_is_distinct_from_no_matching_cases():
+    result = run_javascript(FANCONI_SCENARIO + """
+(async () => {
+    window.ArianeFrontend.api = { request: async () => ({ ok: false }) };
+    await model.loadFanconiEvidence();
+    const unavailable = model.fanconiError;
+    window.ArianeFrontend.api = { request: async () => ({ ok: true, json: async () => ({status: "ready", cases: []}) }) };
+    await model.loadFanconiEvidence();
+    process.stdout.write(JSON.stringify({ unavailable, error: model.fanconiError, cases: model.fanconiReview.cases }));
+})();
+""")
+    assert result == {"unavailable": "Fanconi anemia source records could not be loaded.", "error": "", "cases": []}
+
 
 def test_browser_shell_loads_every_application_script_in_dependency_order():
     shell = (FRONTEND_JS_DIR.parents[1] / "index.html").read_text(encoding="utf-8")

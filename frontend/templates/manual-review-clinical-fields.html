@@ -18,6 +18,29 @@
                                     </label>
                                 </div>
 
+                                <div x-show="item.code === 'PM3' &amp;&amp; item.evidence.fanconi_source">
+                                    <p>Source: ENIGMA v1.2 Supplementary Tables 9 and 10. Review the FA phenotype,
+                                        phase and current VCEP classification of the other allele. Count related
+                                        individuals and repeated publications according to Table 6.</p>
+                                    <template x-for="record in (item.evidence.fanconi_source?.cases || [])" :key="record.case_id">
+                                        <details>
+                                            <summary x-text="`${record.publication}; patient ${record.reported_patient_id}; other allele ${record.other_allele.c_notation}`"></summary>
+                                            <p x-text="`Classification reported in table: ${record.other_allele.reported_classification}. ${record.other_allele.classification_rationale}`"></p>
+                                            <p x-text="`Clinical features: ${record.clinical_features || 'Not reported'}`"></p>
+                                            <p x-text="`Cancer diagnosis: ${record.cancer_diagnosis || 'Not reported'}`"></p>
+                                            <p x-text="`Outcome: ${record.outcome || 'Not reported'}`"></p>
+                                            <p>Phase and chromosome breakage results are not separate fields in these tables.
+                                                Check the original reports.</p>
+                                            <p x-show="record.protein_annotation_agrees === false">The source protein annotation
+                                                differs from the reference consequence. Check the original report.</p>
+                                            <div class="phase2-source-links">
+                                                <template x-for="reference in record.references" :key="reference">
+                                                    <a :href="reference" target="_blank" rel="noopener" x-text="reference"></a>
+                                                </template>
+                                            </div>
+                                        </details>
+                                    </template>
+                                </div>
                                 <div class="manual-input-grid" x-show="item.code === 'PM3' || item.code === 'BS2'">
                                     <label>ENIGMA evidence points
                                         <input type="number" min="0" step="0.5" x-model="item.evidence.evidence_points">
