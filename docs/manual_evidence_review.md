@@ -47,6 +47,27 @@ not maintain a second list of required fields or calculate criterion strength.
 The final amended result is still calculated separately by
 `/api/manual-evidence/evaluate`.
 
+## Segregation and combined clinical LR
+
+Before adding `PP1` or `BS4`, check whether the same segregation observations
+already contribute to an automatic or manually reviewed `PP4`/`BP5` combined LR.
+Those observations must contribute only once. A segregation component already
+included in the combined LR cannot also support an independent `PP1`/`BS4`
+contribution. Additional independent family observations may qualify separately.
+
+Record the source studies, families or cohorts, LR components and known links
+between them. Different publications can report the same families. Unresolved
+overlap remains visible for review and must not be presented as confirmed
+independent evidence. This review concerns the published observations for the
+variant; the families need not be the family of the patient currently assessed.
+
+The current backend requires an independence confirmation and rationale for
+`PP1` or `PS4` combined with `PP4`/`BP5`. Extending this check to `BS4` and
+matching the underlying source observations are implementation and validation
+tasks for clinical evidence integration in Phase 2.
+
+Source: [ClinGen ENIGMA BRCA1/2 VCEP v1.2, PP1, BS4, PP4/BP5 and Appendices B/I](https://cspec.genome.network/cspec/ui/svi/doc/GN097?version=1.2).
+
 ## Fanconi anemia source records
 
 ENIGMA v1.2 Supplementary Table 9 (BRCA2) and Supplementary Table 10 (BRCA1)

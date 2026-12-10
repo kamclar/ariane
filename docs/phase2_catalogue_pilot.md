@@ -152,6 +152,20 @@ python -m scripts.phase2_catalogue deliver-uses
 Saving and reading the local review does not depend on successful delivery of that
 reference. Delivery is idempotent. Saved source values are included in audit JSON.
 
+## Clinical evidence overlap
+
+Clinical imports must retain the families, cohorts and LR components underlying
+each candidate and compare them with evidence already used by ARIANE. Segregation
+data included in a `PP4`/`BP5` combined LR must not be counted again through
+`PP1`/`BS4`. This applies across automatic and manually reviewed criteria.
+See [Segregation and combined clinical LR](manual_evidence_review.md#segregation-and-combined-clinical-lr).
+
+This is a requirement for extending the pilot to clinical literature. The
+current reviewer-confirmation check covers `PP1`/`PS4` with `PP4`/`BP5`;
+source-level matching and the `BS4` check remain to be implemented and validated.
+Validation must cover shared families, genuinely independent additional families
+and unresolved overlap. Unknown overlap must remain unresolved in the prefill.
+
 ## Checks
 
 The pilot checks all 462 mappings, range endpoints and calibration alternatives,

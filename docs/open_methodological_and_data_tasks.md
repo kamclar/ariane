@@ -425,3 +425,19 @@ Tento model předpokládá zachování všech vložených bází ve zralé mRNA.
 Duplikace zahrnuje také akceptorové místo a skutečný sestřih tímto výpočtem
 není ověřen. Zbývá doložit transkriptový důsledek původní kurace nebo RNA
 výsledek. Zdrojový export ani historické klasifikace se nepřepisují.
+
+## 14. Fáze 2: překryv segregace s kombinovaným klinickým LR
+
+Interní implementační a validační úkol zaznamenaný 10. prosince 2026.
+Segregační údaje už mohou být součástí kombinovaného LR pro PP4/BP5.
+Stejná pozorování se nesmějí započítat znovu jako nezávislé PP1/BS4.
+Kontrola se musí týkat automatických i ručně přidaných kritérií a zachovat
+odkazy na konkrétní rodiny, kohorty, publikace a složky LR. Jiný PMID sám
+nepotvrzuje nezávislost dat. Nejasný překryv musí zůstat označený k posouzení.
+
+Současný backend vyžaduje potvrzení nezávislosti a zdůvodnění pro PP1/PS4
+v kombinaci s PP4/BP5. Zbývá doplnit BS4 a porovnání původních pozorování.
+Ověřit je potřeba sdílené rodiny, další nezávislé rodiny i neurčený překryv.
+Pravidlo a stav implementace jsou popsány v
+[dokumentaci fáze 2](phase2_catalogue_pilot.md#clinical-evidence-overlap).
+Metodický zdroj: [ENIGMA VCEP v1.2](https://cspec.genome.network/cspec/ui/svi/doc/GN097?version=1.2).
