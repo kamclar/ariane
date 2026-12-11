@@ -196,6 +196,7 @@ class VusExplanation(BaseModel):
 
 class RnaReviewRecommendation(BaseModel):
     recommended: bool = False
+    review_basis: str = "none"
     priority: str = "none"
     title: str = ""
     summary: str = ""
@@ -230,6 +231,7 @@ class ProteinPs1Candidate(BaseModel):
 class ProteinPs1ReviewRecommendation(BaseModel):
     display: bool = False
     recommended: bool = False
+    review_basis: str = "none"
     priority: str = "none"
     title: str = ""
     summary: str = ""

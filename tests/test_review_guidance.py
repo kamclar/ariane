@@ -1,3 +1,8 @@
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+import pytest
+
+from backend.contracts import ClassificationResult
 from backend.review.rna_review import evaluate_rna_review
 from backend.review.splice_ps1_review import evaluate_splice_ps1_review
 
@@ -37,3 +42,21 @@ def test_incomplete_curated_record_is_not_labeled_as_an_rna_result():
                                  pvs1_rna_result={"review_required": True, "manual_review_prefill": {}})
     assert result["review_basis"] == "source_context"
     assert result["manual_review_prefill"] == {}
+
+@pytest.mark.parametrize(("field", "basis"), [
+    ("rna_review", "prediction"),
+    ("splice_ps1_review", "prediction"),
+    ("initiation_review", "source_context"),
+    ("protein_ps1_review", "reference_variant"),
+])
+def test_review_basis_survives_the_typed_classification_http_response(field, basis):
+    app = FastAPI()
+
+    @app.get("/classification", response_model=ClassificationResult)
+    def classification():
+        return {"variant": "BRCA2 c.9501G>C", "gene": "BRCA2", "c_notation": "c.9501G>C",
+                "predicted_class": 3, field: {"recommended": True, "review_basis": basis}}
+
+    response = TestClient(app).get("/classification")
+    assert response.status_code == 200
+    assert response.json()[field]["review_basis"] == basis
