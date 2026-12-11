@@ -1,7 +1,7 @@
 {
   "library": {
     "repository": "git@github.com:kamclar/ariane-literature.git",
-    "revision": "35e35013964d5ea88b638607143607f1222357a7"
+    "revision": "f1a2589145fa831d65ab0b3e496a6ad1a191a6c4"
   },
   "postgres_image": "postgres@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9",
   "source": {

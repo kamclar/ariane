@@ -1,5 +1,8 @@
 # Phase 2 catalogue pilot
 
+See [Phase 2 architecture](phase2_architecture.md) for the processing paths,
+library boundary and review storage.
+
 The first catalogue path covers Hu et al. 2024, MaveDB
 `urn:mavedb:00001224-a-1` (PMID 38417439). The downloaded target sequence matches
 the full CDS of ARIANE's pinned BRCA2 transcript `NM_000059.4`. All 462 source
@@ -34,15 +37,14 @@ prefill criteria before restarting ARIANE. A failed health check restores the
 previous Phase 2 systemd setting.
 
 Maintenance credentials are root-only in `/etc/ariane/phase2-postgres.env`.
-The separate web role can read catalogue tables and insert prefill snapshots and
-usage references. `/etc/ariane/phase2-web.env` is readable by root and the service
+The separate web role can read catalogue tables and insert prefill snapshots.
+`/etc/ariane/phase2-web.env` is readable by root and the service
 group. The service reads it through `ariane.service.d/phase2.conf`; existing
 application secrets remain in their current environment file. Raw snapshots are
 read-only inside the web service at `/var/lib/ariane/phase2-snapshots`.
 
 `scripts/server-ops/backup-ariane.sh` includes the catalogue dump and raw snapshots
-after the SQLite backups. Existing prefills are immutable, and pending usage
-references can be delivered again after restoration. Restore the catalogue with
+after the SQLite backups. Existing prefills are immutable. Restore the catalogue with
 `pg_restore` into an empty database using the same pinned PostgreSQL image, then
 restore the snapshot directory and ARIANE's review database from the same backup
 run. Reapply the installer to restore web-role permissions. Credentials are kept
@@ -76,15 +78,15 @@ catalogue is reported separately from a successful search with no matching data.
 
 The migration command owns DDL. Import commands need source-file write access
 and database permissions for import rows and active-batch status. The web process
-needs source-file read access, table reads and inserts into `prefill_snapshots`
-and `usage_references`. Use separate maintenance and web credentials in deployment.
+needs source-file read access, table reads and inserts into `prefill_snapshots`.
+Use separate maintenance and web credentials in deployment.
 
 ## Stored data and library boundary
 
 `litevidence` owns SQL and migration 001. Raw metadata and score files are kept
 in a content-addressed snapshot directory. PostgreSQL holds source references,
-immutable import batches, measurements, mappings, calibrations, prefill snapshots
-and usage references. The assay description is retained in the batch manifest.
+immutable import batches, measurements, mappings, calibrations and prefill
+snapshots. The assay description is retained in the batch manifest.
 Measurements and mappings belong to an import batch; calibration alternatives
 retain their identifiers, content hashes, RUO status and replacement links.
 
@@ -134,23 +136,32 @@ preserves numeric serialization such as `4.0` across a browser round trip. The
 backend checks the original content hash and agreement with the parsed snapshot,
 then restores the original values for the audit record.
 
+Catalogue, RNA, Fanconi and other curated prefills enter the browser form through
+`prefillManualCriterion`. Each source adapter supplies the criterion code,
+evidence fields, notes and references. The common method copies nested values,
+merges references, disables the criterion and invalidates the previous working
+result and any in-flight evaluation. Explicit user confirmation enables evidence.
+Source-specific mapping, calibration and eligibility checks remain separate.
+
 The manual evidence record stores the complete original prefill envelope and the
 user's calibration choice separately. Its source hash, variant and calibration
-identifier are checked before manual evaluation. The review and a pending usage
-event are saved in one SQLite transaction. PostgreSQL receives only a reference
-to that review and prefill; clinical decisions remain in ARIANE.
+identifier are checked before manual evaluation. The review is saved in one
+SQLite transaction and retains its own source snapshot. Saving, approving and
+reading that record requires no catalogue connection or write back to PostgreSQL.
 
 Copied source data remains in the audit when its criterion is left disabled.
 The saved enabled flag records whether that criterion was selected for evaluation.
 
-Undelivered references can be retried with:
+`changes_since` compares the saved query baseline with current matching inputs,
+including added, changed and withdrawn evidence. It leaves the saved review
+unchanged. A snapshot hash identifies the original values; it does not indicate
+whether new evidence has appeared.
 
-```bash
-python -m scripts.phase2_catalogue deliver-uses
-```
-
-Saving and reading the local review does not depend on successful delivery of that
-reference. Delivery is idempotent. Saved source values are included in audit JSON.
+Earlier installations may retain the unused SQLite `source_use_outbox` and
+PostgreSQL `usage_references` tables. Their existing rows are preserved. Runtime
+code no longer writes to them, and deployment removes the web role's INSERT
+permission on the PostgreSQL table. Migration 001 remains unchanged so that
+existing catalogues keep the same schema checksum.
 
 ## Kohler 2026 publication source
 

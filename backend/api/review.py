@@ -15,7 +15,6 @@ from backend.classification_dag import DagNodeExecutionError
 from backend.classification_dag.manual import execute_manual_evidence
 from backend.contracts import ClassificationResult, ManualEvidenceRequest
 from backend.infrastructure.review_repository import ReviewRecordRepository
-from backend.services.literature_evidence_service import deliver_pending_uses
 
 
 router = APIRouter(prefix="/api/review-records", tags=["review records"])
@@ -149,7 +148,6 @@ async def create_review_record(
         review_date=manual.assessed_at,
         authenticated_account=authenticated_account,
     )
-    deliver_pending_uses(repository, record_id=record["record_id"])
     _audit(
         request,
         "review_record_draft_created",
@@ -181,7 +179,6 @@ async def approve_review_record(
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
-    deliver_pending_uses(repository, record_id=record["record_id"])
     _audit(
         request,
         "review_record_approved",

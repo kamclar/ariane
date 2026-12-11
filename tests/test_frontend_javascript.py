@@ -107,6 +107,26 @@ def test_fanconi_response_for_a_previous_variant_is_discarded():
     assert result == {"context": None, "error": "", "enabled": False}
 
 
+def test_rna_prefill_preserves_source_data_without_confirming_the_criterion():
+    result = run_javascript(FANCONI_SCENARIO + """
+const rna = { source_citation: 'PMID:1', source_references: ['PMID:1', 'PMID:2'],
+    table4_context: 'Reported exon skipping', transcripts: [{fraction: 0}] };
+model.result.rna_review = {recommended: true, manual_review_prefill: rna, source_url: 'https://example.org/st2'};
+model.loadPhase2Evidence = () => Promise.resolve();
+model.loadFanconiEvidence = () => Promise.resolve();
+const form = model.manualItems.find(item => item.code === 'PVS1_RNA');
+form.notes = 'Existing review';
+form.enabled = true;
+model.prefillManualReviewFromResult();
+model.prefillManualReviewFromResult();
+rna.transcripts[0].fraction = 1;
+process.stdout.write(JSON.stringify({enabled: form.enabled, notes: form.notes,
+    references: form.references, fraction: form.evidence.transcripts[0].fraction}));
+""")
+    assert result == {"enabled": False, "notes": "Existing review\n\nReported exon skipping",
+        "references": "PMID:1\nPMID:2\nhttps://example.org/st2", "fraction": 0}
+
+
 def test_unavailable_fanconi_source_is_distinct_from_no_matching_cases():
     result = run_javascript(FANCONI_SCENARIO + """
 (async () => {
@@ -347,6 +367,25 @@ window.ArianeFrontend.api = { request: async (path, request) => {
     return {ok: true, text: async () => JSON.stringify(snapshot), json: async () => ({evaluated: true})};
 } };
 """
+
+
+def test_copying_new_source_data_discards_an_inflight_evaluation():
+    result = run_javascript(PHASE2_CONFIRMATION + """
+(async () => {
+    let finish;
+    window.ArianeFrontend.api = {request: (path) => path.endsWith('/evaluate')
+        ? new Promise(resolve => {finish = resolve;})
+        : Promise.resolve({ok: true, text: async () => JSON.stringify(snapshot)})};
+    const pending = model.evaluateManualEvidence();
+    await model.prefillPhase2Evidence(candidate, 'BS3');
+    finish({ok: true, json: async () => ({stale: true})});
+    await pending;
+    const form = model.manualItems.find(item => item.code === 'BS3');
+    process.stdout.write(JSON.stringify({result: model.manualResult, loading: model.manualLoading,
+        enabled: form.enabled, source: form.evidence.phase2_source.snapshot.payload_sha256}));
+})();
+""")
+    assert result == {"result": None, "loading": False, "enabled": False, "source": "snapshot-1"}
 
 
 @pytest.mark.parametrize("missing", [

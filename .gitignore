@@ -102,6 +102,7 @@ htmlcov/
 !/docs/enigma_source_data_audit.md
 !/docs/manual_evidence_review.md
 !/docs/phase2_catalogue_pilot.md
+!/docs/phase2_architecture.md
 !/docs/ps1_protein_semiautomation.md
 !/docs/ps1_reference_validation_request.md
 !/docs/ps1_reference_review_candidates.tsv

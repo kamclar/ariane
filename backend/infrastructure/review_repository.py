@@ -37,16 +37,6 @@ def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-def _queue_source_uses(connection: sqlite3.Connection, record_id: str, manual_evidence: Mapping[str, Any]) -> None:
-    for item in manual_evidence.get("criteria", []):
-        source = item.get("evidence", {}).get("phase2_source")
-        if source:
-            connection.execute(
-                "INSERT OR IGNORE INTO source_use_outbox(record_id,prefill_sha256) VALUES (?,?)",
-                (record_id, source["snapshot"]["payload_sha256"]),
-            )
-
-
 class ReviewRecordRepository:
     """Store each draft and approval as a new immutable database row."""
 
@@ -105,12 +95,6 @@ class ReviewRecordRepository:
                     ON review_records(variant_key, version DESC);
                 CREATE INDEX IF NOT EXISTS review_records_status_idx
                     ON review_records(status, created_at DESC);
-                CREATE TABLE IF NOT EXISTS source_use_outbox (
-                    record_id TEXT NOT NULL REFERENCES review_records(record_id),
-                    prefill_sha256 TEXT NOT NULL,
-                    delivered_at TEXT,
-                    PRIMARY KEY(record_id, prefill_sha256)
-                );
                 """
             )
             connection.commit()
@@ -280,26 +264,8 @@ class ReviewRecordRepository:
                     amended_sha, content_sha, record_sha,
                 ),
             )
-            _queue_source_uses(connection, record_id, manual_evidence)
             connection.commit()
         return self.get(record_id)
-
-    def pending_source_uses(self, *, record_id: str | None = None) -> list[dict]:
-        with self._connection() as connection:
-            rows = connection.execute(
-                "SELECT record_id,prefill_sha256 FROM source_use_outbox "
-                "WHERE delivered_at IS NULL AND (? IS NULL OR record_id=?) LIMIT 100",
-                (record_id, record_id),
-            ).fetchall()
-        return [dict(row) for row in rows]
-
-    def mark_source_use_delivered(self, record_id: str, prefill_sha256: str):
-        with self._connection() as connection:
-            connection.execute(
-                "UPDATE source_use_outbox SET delivered_at=? WHERE record_id=? AND prefill_sha256=?",
-                (_utc_now(), record_id, prefill_sha256),
-            )
-            connection.commit()
 
     def approve(
         self,
@@ -368,7 +334,6 @@ class ReviewRecordRepository:
                     record_sha,
                 ),
             )
-            _queue_source_uses(connection, approved_id, json.loads(source["manual_evidence_json"]))
             connection.commit()
         return self.get(approved_id)
 

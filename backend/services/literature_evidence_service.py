@@ -3,7 +3,6 @@
 import json
 import os
 from pathlib import Path
-import sqlite3
 
 from hgvs.exceptions import HGVSParseError
 from hgvs.parser import Parser
@@ -111,21 +110,3 @@ def validate_baseline(baseline: dict) -> None:
         raise ValueError("An assessed variant is required")
     if query != variant_query(query["gene"], query["c_notation"]):
         raise ValueError("The assessed variant or reference changed; reload the evidence")
-
-
-def deliver_pending_uses(repository, *, record_id: str | None = None) -> int:
-    if not configured():
-        return 0
-    delivered = 0
-    try:
-        pending = repository.pending_source_uses(record_id=record_id)
-    except sqlite3.Error:
-        return 0
-    for event in pending:
-        try:
-            catalogue().record_use(event["record_id"], event["prefill_sha256"])
-            repository.mark_source_use_delivered(event["record_id"], event["prefill_sha256"])
-        except (ImportError, RuntimeError, ValueError, sqlite3.Error):
-            break
-        delivered += 1
-    return delivered

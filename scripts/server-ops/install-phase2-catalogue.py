@@ -116,8 +116,10 @@ def grant_web_access(owner_url, password):
         connection.execute(sql.SQL("GRANT USAGE ON SCHEMA litevidence TO {}").format(sql.Identifier(WEB_ROLE)))
         connection.execute(sql.SQL("GRANT SELECT ON ALL TABLES IN SCHEMA litevidence TO {}").format(
             sql.Identifier(WEB_ROLE)))
-        connection.execute(sql.SQL("GRANT INSERT ON litevidence.prefill_snapshots, "
-                                   "litevidence.usage_references TO {}").format(sql.Identifier(WEB_ROLE)))
+        connection.execute(sql.SQL("REVOKE INSERT ON ALL TABLES IN SCHEMA litevidence FROM {}").format(
+            sql.Identifier(WEB_ROLE)))
+        connection.execute(sql.SQL("GRANT INSERT ON litevidence.prefill_snapshots TO {}").format(
+            sql.Identifier(WEB_ROLE)))
 
 
 def activate():

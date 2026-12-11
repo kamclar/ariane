@@ -269,27 +269,19 @@
                 }
                 if (payload.schema_version !== "2.0") throw new Error("Unsupported source snapshot format.");
                 if (candidate.calibrationChoice !== calibration.source_id) return;
-                const item = this.manualItems.find(value => value.code === code);
                 const offered = payload.manual_criteria.find(value => value.code === code);
-                if (!item || !offered) throw new Error("The requested review form is unavailable.");
+                if (!offered) throw new Error("The requested review form is unavailable.");
                 const conclusions = [...new Set(this.phase2CalibrationMatches(calibration)
                     .map(value => value.functional_classification))];
-                item.evidence = {
-                    ...item.evidence, ...offered.evidence,
+                const item = this.prefillManualCriterion({ ...offered, evidence: {
+                    ...offered.evidence,
                     functional_conclusion: conclusions.length === 1 && ["normal", "abnormal"].includes(conclusions[0])
                         ? conclusions[0] : "",
                     calibration_summary: `${this.phase2CalibrationLabel(calibration)}; ` +
                         `${this.phase2RangeSummary(calibration)}; source: ${calibration.source_id}`,
                     phase2_source: { snapshot: payload, snapshot_json: snapshotJson, calibration_id: calibration.source_id },
-                };
-                item.enabled = false;
-                if (offered.notes && !item.notes.includes(offered.notes)) {
-                    item.notes = [item.notes, offered.notes].filter(Boolean).join("\n");
-                }
-                item.references = [...new Set([...item.references.split(/\r?\n/), ...offered.references])]
-                    .filter(Boolean).join("\n");
-                this.manualResult = null;
-                this.manualSavedRecord = null;
+                } });
+                if (!item) throw new Error("The requested review form is unavailable.");
                 this.manualReviewOpen = true;
                 this.phase2EvidenceMessage = `${code} details updated. Review the form before selecting the criterion.`;
                 void this.refreshManualFormStatuses();

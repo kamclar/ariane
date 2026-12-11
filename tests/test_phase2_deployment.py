@@ -71,16 +71,19 @@ def test_web_role_can_store_prefills_without_modifying_sources(monkeypatch):
             for table in ("measurements", "prefill_snapshots", "usage_references"):
                 connection.execute(sql.SQL("CREATE TABLE litevidence.{} (id integer)").format(sql.Identifier(table)))
         installer.grant_web_access(owner_url, password)
+        with psycopg.connect(owner_url) as connection:
+            connection.execute(sql.SQL("GRANT INSERT ON litevidence.usage_references TO {}").format(
+                sql.Identifier(role)))
         installer.grant_web_access(owner_url, password)
         with psycopg.connect(make_conninfo(owner_url, user=role, password=password)) as connection:
             connection.execute("SELECT * FROM litevidence.measurements")
             connection.execute("INSERT INTO litevidence.prefill_snapshots VALUES (1)")
-            connection.execute("INSERT INTO litevidence.usage_references VALUES (1)")
             for table in ("measurements", "prefill_snapshots", "usage_references"):
                 for privilege in ("UPDATE", "DELETE"):
                     assert not connection.execute("SELECT has_table_privilege(%s, %s)",
                                                   (f"litevidence.{table}", privilege)).fetchone()[0]
             assert not connection.execute("SELECT has_table_privilege('litevidence.measurements','INSERT')").fetchone()[0]
+            assert not connection.execute("SELECT has_table_privilege('litevidence.usage_references','INSERT')").fetchone()[0]
             assert not connection.execute("SELECT has_schema_privilege('public','CREATE')").fetchone()[0]
             assert not connection.execute("SELECT has_schema_privilege('litevidence','CREATE')").fetchone()[0]
             assert not connection.execute("SELECT has_database_privilege(current_database(),'CREATE')").fetchone()[0]

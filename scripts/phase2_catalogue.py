@@ -1,4 +1,4 @@
-"""Local catalogue migration, import and usage-reference delivery."""
+"""Local catalogue migration and import."""
 
 import argparse
 from collections import Counter
@@ -6,9 +6,8 @@ import json
 import math
 from pathlib import Path
 
-from backend.infrastructure.review_repository import ReviewRecordRepository
 from backend.services.literature_evidence_service import (
-    catalogue, deliver_pending_uses, normalizer, publication_normalizer, reference_transcript, variant_query,
+    catalogue, normalizer, publication_normalizer, reference_transcript, variant_query,
 )
 
 def check_release(evidence):
@@ -70,11 +69,7 @@ def main():
     command = sub.add_parser("import-publication")
     command.add_argument("metadata", type=Path)
     command.add_argument("scores", type=Path)
-    sub.add_parser("deliver-uses")
     args = parser.parse_args()
-    if args.command == "deliver-uses":
-        print(json.dumps({"delivered": deliver_pending_uses(ReviewRecordRepository())}))
-        return
     evidence = catalogue()
     if args.command == "check":
         check_release(evidence)

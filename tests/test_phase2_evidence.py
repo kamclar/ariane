@@ -1,4 +1,5 @@
 from copy import deepcopy
+import sqlite3
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -128,53 +129,43 @@ def test_excluded_source_snapshot_is_also_validated():
         )
 
 
-def test_review_and_usage_outbox_are_saved_together_and_delivery_is_idempotent(tmp_path, monkeypatch):
-    repository = ReviewRecordRepository(tmp_path / "reviews.sqlite3")
+def test_review_snapshots_survive_approval_and_legacy_usage_rows_are_preserved(tmp_path):
+    database = tmp_path / "reviews.sqlite3"
+    repository = ReviewRecordRepository(database)
     evidence = source_evidence()
-    record = repository.create_draft(
+    arguments = dict(
         variant_context=CONTEXT, module1_result=CONTEXT,
         manual_evidence={"criteria": [{"code": "BS3", "evidence": evidence}]},
         amended_result={"predicted_class": 3}, reviewer_name="Reviewer", reviewer_role="Curator",
         review_date="2026-12-08", authenticated_account="test-account",
     )
-    assert len(repository.pending_source_uses()) == 1
-    monkeypatch.setenv("ARIANE_PHASE2_DATABASE_URL", "configured")
-    calls = []
-
-    class Catalogue:
-        failing = True
-
-        def record_use(self, record_id, digest):
-            if self.failing:
-                raise RuntimeError("Unavailable")
-            calls.append((record_id, digest))
-
-    catalogue = Catalogue()
-    monkeypatch.setattr(service, "catalogue", lambda: catalogue)
-    assert service.deliver_pending_uses(repository) == 0
-    assert len(repository.pending_source_uses()) == 1
-    assert repository.get(record["record_id"])["integrity_status"] == "verified"
-    catalogue.failing = False
-    assert service.deliver_pending_uses(repository) == 1
-    assert service.deliver_pending_uses(repository) == 0
-    assert calls == [(record["record_id"], evidence["phase2_source"]["snapshot"]["payload_sha256"])]
-    approved = repository.approve(record["record_id"], approver_name="Approver", approver_role="Curator",
+    record = repository.create_draft(**arguments)
+    digest = evidence["phase2_source"]["snapshot"]["payload_sha256"]
+    with sqlite3.connect(database) as connection:
+        connection.executescript("""
+            CREATE TABLE source_use_outbox (
+                record_id TEXT NOT NULL REFERENCES review_records(record_id),
+                prefill_sha256 TEXT NOT NULL,
+                delivered_at TEXT,
+                PRIMARY KEY(record_id, prefill_sha256)
+            );
+        """)
+        connection.execute("INSERT INTO source_use_outbox VALUES (?,?,NULL)", (record["record_id"], digest))
+        connection.executescript("""
+            CREATE TRIGGER reject_new_usage_rows BEFORE INSERT ON source_use_outbox
+            BEGIN SELECT RAISE(FAIL, 'Legacy usage table is read-only'); END;
+        """)
+    repository = ReviewRecordRepository(database)
+    draft = repository.create_draft(**arguments)
+    approved = repository.approve(draft["record_id"], approver_name="Approver", approver_role="Curator",
                                   approval_comment="Reviewed", authenticated_account="test-account")
-    assert len(repository.pending_source_uses()) == 1
-    assert service.deliver_pending_uses(repository) == 1
-    assert calls[-1][0] == approved["record_id"]
-
-
-def test_failed_outbox_insert_rolls_back_the_review(tmp_path):
-    repository = ReviewRecordRepository(tmp_path / "reviews.sqlite3")
-    with pytest.raises(KeyError):
-        repository.create_draft(
-            variant_context=CONTEXT, module1_result=CONTEXT,
-            manual_evidence={"criteria": [{"evidence": {"phase2_source": {"snapshot": {}}}}]},
-            amended_result={}, reviewer_name="Reviewer", reviewer_role="Curator",
-            review_date="2026-12-08", authenticated_account="test-account",
-        )
-    assert repository.list() == []
+    for saved in (repository.get(record["record_id"]), draft, approved):
+        assert saved["integrity_status"] == "verified"
+        assert saved["manual_evidence"]["criteria"][0]["evidence"] == evidence
+    with sqlite3.connect(database) as connection:
+        assert connection.execute("SELECT record_id,prefill_sha256 FROM source_use_outbox").fetchall() == [
+            (record["record_id"], digest),
+        ]
 
 
 def test_review_api_preserves_copied_source_when_its_criterion_is_disabled(tmp_path, monkeypatch):
@@ -183,7 +174,12 @@ def test_review_api_preserves_copied_source_when_its_criterion_is_disabled(tmp_p
     from backend.contracts import ClassificationResult
 
     monkeypatch.setenv("ARIANE_RUNTIME_DATA_DIR", str(tmp_path))
-    monkeypatch.delenv("ARIANE_PHASE2_DATABASE_URL", raising=False)
+    monkeypatch.setenv("ARIANE_PHASE2_DATABASE_URL", "configured")
+
+    def unavailable():
+        raise AssertionError("Saving or approving a review must not call the catalogue")
+
+    monkeypatch.setattr(service, "catalogue", unavailable)
     app = FastAPI()
     app.include_router(review_router)
     app.dependency_overrides[require_admin] = lambda: "test-account"
@@ -203,6 +199,11 @@ def test_review_api_preserves_copied_source_when_its_criterion_is_disabled(tmp_p
     considered = next(item for item in response.json()["manual_evidence"]["criteria"] if item["code"] == "BS3")
     assert considered["enabled"] is False
     assert considered["evidence"]["phase2_source"] == source_evidence()["phase2_source"]
+    approved = TestClient(app).post(f"/api/review-records/{response.json()['record_id']}/approve", json={
+        "approver_name": "Approver", "approver_role": "Curator", "attestation_confirmed": True,
+    })
+    assert approved.status_code == 200, approved.text
+    assert approved.json()["manual_evidence"] == response.json()["manual_evidence"]
 
 
 def test_full_hu2024_path_to_an_http_prefill(tmp_path, monkeypatch):

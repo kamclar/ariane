@@ -215,20 +215,31 @@
             return "Not started";
         },
 
+        prefillManualCriterion({ code, evidence = {}, notes = "", references = [] }) {
+            const item = this.manualItems.find(value => value.code === code);
+            if (!item) return null;
+            item.evidence = { ...item.evidence, ...JSON.parse(JSON.stringify(evidence)) };
+            item.enabled = false;
+            if (notes && !item.notes.includes(notes)) {
+                item.notes = [item.notes, notes].filter(Boolean).join("\n\n");
+            }
+            item.references = [...new Set([...item.references.split(/\r?\n/), ...references])]
+                .filter(Boolean).join("\n");
+            this.manualResult = null;
+            this.manualEvaluationRequestId += 1;
+            this.manualLoading = false;
+            this.manualSavedRecord = null;
+            return item;
+        },
+
         enableManualCriterion(code) {
             const item = this.manualItems.find(value => value.code === code);
             if (!item) return;
             if (code === "PM3" && this.fanconiReview?.cases?.length && !item.evidence.fanconi_source) {
-                const prefill = JSON.parse(JSON.stringify(this.fanconiReview.manual_criterion));
-                item.evidence = { ...prefill.evidence, ...item.evidence,
-                    fanconi_source: prefill.evidence.fanconi_source };
-                item.notes = [item.notes, prefill.notes].filter(Boolean).join("\n\n");
-                item.references = [...new Set([...item.references.split(/\r?\n/), ...prefill.references])]
-                    .filter(Boolean).join("\n");
-                this.manualResult = null;
-                this.manualEvaluationRequestId += 1;
-                this.manualLoading = false;
-                this.manualSavedRecord = null;
+                const prefill = this.fanconiReview.manual_criterion;
+                this.prefillManualCriterion({ ...prefill, evidence: {
+                    ...prefill.evidence, ...item.evidence, fanconi_source: prefill.evidence.fanconi_source,
+                } });
             }
             this.manualReviewOpen = true;
             this.phase2ManualEntryOpen = true;
@@ -245,27 +256,17 @@
         prefillManualReviewFromResult() {
             const rnaReview = this.result?.rna_review;
             if (rnaReview?.recommended && rnaReview?.manual_review_prefill) {
-                const item = this.manualItems.find(value => value.code === "PVS1_RNA");
                 const prefill = rnaReview.manual_review_prefill;
-                if (item && Object.keys(prefill).length) {
-                    item.evidence = {
-                        ...item.evidence,
-                        ...prefill,
-                    };
-                    item.notes = prefill.table4_context || item.notes;
-                    item.references = [
-                        prefill.source_citation,
-                        ...(prefill.source_references || []),
-                        rnaReview.source_url,
-                    ].filter(Boolean).join("\n");
+                if (Object.keys(prefill).length) {
+                    this.prefillManualCriterion({ code: "PVS1_RNA", evidence: prefill,
+                        notes: prefill.table4_context,
+                        references: [prefill.source_citation, ...(prefill.source_references || []), rnaReview.source_url],
+                    });
                 }
             }
 
             for (const code of ["PS3", "BS3"]) {
-                const item = this.manualItems.find(value => value.code === code);
-                if (!item) continue;
-                item.evidence = {
-                    ...item.evidence,
+                this.prefillManualCriterion({ code, evidence: {
                     assessed_gene: this.result?.gene || "",
                     assessed_c_notation: this.result?.c_notation || "",
                     assessed_p_notation: this.result?.p_notation || "",
@@ -276,17 +277,14 @@
                     table9_lookup_status: (this.result?.criteria || []).some(
                         criterion => criterion.name === code && criterion.applies
                     ) ? "already_applied" : "no_applied_record",
-                };
+                } });
             }
 
             const clinicalAudit = this.result?.clinical_lr_audit;
             if (clinicalAudit?.application_status === "review_required" &&
                 clinicalAudit?.candidate_likelihood_ratio != null) {
                 for (const code of ["PP4", "BP5"]) {
-                    const item = this.manualItems.find(value => value.code === code);
-                    if (!item) continue;
-                    item.evidence = {
-                        ...item.evidence,
+                    this.prefillManualCriterion({ code, evidence: {
                         clinical_lr_value: clinicalAudit.candidate_likelihood_ratio,
                         clinical_lr_scale: "lr",
                         source_review_status: "unreviewed",
@@ -295,25 +293,18 @@
                             .map(value => String(value).trim().toLowerCase().replace(/[^a-z0-9]+/g, "_")),
                         clinical_data_summary: clinicalAudit.overlap_assessment_note ||
                             "Clinical LR candidate found by ARIANE. Review source overlap and independence before use.",
-                    };
-                    item.references = (clinicalAudit.source_bundle_ids || []).join("\n");
+                    }, references: clinicalAudit.source_bundle_ids || [] });
                 }
             }
 
             const initiationReview = this.result?.initiation_review;
             if (initiationReview?.recommended) {
-                const item = this.manualItems.find(value => value.code === "PVS1_INIT");
                 const prefill = initiationReview.manual_review_prefill || {};
-                if (item && Object.keys(prefill).length) {
-                    item.evidence = {
-                        ...item.evidence,
-                        ...prefill,
-                    };
-                    item.notes = prefill.initiation_flowchart_rationale || item.notes;
-                    item.references = [
-                        prefill.source_citation,
-                        ...(prefill.source_references || []),
-                    ].filter(Boolean).join("\n");
+                if (Object.keys(prefill).length) {
+                    this.prefillManualCriterion({ code: "PVS1_INIT", evidence: prefill,
+                        notes: prefill.initiation_flowchart_rationale,
+                        references: [prefill.source_citation, ...(prefill.source_references || [])],
+                    });
                 }
             }
 
@@ -322,15 +313,9 @@
             if (review?.recommended && candidate) {
                 const item = this.manualItems.find(value => value.code === "PS1_PROTEIN");
                 if (item && !item.evidence?.reference_variant) {
-                    item.evidence = {
-                        ...item.evidence,
-                        ...(review.manual_review_prefill || {}),
-                    };
-                    item.references = [
-                        candidate.source_dataset,
-                        candidate.classification_source,
-                        review.source_url,
-                    ].filter(Boolean).join("\n");
+                    this.prefillManualCriterion({ code: "PS1_PROTEIN", evidence: review.manual_review_prefill || {},
+                        references: [candidate.source_dataset, candidate.classification_source, review.source_url],
+                    });
                     // Check official ENIGMA/ClinGen assertion sources in the background.
                     // The result is already visible and an unavailable service does not block it.
                     void this.resolveProteinPs1Reference(item);
