@@ -130,7 +130,7 @@
                             </tr>
                             <tr x-show="result?.external?.erepo_registry_criteria_met?.length">
                                 <td>Criteria recorded in ERepo</td>
-                                <td x-text="result.external.erepo_registry_criteria_met.join(', ')"></td>
+                                <td x-text="(result?.external?.erepo_registry_criteria_met || []).join(', ')"></td>
                             </tr>
                         </table>
                         <p class="external-evidence-codes"
@@ -140,13 +140,13 @@
                         </p>
                         <p class="external-evidence-codes"
                            x-show="result?.external?.erepo_evidence_codes?.length"
-                           x-text="'ClinGen evidence codes: ' + result.external.erepo_evidence_codes.join(', ')"></p>
+                           x-text="'ClinGen evidence codes: ' + (result?.external?.erepo_evidence_codes || []).join(', ')"></p>
                         <p class="external-evidence-codes"
                            x-show="result?.external?.erepo_guideline_versions?.length"
-                           x-text="'Guideline version: ' + result.external.erepo_guideline_versions.join(', ')"></p>
+                           x-text="'Guideline version: ' + (result?.external?.erepo_guideline_versions || []).join(', ')"></p>
                         <p class="external-evidence-codes"
                            x-show="result?.external?.erepo_cspec_ids?.length"
-                           x-text="'CSpec record: ' + result.external.erepo_cspec_ids.join(', ')"></p>
+                           x-text="'CSpec record: ' + (result?.external?.erepo_cspec_ids || []).join(', ')"></p>
                     </div>
 
                 </div>
@@ -172,4 +172,3 @@
                     </template>
                 </div>
             </div>
-

@@ -137,27 +137,6 @@
             return this.manualDefinitions[code] || {};
         },
 
-        manualReviewRecommendations() {
-            const recommendations = [];
-            const add = (code, review, fallback) => {
-                if (!review?.recommended || recommendations.some(item => item.code === code)) return;
-                recommendations.push({
-                    code,
-                    priority: review.priority || "review",
-                    reason: review.summary || review.title || fallback,
-                });
-            };
-            add("PVS1_RNA", this.result?.rna_review, "RNA evidence is available for expert review.");
-            add("PVS1_INIT", this.result?.initiation_review, "Complete the initiation-codon review.");
-            add("PS1_SPLICE", this.result?.splice_ps1_review, "A splice PS1 candidate requires expert review.");
-            add("PS1_PROTEIN", this.result?.protein_ps1_review, "A protein PS1 candidate requires expert review.");
-            if (this.fanconiReview?.cases?.length) {
-                add("PM3", { recommended: true, summary:
-                    `${this.fanconiReview.cases.length} reported Fanconi anemia case record(s) in ENIGMA supplementary tables.` });
-            }
-            return recommendations;
-        },
-
         isManualReviewRecommended(code) {
             return this.manualReviewRecommendations().some(item => item.code === code);
         },
@@ -254,6 +233,11 @@
         },
 
         prefillManualReviewFromResult() {
+            for (const code of ["PVS1_RNA", "BP7_RNA"]) {
+                this.prefillManualCriterion({code, evidence: {
+                    transcript_accession: this.result?.reference_transcript || "",
+                }});
+            }
             const rnaReview = this.result?.rna_review;
             if (rnaReview?.recommended && rnaReview?.manual_review_prefill) {
                 const prefill = rnaReview.manual_review_prefill;

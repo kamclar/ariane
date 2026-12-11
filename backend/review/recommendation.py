@@ -8,6 +8,7 @@ from backend.policy.gene import vcep_specification
 def empty_review_recommendation(gene: str) -> dict[str, Any]:
     return {
         "recommended": False,
+        "review_basis": "none",
         "priority": "none",
         "title": "",
         "summary": "",

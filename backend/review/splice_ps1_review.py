@@ -60,12 +60,12 @@ def evaluate_splice_ps1_review(
 
     return {
         "recommended": True,
+        "review_basis": "prediction" if spliceai_score is not None and spliceai_score >= splice_high else "variant_context",
         "priority": "medium",
         "title": "Splice PS1 review candidate",
         "summary": (
-            "This variant may need review for a same-splicing-impact PS1 branch. "
-            "ARIANE does not currently score splice PS1 automatically and this "
-            "notice adds no points."
+            "Compare this variant with a P/LP reference variant affecting "
+            "the same splice event."
         ),
         "reasons": reasons,
         "what_to_test": [

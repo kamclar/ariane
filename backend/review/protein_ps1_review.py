@@ -139,6 +139,7 @@ def evaluate_protein_ps1_review(
     return {
         "display": True,
         "recommended": True,
+        "review_basis": "reference_variant",
         "priority": "medium",
         "title": "Protein PS1 review candidate",
         "summary": (
@@ -182,6 +183,7 @@ def _empty(gene: str) -> Dict[str, Any]:
     return {
         "display": False,
         "recommended": False,
+        "review_basis": "none",
         "priority": "none",
         "title": "",
         "summary": "",

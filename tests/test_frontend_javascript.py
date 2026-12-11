@@ -16,6 +16,7 @@ APPLICATION_SCRIPTS = (
     "graphs.js",
     "classification.js",
     "formatters.js",
+    "review-guidance.js",
     "manual-review.js",
     "manual-review-api.js",
     "manual-review-ps1.js",
@@ -720,3 +721,32 @@ def test_manual_evidence_evaluation_uses_the_prefilled_form_payload():
     assert result["criterion"]["enabled"] is True
     assert result["criterion"]["evidence"]["likelihood_ratio"] == 2.08
     assert result["criterion"]["references"] == ["PMID:1", "PMID:2"]
+
+def test_prediction_guidance_prefills_known_context_and_identifies_missing_source_data():
+    result = run_javascript(FANCONI_SCENARIO + """
+model.result = {gene: 'BRCA2', c_notation: 'c.9501G>C', p_notation: 'p.(Glu3167Asp)',
+    reference_transcript: 'NM_000059.4', spliceai_audit: {score: 0.256}, criteria: [],
+    rna_review: {recommended: true, review_basis: 'prediction', manual_review_prefill: {},
+        what_to_test: ['Enter transcript products', 'Record assay details']},
+    splice_ps1_review: {recommended: true, review_basis: 'prediction', what_to_test: ['Find a reference variant']}};
+model.loadPhase2Evidence = () => Promise.resolve();
+model.loadFanconiEvidence = () => Promise.resolve();
+model.prefillManualReviewFromResult();
+const forms = model.manualReviewRecommendations();
+const rna = model.manualItems.find(item => item.code === 'PVS1_RNA');
+const initiallySelected = rna.enabled;
+model.enableManualCriterion('PVS1_RNA');
+process.stdout.write(JSON.stringify({forms, transcript: rna.evidence.transcript_accession,
+    initiallySelected, selectedAfterOpen: rna.enabled, result: rna.evidence.transcript_result_summary || null,
+    strength: rna.evidence.curated_strength || null, conclusion: rna.evidence.rna_conclusion || null}));
+""")
+    assert result["transcript"] == "NM_000059.4"
+    assert result["initiallySelected"] is False
+    assert result["selectedAfterOpen"] is True
+    assert result["result"] is result["strength"] is result["conclusion"] is None
+    rna, splice = result["forms"]
+    assert rna["status_label"] == splice["status_label"] == "Prediction only"
+    assert rna["prediction_score"] == splice["prediction_score"] == "0.256"
+    assert "No RNA assay result is prefilled" in rna["available"]
+    assert "No reference P/LP variant is prefilled" in splice["available"]
+    assert rna["steps"] == ["Enter transcript products", "Record assay details"]

@@ -10,32 +10,10 @@
                     <span x-text="manualReviewOpen ? '&#9660;' : '&#9654;'"></span>
                 </h3>
                 <p class="panel-intro">
-                    Review the evidence below to calculate a working result.
+                    Check the prefilled source details, complete the remaining fields, then calculate the working result.
                 </p>
                 <div x-show="manualReviewOpen" x-transition>
 <!-- ARIANE_INCLUDE:manual-review-published-evidence -->
-                    <section class="manual-review-recommendations"
-                        x-show="manualReviewRecommendations().length">
-                        <div>
-                            <strong>Recommended reviews for this variant</strong>
-                            <p>ARIANE found variant-specific evidence that can be carried into expert review.</p>
-                        </div>
-                        <div class="manual-recommendation-list">
-                            <template x-for="recommendation in manualReviewRecommendations()"
-                                :key="recommendation.code">
-                                <button type="button" class="manual-recommendation"
-                                    @click="enableManualCriterion(recommendation.code)">
-                                    <span class="criterion-badge" x-text="recommendation.code"></span>
-                                    <span>
-                                        <strong x-text="manualDefinition(recommendation.code)?.title"></strong>
-                                        <small x-text="recommendation.reason"></small>
-                                    </span>
-                                    <span class="manual-recommendation-action">Open form</span>
-                                </button>
-                            </template>
-                        </div>
-                    </section>
-
                     <p class="manual-status-error" x-show="manualStatusError"
                         x-text="manualStatusError"></p>
                     <p class="manual-status-error" x-show="fanconiError" x-text="fanconiError"></p>
@@ -65,7 +43,8 @@
                                     <span class="criterion-badge" x-text="item.code"></span>
                                     <strong x-text="manualDefinition(item.code)?.title"></strong>
                                     <span class="manual-recommended-badge"
-                                        x-show="isManualReviewRecommended(item.code)">Recommended</span>
+                                        x-show="isManualReviewRecommended(item.code)"
+                                        x-text="manualReviewRecommendation(item.code)?.status_label"></span>
                                     <span class="manual-completion-badge"
                                         x-show="item.enabled"
                                         :class="`status-${manualCriterionStatus(item.code).status}`"
@@ -76,6 +55,19 @@
                             <div x-show="item.enabled" class="manual-card-body"
                                 @input.debounce.500ms="refreshManualFormStatuses()"
                                 @change.debounce.300ms="refreshManualFormStatuses()">
+                                <template x-if="manualReviewRecommendation(item.code)">
+                                    <aside class="manual-form-guide">
+                                        <strong>Form guide</strong>
+                                        <p x-text="manualReviewRecommendation(item.code).available"></p>
+                                        <p x-show="item.evidence.source_citation"><strong>Prefilled source:</strong>
+                                            <span x-text="item.evidence.source_citation"></span></p>
+                                        <ol>
+                                            <template x-for="step in manualReviewRecommendation(item.code).steps" :key="step">
+                                                <li x-text="step"></li>
+                                            </template>
+                                        </ol>
+                                    </aside>
+                                </template>
                                 <p class="threshold-note">
                                     <strong>ARIANE threshold:</strong>
                                     <span x-text="manualDefinition(item.code)?.threshold"></span>

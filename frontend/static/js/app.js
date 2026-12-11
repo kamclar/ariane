@@ -16,6 +16,7 @@ function ariane() {
         { name: "graph methods", value: frontend.graphsMethods },
         { name: "classification methods", value: frontend.classificationMethods },
         { name: "formatter methods", value: frontend.formattersMethods },
+        { name: "review guidance methods", value: frontend.reviewGuidanceMethods },
         { name: "manual-review methods", value: frontend.manual_reviewMethods },
         { name: "manual-review API methods", value: frontend.manualReviewApiMethods },
         { name: "manual-review PS1 methods", value: frontend.manualReviewPs1Methods },

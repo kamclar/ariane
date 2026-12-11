@@ -299,6 +299,16 @@ def evaluate_rna_review(
     if not reasons:
         return empty_review_recommendation(gene)
 
+    review_basis = "variant_context"
+    if spliceai_score is not None and spliceai_score >= splice_high:
+        review_basis = "prediction"
+    if pvs1_result.get("requires_rna") or pvs1_rna_result.get("review_required"):
+        review_basis = "source_context"
+    if st16_prefill:
+        review_basis = "publication_references"
+    if table9_prefill or (pvs1_rna_result.get("manual_review_prefill") or {}).get("transcript_result_summary"):
+        review_basis = "rna_result"
+
     if "BP7 (RNA)" not in potential_branches:
         potential_branches.append("BP7 (RNA)")
 
@@ -316,12 +326,12 @@ def evaluate_rna_review(
 
     return {
         "recommended": True,
+        "review_basis": review_basis,
         "priority": priority,
         "title": "RNA evidence review recommended",
         "summary": (
-            "RNA evidence may help determine the actual transcript consequence. "
-            "This recommendation is an ARIANE review aid, not an ACMG/AMP or "
-            "ENIGMA evidence criterion, and it adds no points."
+            "Review RNA assay findings to identify transcript products and "
+            "the amount of functional transcript remaining."
         ),
         "reasons": reasons,
         "what_to_test": what_to_test,

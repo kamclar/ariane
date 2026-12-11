@@ -215,7 +215,7 @@ def test_historical_erepo_context_is_not_labelled_as_current_discordance():
     assert "'historical_context', 'unversioned_context'" in html
     assert 'class="erepo-reconciliation-context"' in html
     assert "result?.external?.erepo_registry_published_date" in html
-    assert "result.external.erepo_registry_criteria_met.join(', ')" in html
+    assert "(result?.external?.erepo_registry_criteria_met || []).join(', ')" in html
 
 
 def test_external_comparison_remains_visible_for_not_found_or_failed_sources():
@@ -241,7 +241,7 @@ def test_clinical_lr_source_audit_is_visible_and_backend_driven():
     assert "result?.clinical_lr_audit?.likelihood_ratio_status" in html
     assert "ENIGMA data release" in html
     assert "result?.clinical_lr_audit?.source_components" in html
-    assert "result.clinical_lr_audit.overlap_assessment_sources" in html
+    assert "result?.clinical_lr_audit?.overlap_assessment_sources || []" in html
     assert "Source label and VCEP threshold result differ" in html
     assert "result?.clinical_lr_audit?.threshold_comparison?.status === 'different'" in html
     assert "Source track label" in html
@@ -453,7 +453,8 @@ def test_manual_review_navigation_uses_backend_groups_and_statuses():
     html = frontend_html()
     javascript = frontend_javascript()
 
-    assert "Recommended reviews for this variant" in html
+    assert "Form guide" in html
+    assert "recommendation.status_label" in html
     assert "manualReviewGroups()" in html
     assert "this.manualDefinition(left.code).criterion_order" in javascript
     assert 'namespace.api.request("/ui-api/manual-evidence/status"' in javascript
@@ -482,9 +483,12 @@ def test_recommended_manual_criterion_is_offered_without_automatic_assignment():
     html = frontend_html()
     javascript = frontend_javascript()
 
-    assert "Manual review recommended" in html
-    assert "No criterion or points have been added automatically" in html
-    assert "Open ${recommendation.code.replaceAll('_', ' ')} review" in html
+    assert "Review options" in html
+    assert "ARIANE found variant-specific evidence for" not in html
+    assert "Form guide" in html
+    assert "recommendation.available" in html
+    assert "recommendation.next_step" in html
+    assert "Open ${recommendation.title} form" in html
     assert html.index("manual-review-callout") < html.index("<!-- Criteria table -->")
     assert "manual-evidence-section-recommended" in html
     assert "Manual review and amended result" in html

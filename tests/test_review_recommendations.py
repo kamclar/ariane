@@ -6,6 +6,7 @@ from backend.review.splice_ps1_review import evaluate_splice_ps1_review
 def test_empty_review_recommendations_have_one_shape():
     expected = {
         "recommended",
+        "review_basis",
         "priority",
         "title",
         "summary",

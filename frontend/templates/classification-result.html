@@ -115,27 +115,25 @@
 
             <section class="manual-review-callout"
                      x-show="manualReviewRecommendations().length"
-                     role="status"
-                     aria-live="polite">
-                <div class="manual-review-callout-icon" aria-hidden="true">!</div>
-                <div class="manual-review-callout-content">
-                    <h3>Manual review recommended</h3>
-                    <p>
-                        ARIANE found variant-specific evidence for
-                        <strong x-text="manualReviewRecommendations().length === 1 ? 'one expert review' : `${manualReviewRecommendations().length} expert reviews`"></strong>.
-                        The review form is ready below. No criterion or points have been added automatically.
-                    </p>
-                    <div class="manual-review-callout-actions">
-                        <template x-for="recommendation in manualReviewRecommendations()"
-                                  :key="`result-${recommendation.code}`">
-                            <button type="button"
-                                    class="btn-primary manual-review-callout-button"
-                                    @click="enableManualCriterion(recommendation.code)">
-                                <span x-text="`Open ${recommendation.code.replaceAll('_', ' ')} review`"></span>
-                                <small x-text="manualDefinition(recommendation.code)?.title"></small>
-                            </button>
-                        </template>
-                    </div>
+                     role="status" aria-live="polite">
+                <h3>Review options</h3>
+                <p>ARIANE prefills available source information. Each form below lists what is available and what to complete.</p>
+                <div class="manual-review-options">
+                    <template x-for="recommendation in manualReviewRecommendations()"
+                              :key="`result-${recommendation.code}`">
+                        <article class="manual-review-option">
+                            <h4><span x-text="recommendation.title"></span>
+                                <span class="criterion-badge" x-text="recommendation.code"></span></h4>
+                            <strong class="manual-review-basis" x-text="recommendation.status_label"></strong>
+                            <p x-text="recommendation.available"></p>
+                            <p x-show="recommendation.prediction_score">SpliceAI (prediction):
+                                <span x-text="recommendation.prediction_score"></span></p>
+                            <p><strong>Next step:</strong> <span x-text="recommendation.next_step"></span></p>
+                            <button type="button" class="btn-primary"
+                                    :aria-label="`Open ${recommendation.title} form`"
+                                    @click="enableManualCriterion(recommendation.code)">Open form</button>
+                        </article>
+                    </template>
                 </div>
             </section>
 
@@ -543,8 +541,8 @@
                             <p class="evidence-interaction-meta"
                                x-show="result?.clinical_lr_audit?.overlap_assessment_sources?.length">
                                 Assessment sources:
-                                <template x-for="(source, index) in result.clinical_lr_audit.overlap_assessment_sources" :key="source">
-                                    <span><a :href="source" target="_blank" rel="noopener" x-text="`source ${index + 1}`"></a><span x-show="index < result.clinical_lr_audit.overlap_assessment_sources.length - 1">, </span></span>
+                                <template x-for="(source, index) in (result?.clinical_lr_audit?.overlap_assessment_sources || [])" :key="source">
+                                    <span><a :href="source" target="_blank" rel="noopener" x-text="`source ${index + 1}`"></a><span x-show="index < (result?.clinical_lr_audit?.overlap_assessment_sources || []).length - 1">, </span></span>
                                 </template>
                             </p>
                         </article>

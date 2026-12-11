@@ -39,7 +39,7 @@
                                         <input type="text" x-model="item.evidence.tissue_or_cell_type"
                                             placeholder="e.g. blood, lymphocytes, fibroblasts">
                                     </label>
-                                    <label>NMD assessed or controlled
+                                    <label>Nonsense-mediated decay (NMD) assessed or controlled
                                         <select x-model="item.evidence.nmd_assessed">
                                             <option value="">Select</option>
                                             <option value="yes">Yes</option>
@@ -191,7 +191,7 @@
                                 </div>
 
                                 <label class="full-width-label" x-show="item.code === 'PS1_SPLICE'">
-                                    VUA splice event
+                                    Assessed variant splice event
                                     <textarea rows="2" x-model="item.evidence.vua_splice_event"
                                         placeholder="Describe the predicted or proven splice event for the variant under assessment."></textarea>
                                 </label>

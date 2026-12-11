@@ -70,6 +70,7 @@ def evaluate_initiation_review(
 
     return {
         "recommended": True,
+        "review_basis": "source_context" if table4.get("status") == Table4LookupStatus.MATCHED else "variant_context",
         "priority": "high",
         "title": "Initiation-codon PVS1 review recommended",
         "summary": (

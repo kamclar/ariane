@@ -163,6 +163,20 @@ code no longer writes to them, and deployment removes the web role's INSERT
 permission on the PostgreSQL table. Migration 001 remains unchanged so that
 existing catalogues keep the same schema checksum.
 
+### Form guidance
+
+Review recommendations carry a `review_basis` describing the available material:
+RNA findings, publication references, a reference variant, curated source context,
+a prediction or a variant annotation. The browser uses that field to describe
+what is available and the next step. Publication links alone are not displayed as
+extracted RNA findings. The source-backed checklist appears inside the form.
+
+RNA forms receive the reference transcript from the assessed result. Predicted
+splice effects retain their SpliceAI label; they supply no RNA assay findings or
+curated strength. Functional review displays its assay context and explains the
+calibration alongside the prefilled result. Existing confirmations and ENIGMA
+evaluation determine which criteria contribute to the working result.
+
 ## Kohler 2026 publication source
 
 ### Shared source readers

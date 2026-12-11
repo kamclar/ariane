@@ -9,6 +9,7 @@
                         <p x-show="phase2EvidenceStatus === 'ready' &amp;&amp; !phase2Candidates.length">No matching records in the imported datasets.</p>
                         <p class="manual-status-error" role="alert" x-show="phase2EvidenceError" x-text="phase2EvidenceError"></p>
                         <p class="manual-status-error" x-show="phase2EvidenceMessage" x-text="phase2EvidenceMessage"></p>
+                        <p x-show="phase2Candidates.length">The source results are filled below. Check the variant, assay and calibration, then apply the criterion to calculate a working result.</p>
                         <label class="phase2-reviewer" x-show="phase2Candidates.length">Reviewer
                             <input type="text" x-model="manualAssessor" placeholder="Name or identifier"
                                    :disabled="phase2Applying"
@@ -17,6 +18,8 @@
                         <template x-for="candidate in phase2Candidates" :key="candidate.selection.key">
                             <article class="phase2-evidence-record">
                                 <h4 x-text="candidate.review_defaults?.study_label || candidate.dataset.title"></h4>
+                                <p class="phase2-study-context"
+                                   x-text="candidate.review_defaults?.assay_scope_description || candidate.experimental_unit?.method || ''"></p>
                                 <div class="phase2-publication" x-show="candidate.review_defaults?.publication">
                                     <p x-text="candidate.review_defaults?.publication?.citation"></p>
                                     <div class="phase2-source-links">
@@ -50,7 +53,10 @@
                                     <div x-show="phase2SelectedProposal(candidate)"><dt>Proposed criterion</dt>
                                         <dd><strong x-text="`${phase2SelectedProposal(candidate)?.code || ''} ${phase2SelectedProposal(candidate)?.strength || ''}`"></strong></dd>
                                     </div>
-                                    <div><dt>Calibration</dt><dd x-text="candidate.calibrations.find(item => item.source_id === candidate.calibrationChoice)?.title || 'Select in study details'"></dd></div>
+                                    <div><dt>Calibration</dt><dd>
+                                        <span x-text="candidate.calibrations.find(item => item.source_id === candidate.calibrationChoice)?.title || 'Select in study details'"></span>
+                                        <small class="field-hint">Calibration links the reported assay result to a proposed criterion and evidence strength.</small>
+                                    </dd></div>
                                     <div><dt>Assay type</dt><dd>
                                         <select x-model="candidate.assayScope" aria-label="Assay type"
                                                 :disabled="phase2Applying" @change="invalidatePhase2Review(candidate, true)">
@@ -63,8 +69,6 @@
                                 <template x-for="issue in candidate.measurement.issues || []" :key="issue">
                                     <p class="curation-warning" x-text="issue"></p>
                                 </template>
-                                <p x-show="candidate.experimental_unit?.kind === 'clinical_reanalysis'"
-                                   x-text="candidate.experimental_unit?.method"></p>
                                 <p class="curation-warning" x-show="phase2BaseHasCriterion(candidate)">This criterion is already part of the automatic result.</p>
                                 <div class="phase2-review-checks" x-show="phase2SelectedProposal(candidate) &amp;&amp; !phase2BaseHasCriterion(candidate)">
                                     <label><input type="checkbox" x-model="candidate.assayConfirmed" :disabled="phase2Applying"
