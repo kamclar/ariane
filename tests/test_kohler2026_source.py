@@ -13,13 +13,18 @@ from scripts.build_kohler2026_source import build
 DIRECTORY = Path(__file__).resolve().parents[1] / "data/phase2/kohler2026"
 
 
-def test_published_table_export_is_reproducible_and_originals_are_pinned(tmp_path):
-    build(DIRECTORY, tmp_path)
-    for name in ("metadata.json", "table_s2.csv", "supplementary.xlsx", "supplementary_methods.docx"):
-        assert (DIRECTORY / name).read_bytes() == (tmp_path / name).read_bytes()
+def test_published_source_files_are_pinned():
     release = json.loads((DIRECTORY.parent / "release.json").read_bytes())["additional_sources"][0]
-    for item in [release["metadata"], release["scores"], *release["resources"]]:
+    for item in [release["metadata"], release["scores"], *release["resources"], *release["build_inputs"]]:
         assert hashlib.sha256((DIRECTORY.parent / item["path"]).read_bytes()).hexdigest() == item["sha256"]
+
+
+def test_published_table_export_with_shared_reader_matches_every_original_cell(tmp_path):
+    pytest.importorskip("litevidence.ingestion.readers")
+    build(DIRECTORY, tmp_path)
+    for name in ("metadata.json", "table_s2.csv", "table_profile.json",
+                 "supplementary.xlsx", "supplementary_methods.docx"):
+        assert (DIRECTORY / name).read_bytes() == (tmp_path / name).read_bytes()
 
 
 def test_publication_mapping_verifies_coordinates_and_one_letter_protein_descriptions():

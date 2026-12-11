@@ -7,10 +7,8 @@ import json
 from pathlib import Path
 import shutil
 
-from openpyxl import load_workbook
-
-
 DOI = "10.1186/s13073-026-01842-4"
+TABLE_PROFILE = Path(__file__).resolve().parents[1] / "data/phase2/kohler2026/table_profile.json"
 BASE = "https://static-content.springer.com/esm/art%3A10.1186%2Fs13073-026-01842-4/MediaObjects/"
 SOURCES = {
     "supplementary.xlsx": ("13073_2026_1842_MOESM2_ESM.xlsx",
@@ -18,40 +16,34 @@ SOURCES = {
     "supplementary_methods.docx": ("13073_2026_1842_MOESM1_ESM.docx",
                                   "7b5958a53e9f6ccb5601ee514b73e2aca4dd4b567b507304853b1192fbd5c276"),
 }
-COLUMNS = (
-    "chrom", "position", "annotation", "hgvs_nt", "hgvs_pro", "event_type", "assignment",
-    "pvs1", "pm1", "pm5", "pp1", "pm3_bp2", "pp3_bp4", "ps3_rna", "ps4_cc", "ba1_bs1",
-    "bp2", "bp5", "source_total_points", "source_final_class", "huang_score", "huang_ci_lower",
-    "huang_ci_upper", "huang_probability", "huang_category", "sahu_score", "sahu_probability",
-    "sahu_category", "hdr_score", "hdr_ci_lower", "hdr_ci_upper", "hdr_category",
-)
 
 
-def build(source_dir: Path, destination: Path):
+def build(source_dir: Path, destination: Path, *, table_profile: Path = TABLE_PROFILE):
+    from litevidence.ingestion.readers import TableProfile, read_json_object, read_table
+
+    profile = TableProfile.model_validate(read_json_object(table_profile.read_bytes()))
     originals = {}
     for name, (_, expected) in SOURCES.items():
         content = (source_dir / name).read_bytes()
         if hashlib.sha256(content).hexdigest() != expected:
             raise ValueError(f"The pinned original differs: {name}")
         originals[name] = content
-    book = load_workbook(source_dir / "supplementary.xlsx", read_only=True, data_only=True)
-    try:
-        sheet = book["Sheet1"]
-        rows = [(number, values) for number, values in enumerate(sheet.iter_rows(values_only=True), 1)
-                if isinstance(values[3], str) and values[3].startswith("c.")]
-        if len(rows) != 981 or [row[0] for row in rows] != list(range(4, 985)):
-            raise ValueError("Table S2 row layout differs from the pinned source")
-    finally:
-        book.close()
+    table = read_table(originals["supplementary.xlsx"], profile)
+    rows = [row for row in table.rows if isinstance(row.values["hgvs_nt"], str)
+            and row.values["hgvs_nt"].startswith("c.")]
+    if len(rows) != 981 or [row.number for row in rows] != list(range(4, 985)):
+        raise ValueError("Table S2 row layout differs from the pinned source")
     destination.mkdir(parents=True, exist_ok=True)
     for name in originals:
         if (source_dir / name).resolve() != (destination / name).resolve():
             shutil.copyfile(source_dir / name, destination / name)
+    if table_profile.resolve() != (destination / "table_profile.json").resolve():
+        shutil.copyfile(table_profile, destination / "table_profile.json")
     with (destination / "table_s2.csv").open("w", encoding="utf-8", newline="") as handle:
         writer = csv.writer(handle, lineterminator="\n")
-        writer.writerow(("source_row", *COLUMNS))
-        writer.writerows((number, *("" if value is None else value for value in values))
-                         for number, values in rows)
+        writer.writerow(("source_row", *table.columns))
+        writer.writerows((row.number, *("" if value is None else value for value in row.values.values()))
+                         for row in rows)
     url = f"https://doi.org/{DOI}"
     metadata = {
         "dataset": {"source": "publication", "dataset_id": f"doi:{DOI}:TableS2", "source_url": url,
@@ -66,7 +58,7 @@ def build(source_dir: Path, destination: Path):
                            "and original worksheet row numbers. Interpretations and mapping are stored separately.",
         "resources": [{"path": name, "source_uri": BASE + remote, "sha256": digest,
                        "suffix": Path(name).suffix} for name, (remote, digest) in SOURCES.items()],
-        "column_map": {name: index + 1 for index, name in enumerate(COLUMNS)},
+        "column_map": profile.columns,
         "calibration": {
             "input_kind": "reported_assignment", "source_id": f"doi:{DOI}:TableS1-FigureS1",
             "source_index": 0, "title": "Kohler 2026 published functional evidence framework",
@@ -96,5 +88,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("source_dir", type=Path)
     parser.add_argument("destination", type=Path)
+    parser.add_argument("--table-profile", type=Path, default=TABLE_PROFILE)
     args = parser.parse_args()
-    build(args.source_dir, args.destination)
+    build(args.source_dir, args.destination, table_profile=args.table_profile)

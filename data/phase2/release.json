@@ -1,7 +1,7 @@
 {
   "library": {
     "repository": "git@github.com:kamclar/ariane-literature.git",
-    "revision": "ddb21d5784667da7b6068341f015731cf94ff37e"
+    "revision": "35e35013964d5ea88b638607143607f1222357a7"
   },
   "postgres_image": "postgres@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9",
   "source": {
@@ -80,7 +80,13 @@
         "gene": "BRCA2",
         "c_notation": "c.9372C>A",
         "criterion": "PS3"
-      }
+      },
+      "build_inputs": [
+        {
+          "path": "kohler2026/table_profile.json",
+          "sha256": "11a239d16816de30d9448ff55d8865eedcbe8b2a92977947eab5c6b417dff2af"
+        }
+      ]
     }
   ]
 }

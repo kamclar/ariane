@@ -154,6 +154,38 @@ reference. Delivery is idempotent. Saved source values are included in audit JSO
 
 ## Kohler 2026 publication source
 
+### Shared source readers
+
+`litevidence.ingestion.readers` provides `read_json_object` and `read_table`.
+The table reader selects a CSV, TSV or XLSX loading function from the explicit
+`TableProfile.format`. A profile can rename CSV/TSV headers or select Excel column
+positions, worksheet and row range. Unknown options, absent columns/sheets,
+duplicate headers and malformed rows are rejected. Missing cells retain their
+source representation; scores and functional labels are interpreted by the
+source adapter.
+
+```python
+from litevidence.ingestion.readers import read_json_object, read_table
+
+profile = read_json_object(profile_path.read_bytes())
+table = read_table(source_path.read_bytes(), profile)
+for row in table.rows:
+    process(row.number, row.values)
+```
+
+CSV/TSV row numbers count records from the header; Excel row numbers refer to the
+original worksheet. Table rows are read as an iterator. The reader performs no
+database writes and assigns no criteria or strengths.
+
+Both MaveDB and Kohler imports use the shared JSON/CSV readers. The Kohler source
+builder uses `data/phase2/kohler2026/table_profile.json` to select the original
+Excel cells. Release `build_inputs` pins this profile separately from unchanged
+source files. Source-specific calibration and interpretation rules remain in
+their existing adapters. Import batches and form payloads are unchanged by this
+reader refactor.
+
+### Source files and import
+
 `data/phase2/kohler2026` contains the original Table S2 workbook and supplementary
 methods, an exported CSV with all source cells and worksheet row numbers, and a
 JSON source profile. The release manifest pins every file. The source is Kohler

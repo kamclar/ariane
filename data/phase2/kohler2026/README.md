@@ -15,12 +15,18 @@ Attribution and source links are retained in `metadata.json`.
   and original worksheet row numbers. The column map is in `metadata.json`.
 - `metadata.json`: source profile, calibration origin, validation counts,
   limitations and original resource hashes/URLs.
+- `table_profile.json`: Excel reader profile with worksheet, row range and
+  named column positions. The shared reader also supports CSV and TSV profiles.
 
 Rebuild the JSON and CSV from the pinned original files:
 
 ```bash
 python scripts/build_kohler2026_source.py data/phase2/kohler2026 data/phase2/kohler2026
 ```
+
+Run the builder in ARIANE's environment with the pinned Phase 2 library installed.
+`--table-profile` can select an alternative table layout. The builder checks the
+pinned original files and the expected Table S2 rows before writing the export.
 
 Repeated rows and source inconsistencies remain in this export. The importer
 records mapping and interpretation separately. All source clinical classes and

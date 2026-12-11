@@ -162,7 +162,8 @@ def main():
 def deploy():
     release = json.loads(RELEASE.read_bytes())
     for dataset in [release["source"], *release.get("additional_sources", [])]:
-        for source in [dataset["metadata"], dataset["scores"], *dataset.get("resources", [])]:
+        for source in [dataset["metadata"], dataset["scores"],
+                       *dataset.get("resources", []), *dataset.get("build_inputs", [])]:
             path = (RELEASE.parent / source["path"]).resolve()
             if not path.is_relative_to(RELEASE.parent) or hashlib.sha256(path.read_bytes()).hexdigest() != source["sha256"]:
                 raise RuntimeError("A pinned source file does not match the release")
