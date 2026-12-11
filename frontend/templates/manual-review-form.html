@@ -25,7 +25,7 @@
                     <div class="manual-entry-details" x-show="reviewStep !== 'result' &amp;&amp; (reviewActiveForm || reviewOtherEvidenceOpen)">
                     <template x-for="group in reviewVisibleGroups()" :key="group.id">
                         <details class="manual-evidence-group"
-                            :open="!!reviewActiveForm || manualGroupRecommendedCount(group) > 0 || group.items.some(item => item.evidence.phase2_source)">
+                            :open="!!reviewActiveForm || manualGroupEnabledCount(group) > 0 || manualGroupRecommendedCount(group) > 0 || group.items.some(item => item.evidence.phase2_source)">
                             <summary>
                                 <span x-text="group.title"></span>
                                 <span class="manual-group-counts">

@@ -139,7 +139,7 @@
         },
 
         isManualReviewRecommended(code) {
-            return this.manualReviewRecommendations().some(item => item.code === code);
+            return this.manualReviewHasSource(code);
         },
 
         manualReviewGroups() {

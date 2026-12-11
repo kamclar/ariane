@@ -26,7 +26,7 @@
         },
 
         reviewAdditionalOptions() {
-            return this.manualReviewRecommendations().filter(item => !SOURCE_BASES.has(item.basis));
+            return this.manualReviewRecommendations().filter(item => item.has_source && !SOURCE_BASES.has(item.basis));
         },
 
         reviewWorkflowIntroduction() {

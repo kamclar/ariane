@@ -496,6 +496,8 @@ def test_recommended_manual_criterion_is_offered_without_automatic_assignment():
     assert "manual-evidence-section-recommended" in html
     assert "Evidence review and working result" in html
     assert "Review possible PVS1 RNA assignment" in html
+    assert 'x-show="manualReviewHasSource(\'PVS1_RNA\')"' in html
+    assert "RNA evidence to obtain" in html
     assert "enableManualCriterion('PVS1_RNA')" in html
     assert "Calculate working result" in html
     assert "workingReviewCriteria()" in html

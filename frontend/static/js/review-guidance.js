@@ -1,6 +1,10 @@
 (function registerReviewGuidance(namespace) {
     "use strict";
 
+    const REVIEW_SOURCE_BASES = new Set([
+        "rna_result", "publication_references", "reference_variant", "source_context", "case_records",
+    ]);
+
     const REVIEW_BASIS_LABELS = {
         rna_result: "RNA findings available",
         publication_references: "Publication references available",
@@ -62,6 +66,7 @@
                 recommendations.push({
                     code,
                     basis,
+                    has_source: REVIEW_SOURCE_BASES.has(basis),
                     title: guide.title,
                     priority: review.priority || "review",
                     reason: review.summary || review.title,
@@ -85,6 +90,10 @@
                 ] });
             }
             return recommendations;
+        },
+
+        manualReviewHasSource(code) {
+            return this.manualReviewRecommendation(code)?.has_source === true;
         },
 
         manualReviewRecommendation(code) {

@@ -775,7 +775,7 @@ process.stdout.write(JSON.stringify({step: model.reviewStep, active: model.revie
     selected: model.manualItems.filter(item => item.enabled)}));
 """)
     assert result == {"step": "functional", "active": "", "steps": ["functional", "additional", "result"],
-                      "optional": ["PVS1_RNA", "PS1_SPLICE"], "selected": []}
+                      "optional": [], "selected": []}
 
 
 def test_experimental_rna_findings_precede_functional_and_reference_reviews():
@@ -889,3 +889,40 @@ model.goToReviewStep('result');
 process.stdout.write(JSON.stringify({step: model.reviewStep, record: model.manualSavedRecord.record_id}));
 """)
     assert result == {"step": "result", "record": "approved-record"}
+
+
+
+@pytest.mark.parametrize("basis, has_source, additional", [
+    ("prediction", False, []),
+    ("variant_context", False, []),
+    ("none", False, []),
+    ("unknown", False, []),
+    ("publication_references", True, ["PVS1_RNA"]),
+    ("source_context", True, ["PVS1_RNA"]),
+    ("rna_result", True, []),
+])
+def test_review_offers_prefill_forms_only_when_source_information_exists(basis, has_source, additional):
+    result = run_javascript(WORKFLOW_SCENARIO + f"model.result.rna_review.review_basis = {json.dumps(basis)};" + """
+process.stdout.write(JSON.stringify({hasSource: model.manualReviewHasSource('PVS1_RNA'),
+    recommended: model.isManualReviewRecommended('PVS1_RNA'),
+    additional: model.reviewAdditionalOptions().map(item => item.code)}));
+""")
+    assert result == {"hasSource": has_source, "recommended": has_source, "additional": additional}
+
+
+def test_actual_rna_findings_remain_prefilled_and_open_as_a_review_step():
+    result = run_javascript(WORKFLOW_SCENARIO + """
+model.result.rna_review.review_basis = 'rna_result';
+model.result.rna_review.manual_review_prefill = {transcript_result_summary: 'Reported exon skipping',
+    source_citation: 'Curated RNA record', transcript_accession: 'NM_000059.4'};
+model.loadPhase2Evidence = async () => {};
+model.loadFanconiEvidence = async () => {};
+model.prefillManualReviewFromResult();
+model.startReviewWorkflow();
+const form = model.manualItems.find(item => item.code === 'PVS1_RNA');
+process.stdout.write(JSON.stringify({step: model.reviewStep, active: model.reviewActiveForm,
+    enabled: form.enabled, findings: form.evidence.transcript_result_summary,
+    source: form.evidence.source_citation}));
+""")
+    assert result == {"step": "PVS1_RNA", "active": "PVS1_RNA", "enabled": True,
+                      "findings": "Reported exon skipping", "source": "Curated RNA record"}

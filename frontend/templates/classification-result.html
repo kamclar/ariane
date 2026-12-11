@@ -285,10 +285,10 @@
             <!-- RNA evidence review -->
             <div class="rna-review-section" x-show="result?.rna_review?.recommended">
                 <h3>
-                    <span x-text="result?.rna_review?.title"></span>
+                    <span x-text="manualReviewHasSource('PVS1_RNA') ? result?.rna_review?.title : 'RNA evidence to obtain'"></span>
                     <span class="priority-pill" x-text="result?.rna_review?.priority"></span>
                 </h3>
-                <p class="rna-summary" x-text="result?.rna_review?.summary"></p>
+                <p class="rna-summary" x-text="manualReviewHasSource('PVS1_RNA') ? result?.rna_review?.summary : 'RNA assay findings are needed to assess transcript products and the amount of functional transcript remaining.'"></p>
                 <div class="rna-grid">
                     <div>
                         <h4>Why it was flagged</h4>
@@ -313,7 +313,7 @@
                 </p>
                 <p class="rna-limitations" x-text="result?.rna_review?.limitations"></p>
                 <div class="rna-review-actions">
-                    <button type="button" class="btn-secondary"
+                    <button type="button" class="btn-secondary" x-show="manualReviewHasSource('PVS1_RNA')"
                         @click="enableManualCriterion('PVS1_RNA')">
                         Review possible PVS1 RNA assignment
                     </button>
@@ -326,7 +326,7 @@
             <!-- Splice PS1 review -->
             <div class="splice-ps1-review-section" x-show="result?.splice_ps1_review?.recommended">
                 <h3>
-                    <span x-text="result?.splice_ps1_review?.title"></span>
+                    <span x-text="manualReviewHasSource('PS1_SPLICE') ? result?.splice_ps1_review?.title : 'Splice comparison: reference evidence needed'"></span>
                     <span class="priority-pill" x-text="result?.splice_ps1_review?.priority"></span>
                 </h3>
                 <p class="review-summary" x-text="result?.splice_ps1_review?.summary"></p>

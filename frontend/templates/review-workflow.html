@@ -16,7 +16,8 @@
                         <h4 class="review-step-title" tabindex="-1"
                             x-text="reviewWorkflowSteps().find(step => step.id === reviewStep)?.title"></h4>
                         <div x-show="reviewStep === 'additional' &amp;&amp; !reviewActiveForm">
-                            <p>Open a form when you have the data listed below. Otherwise, continue to the working result.</p>
+                            <p x-show="reviewAdditionalOptions().length">Review the linked sources below and complete the remaining evidence details.</p>
+                            <p x-show="!reviewAdditionalOptions().length">No further source records are available to prefill a form. You can enter additional evidence you have below, or continue to the working result.</p>
                             <div class="review-additional-options">
                                 <template x-for="recommendation in reviewAdditionalOptions()" :key="recommendation.code">
                                     <article class="review-additional-option">
