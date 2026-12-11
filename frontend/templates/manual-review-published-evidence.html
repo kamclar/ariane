@@ -36,6 +36,7 @@
                                        x-text="candidate.dataset.source === 'mavedb' ? 'MaveDB' : candidate.dataset.source === 'publication' ? 'Publication supplement' : candidate.dataset.source"></a>
                                     <code x-text="candidate.dataset.dataset_id"></code>
                                 </p>
+                                <p class="field-hint">Functional categories describe assay evidence. Final variant classification combines all applicable criteria.</p>
                                 <dl class="phase2-review-summary">
                                     <div><dt>Variant</dt><dd x-text="`${candidate.mapping.transcript}:${candidate.mapping.c_notation}`"></dd></div>
                                     <div><dt>Measured result</dt><dd>
@@ -45,6 +46,10 @@
                                             <div x-text="phase2ReadoutSummary(readout)"></div>
                                         </template>
                                     </dd></div>
+                                    <div x-show="phase2PublicationConclusion(candidate)"><dt>Classification in publication</dt>
+                                        <dd><strong x-text="phase2PublicationConclusion(candidate)?.classification"></strong>;
+                                            <span x-text="phase2PublicationConclusion(candidate)?.points"></span> study points</dd>
+                                    </div>
                                     <div x-show="phase2SelectedProposal(candidate)"><dt>Proposed criterion</dt>
                                         <dd><strong x-text="`${phase2SelectedProposal(candidate)?.code || ''} ${phase2SelectedProposal(candidate)?.strength || ''}`"></strong></dd>
                                     </div>

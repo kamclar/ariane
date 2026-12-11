@@ -8,7 +8,7 @@
                 <p class="panel-intro">
                     Follow the review steps to check available sources and add further evidence.
                 </p>
-                <div x-show="manualReviewOpen &amp;&amp; reviewStep" x-transition>
+                <div x-show="manualReviewOpen &amp;&amp; reviewStep">
 <!-- ARIANE_INCLUDE:review-workflow -->
 <!-- ARIANE_INCLUDE:review-history -->
                     <label class="phase2-reviewer" x-show="reviewStep !== 'result'">Reviewer
@@ -117,7 +117,7 @@
 <!-- ARIANE_INCLUDE:review-workflow-actions -->
                     <p class="review-working-summary" x-show="manualResult &amp;&amp; reviewStep !== 'result'">
                         Current working result: <strong x-text="manualResult?.predicted_label"></strong>;
-                        <strong x-text="manualResult?.total_points"></strong> points. Continue to review any further evidence.
+                        <strong x-text="manualResult?.total_points"></strong> points. The final view lists all counted criteria and suggested next steps.
                     </p>
                     <div x-show="reviewStep === 'result'">
                         <div class="review-working-summary" x-show="!manualResult">

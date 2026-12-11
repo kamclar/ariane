@@ -215,12 +215,23 @@
             return calibration.matching_results || calibration.matching_ranges || [];
         },
 
+        phase2PublicationConclusion(candidate) {
+            const records = (candidate.measurement.raw_records || []).filter(record =>
+                record.source_final_class && !["-", "NA", "N/A"].includes(record.source_final_class));
+            const conclusions = new Map(records.map(record => [
+                `${record.source_final_class}:${record.source_total_points}`, record,
+            ]));
+            if (conclusions.size !== 1) return null;
+            const record = [...conclusions.values()][0];
+            return {classification: record.source_final_class, points: record.source_total_points};
+        },
+
         phase2ReadoutSummary(readout) {
             if (readout.score == null && ["", "-", "NA", "N/A"].includes(readout.category)) {
                 return `${readout.study}: result not reported`;
             }
             const score = readout.score == null ? "score not reported" : `score ${readout.score.toPrecision(4)}`;
-            return `${readout.study}: ${readout.category}; ${score}` +
+            return `${readout.study}: functional evidence category ${readout.category}; ${score}` +
                 (readout.excluded_reason ? ` (${readout.excluded_reason})` : "");
         },
 

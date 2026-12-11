@@ -1,5 +1,12 @@
-                    <section class="review-history" x-show="reviewHistory.length || reviewHistoryLoading || reviewHistoryError">
-                        <h4>Previous approved reviews</h4>
+                    <details class="review-history" x-show="reviewHistory.length || reviewHistoryLoading || reviewHistoryError">
+                        <summary>
+                            <strong>Previous approved reviews</strong>
+                            <span x-show="reviewHistory.length">(<span x-text="reviewHistory.length"></span>);
+                                latest: <span x-text="reviewHistory[0]?.approver_name"></span>,
+                                <span x-text="reviewHistory.length ? reviewHistoryDate(reviewHistory[0].approved_at) : ''"></span></span>
+                            <span x-show="reviewHistoryLoading">Checking...</span>
+                            <span x-show="reviewHistoryError">Unavailable</span>
+                        </summary>
                         <p x-show="reviewHistoryLoading">Checking previous approvals...</p>
                         <p class="manual-status-error" x-show="reviewHistoryError" x-text="reviewHistoryError"></p>
                         <template x-for="record in reviewHistory" :key="record.record_id">
@@ -19,4 +26,4 @@
                                    target="_blank" rel="noopener">Open full record (reviewer sign-in)</a>
                             </article>
                         </template>
-                    </section>
+                    </details>

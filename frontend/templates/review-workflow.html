@@ -17,7 +17,7 @@
                             x-text="reviewWorkflowSteps().find(step => step.id === reviewStep)?.title"></h4>
                         <div x-show="reviewStep === 'additional' &amp;&amp; !reviewActiveForm">
                             <p x-show="reviewAdditionalOptions().length">Review the linked sources below and complete the remaining evidence details.</p>
-                            <p x-show="!reviewAdditionalOptions().length">No further source records are available to prefill a form. You can enter additional evidence you have below, or continue to the working result.</p>
+                            <p x-show="!reviewAdditionalOptions().length &amp;&amp; !reviewOtherEvidenceOpen">No further source records are available to prefill a form. You can enter additional evidence you have below, or continue to the working result.</p>
                             <div class="review-additional-options">
                                 <template x-for="recommendation in reviewAdditionalOptions()" :key="recommendation.code">
                                     <article class="review-additional-option">

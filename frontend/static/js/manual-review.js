@@ -230,12 +230,7 @@
             if (!item.enabled) this.invalidateManualResult();
             item.enabled = true;
             void this.refreshManualFormStatuses();
-            window.requestAnimationFrame(() => {
-                document.getElementById(`manual-criterion-${code}`)?.scrollIntoView({
-                    behavior: "smooth",
-                    block: "start",
-                });
-            });
+            this.scrollToReviewWorkflow(`manual-criterion-${code}`);
         },
 
         prefillManualReviewFromResult() {

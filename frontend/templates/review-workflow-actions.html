@@ -4,7 +4,7 @@
                         <button type="button" class="btn-primary" :disabled="reviewWorkflowBusy()"
                                 x-show="reviewStep !== 'additional' || reviewActiveForm"
                                 @click="continueReviewWorkflow()"
-                                x-text="reviewActiveForm ? 'Keep evidence and continue' : 'Continue review'"></button>
+                                x-text="reviewContinueLabel()"></button>
                         <button type="button" :disabled="reviewWorkflowBusy()" x-show="reviewActiveForm"
                                 @click="continueReviewWorkflow(true)">Leave this criterion out and continue</button>
                         <button type="button" class="btn-primary" :disabled="reviewWorkflowBusy()"

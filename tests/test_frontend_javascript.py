@@ -776,7 +776,7 @@ process.stdout.write(JSON.stringify({step: model.reviewStep, active: model.revie
     optional: model.reviewAdditionalOptions().map(item => item.code),
     selected: model.manualItems.filter(item => item.enabled)}));
 """)
-    assert result == {"step": "functional", "active": "", "steps": ["functional", "additional", "result"],
+    assert result == {"step": "functional", "active": "", "steps": ["functional", "result"],
                       "optional": [], "selected": []}
 
 
@@ -788,7 +788,7 @@ model.startReviewWorkflow();
 process.stdout.write(JSON.stringify({steps: model.reviewWorkflowSteps().map(item => item.id),
     step: model.reviewStep, active: model.reviewActiveForm}));
 """)
-    assert result == {"steps": ["PVS1_RNA", "functional", "PS1_PROTEIN", "additional", "result"],
+    assert result == {"steps": ["PVS1_RNA", "functional", "PS1_PROTEIN", "result"],
                       "step": "PVS1_RNA", "active": "PVS1_RNA"}
 
 
@@ -987,3 +987,60 @@ def test_approval_discovery_does_not_apply_criteria_or_replace_the_current_resul
 })();
 """)
     assert result == {"count": 1, "scope": "PS3 Strong", "result": None, "selected": False}
+
+
+
+def test_first_review_click_waits_for_the_open_form_to_render_before_scrolling():
+    result = run_javascript(WORKFLOW_SCENARIO + """
+let afterRender;
+let rendered = false;
+const scrolled = [];
+model.$nextTick = callback => {afterRender = callback;};
+document.getElementById = id => ({querySelector: () => null, scrollIntoView: () => {
+    if (!rendered) throw new Error('The review is still hidden');
+    scrolled.push(id);
+}});
+model.startReviewWorkflow();
+const before = [...scrolled];
+rendered = true;
+afterRender();
+process.stdout.write(JSON.stringify({before, after: scrolled, step: model.reviewStep}));
+""")
+    assert result == {"before": [], "after": ["review-workflow"], "step": "functional"}
+
+
+def test_last_available_source_goes_directly_to_the_result_without_an_empty_step():
+    result = run_javascript(WORKFLOW_SCENARIO + """
+(async () => {
+    model.startReviewWorkflow();
+    const label = model.reviewContinueLabel();
+    await model.continueReviewWorkflow();
+    const finalStep = model.reviewStep;
+    model.openManualEvidenceEntry();
+    process.stdout.write(JSON.stringify({label, finalStep, manualStep: model.reviewStep,
+        manualEntryOpen: model.reviewOtherEvidenceOpen}));
+})();
+""")
+    assert result == {"label": "View working result and next steps", "finalStep": "result",
+                      "manualStep": "additional", "manualEntryOpen": True}
+
+
+def test_source_references_still_offer_a_nonempty_additional_review_step():
+    result = run_javascript(WORKFLOW_SCENARIO + """
+model.result.rna_review.review_basis = 'publication_references';
+process.stdout.write(JSON.stringify(model.reviewWorkflowSteps().map(item => item.id)));
+""")
+    assert result == ["functional", "additional", "result"]
+
+
+def test_functional_category_and_publication_classification_remain_distinct():
+    result = run_javascript(WORKFLOW_SCENARIO + """
+const candidate = {measurement: {raw_records: [{source_final_class: 'VUS', source_total_points: '4'}]}};
+const publication = model.phase2PublicationConclusion(candidate);
+const readout = model.phase2ReadoutSummary({study: 'Huang 2025', category: 'Pathogenic Strong', score: -0.7983});
+candidate.measurement.raw_records.push({source_final_class: 'Pathogenic', source_total_points: '10'});
+process.stdout.write(JSON.stringify({publication, readout, conflict: model.phase2PublicationConclusion(candidate)}));
+""")
+    assert result["publication"] == {"classification": "VUS", "points": "4"}
+    assert "functional evidence category Pathogenic Strong" in result["readout"]
+    assert result["conflict"] is None

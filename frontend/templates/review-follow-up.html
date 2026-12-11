@@ -15,4 +15,6 @@
                                             @click="goToReviewStep('additional'); openReviewWorkflowForm(recommendation.code)">Review available source</button>
                                 </article>
                             </template>
+                            <button type="button" class="btn-secondary" :disabled="reviewWorkflowBusy()"
+                                    @click="openManualEvidenceEntry()">Enter additional evidence</button>
                         </section>

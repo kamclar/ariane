@@ -22,7 +22,10 @@
             if (this.phase2Candidates.length) steps.push({id: "functional", title: "Functional evidence"});
             steps.push(...sources.filter(item => item.code !== "PVS1_RNA")
                 .map(item => ({id: item.code, title: item.title})));
-            return [...steps, {id: "additional", title: "Additional evidence"}, {id: "result", title: "Working result"}];
+            if (this.reviewAdditionalOptions().length || this.reviewStep === "additional" || this.reviewOtherEvidenceOpen) {
+                steps.push({id: "additional", title: "Additional evidence"});
+            }
+            return [...steps, {id: "result", title: "Working result"}];
         },
 
         reviewAdditionalOptions() {
@@ -31,6 +34,7 @@
 
         reviewWorkflowIntroduction() {
             const first = this.reviewWorkflowSteps()[0];
+            if (first.id === "result") return "View the current result and suggested next steps, or add evidence you have.";
             return first.id === "additional"
                 ? "Add any RNA, clinical or family evidence you have, then calculate the working result."
                 : `Start with ${first.title.toLowerCase()}. Then add any further evidence and calculate the working result.`;
@@ -60,16 +64,31 @@
             this.reviewOtherEvidenceOpen = false;
             this.reviewWorkflowError = "";
             this.manualReviewOpen = true;
-            if (!["functional", "additional"].includes(id)) this.openReviewWorkflowForm(id);
+            if (!["functional", "additional"].includes(id)) return this.openReviewWorkflowForm(id);
             this.scrollToReviewWorkflow();
         },
 
-        scrollToReviewWorkflow() {
-            window.requestAnimationFrame(() => {
-                const section = document.getElementById("review-workflow");
+        scrollToReviewWorkflow(targetId = "review-workflow") {
+            const scroll = () => window.requestAnimationFrame(() => {
+                const section = document.getElementById(targetId);
+                section?.querySelector?.(".review-step-title")?.focus({preventScroll: true});
                 section?.scrollIntoView({behavior: "smooth", block: "start"});
-                section?.querySelector(".review-step-title")?.focus({preventScroll: true});
             });
+            if (this.$nextTick) this.$nextTick(scroll);
+            else scroll();
+        },
+
+        openManualEvidenceEntry() {
+            if (this.reviewWorkflowBusy()) return;
+            this.goToReviewStep("additional");
+            this.reviewOtherEvidenceOpen = true;
+        },
+
+        reviewContinueLabel() {
+            if (this.reviewActiveForm) return "Keep evidence and continue";
+            const steps = this.reviewWorkflowSteps();
+            const next = steps[steps.findIndex(step => step.id === this.reviewStep) + 1];
+            return next?.id === "result" ? "View working result and next steps" : "Continue review";
         },
 
         openReviewWorkflowForm(code) {
