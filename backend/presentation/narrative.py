@@ -267,10 +267,7 @@ def _vus_explanation_sentence(result: dict) -> Optional[str]:
     explanation = explain_vus(result)
     if not explanation:
         return None
-    return (
-        f"VUS explanation: {explanation['summary']} "
-        f"Suggested review: {explanation['what_to_check']}"
-    )
+    return f"VUS explanation: {explanation['summary']}"
 
 
 def generate_narrative(

@@ -1,0 +1,18 @@
+                        <section class="review-follow-up" x-show="reviewStep === 'result'">
+                            <h3>Further evidence to consider</h3>
+                            <p x-show="!reviewFollowUpRecommendations().length &amp;&amp; !reviewFollowUpExplanation()">No specific next step identified from the current evidence.</p>
+                            <p x-show="reviewFollowUpExplanation()" x-text="reviewFollowUpExplanation()"></p>
+                            <p x-show="reviewFollowUpRecommendations().length">Use obtained results in the evidence review to update the working result.</p>
+                            <template x-for="recommendation in reviewFollowUpRecommendations()" :key="recommendation.code">
+                                <article>
+                                    <h4 x-text="recommendation.title"></h4>
+                                    <p><strong>Next step:</strong> <span x-text="recommendation.request"></span></p>
+                                    <p><strong>Question to resolve:</strong> <span x-text="recommendation.purpose"></span></p>
+                                    <p><strong>Criterion to assess:</strong> <span x-text="recommendation.criterion"></span></p>
+                                    <p x-show="recommendation.prediction_score">SpliceAI prediction:
+                                        <span x-text="recommendation.prediction_score"></span>.</p>
+                                    <button type="button" class="btn-secondary" x-show="recommendation.has_source"
+                                            @click="goToReviewStep('additional'); openReviewWorkflowForm(recommendation.code)">Review available source</button>
+                                </article>
+                            </template>
+                        </section>

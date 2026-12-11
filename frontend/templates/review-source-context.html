@@ -1,0 +1,16 @@
+                                        <details>
+                                            <summary>Source context and lookup details</summary>
+                                            <ul>
+                                                <template x-for="reason in manualReviewRecommendation(item.code).reasons" :key="reason">
+                                                    <li x-text="reason"></li>
+                                                </template>
+                                            </ul>
+                                            <p x-text="manualReviewRecommendation(item.code).limitations"></p>
+                                            <template x-for="candidate in manualReviewRecommendation(item.code).candidates" :key="candidate.key">
+                                                <p><strong x-text="`${candidate.gene} ${candidate.c_notation} ${candidate.p_notation}`"></strong>:
+                                                    <span x-text="candidate.classification"></span>;
+                                                    <span x-text="candidate.classification_source"></span>.</p>
+                                            </template>
+                                            <a :href="manualReviewRecommendation(item.code).source_url"
+                                               target="_blank" rel="noopener">Open ENIGMA specification</a>
+                                        </details>

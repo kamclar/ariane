@@ -14,6 +14,7 @@ from backend.policy.classification import classify_by_enigma_combination
 from backend.policy.criterion_points import points_for_strength
 from backend.policy.gene import resolve_policy_gene, rule_is_applicable
 from backend.presentation.criterion_order import criterion_sort_key
+from backend.presentation.vus_explanation import explain_vus
 from backend.review.definitions import MANUAL_CRITERIA, STRUCTURED_CURATED_CODES
 from backend.review.strength import (
     _clinical_lr_record_is_complete,
@@ -233,6 +234,7 @@ def evaluate_manual_evidence(
         "predicted_label": label,
         "total_points": total_points,
         "classification_note": note,
+        "vus_explanation": explain_vus({"predicted_class": predicted_class, "criteria": combined}),
         "manual_criteria": sorted(
             results, key=lambda item: criterion_sort_key(item["code"])
         ),

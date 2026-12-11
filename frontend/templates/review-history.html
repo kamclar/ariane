@@ -1,0 +1,22 @@
+                    <section class="review-history" x-show="reviewHistory.length || reviewHistoryLoading || reviewHistoryError">
+                        <h4>Previous approved reviews</h4>
+                        <p x-show="reviewHistoryLoading">Checking previous approvals...</p>
+                        <p class="manual-status-error" x-show="reviewHistoryError" x-text="reviewHistoryError"></p>
+                        <template x-for="record in reviewHistory" :key="record.record_id">
+                            <article>
+                                <p><strong x-text="record.approver_name"></strong>, <span x-text="record.approver_role"></span>;
+                                    approved <time x-text="reviewHistoryDate(record.approved_at)"></time>.</p>
+                                <p x-show="record.reference_transcript">Transcript: <span x-text="record.reference_transcript"></span>.</p>
+                                <p>Scope: this variant, <span x-text="reviewHistoryScope(record)"></span>.</p>
+                                <p class="field-hint">ARIANE <span x-text="record.app_version"></span>;
+                                    <span x-text="record.policy.name"></span> <span x-text="record.policy.version"></span>;
+                                    review version <span x-text="record.version"></span>.</p>
+                                <details x-show="record.source_snapshot_hashes.length">
+                                    <summary>Source snapshots covered by this review</summary>
+                                    <template x-for="hash in record.source_snapshot_hashes" :key="hash"><p><code x-text="hash"></code></p></template>
+                                </details>
+                                <a :href="`/api/review-records/${encodeURIComponent(record.record_id)}`"
+                                   target="_blank" rel="noopener">Open full record (reviewer sign-in)</a>
+                            </article>
+                        </template>
+                    </section>

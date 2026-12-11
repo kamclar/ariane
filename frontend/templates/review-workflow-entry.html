@@ -6,6 +6,7 @@
                             Published functional evidence could not be loaded.
                             <span x-text="phase2EvidenceError"></span>
                         </p>
+                        <p x-show="reviewHistory.length">Previous approved reviews: <span x-text="reviewHistory.length"></span>.</p>
                         <ol class="review-route" aria-label="Review order">
                             <template x-for="step in reviewWorkflowSteps()" :key="step.id">
                                 <li x-text="step.title"></li>

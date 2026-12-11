@@ -10,6 +10,7 @@
                 </p>
                 <div x-show="manualReviewOpen &amp;&amp; reviewStep" x-transition>
 <!-- ARIANE_INCLUDE:review-workflow -->
+<!-- ARIANE_INCLUDE:review-history -->
                     <label class="phase2-reviewer" x-show="reviewStep !== 'result'">Reviewer
                         <input type="text" x-model="manualAssessor" placeholder="Name or identifier"
                                :disabled="reviewWorkflowBusy()"
@@ -69,6 +70,7 @@
                                                 <li x-text="step"></li>
                                             </template>
                                         </ol>
+<!-- ARIANE_INCLUDE:review-source-context -->
                                     </aside>
                                 </template>
                                 <p class="threshold-note">
@@ -124,6 +126,7 @@
                                 <strong x-text="result?.total_points"></strong> points.</p>
                         </div>
 <!-- ARIANE_INCLUDE:manual-review-result -->
+<!-- ARIANE_INCLUDE:review-follow-up -->
                     </div>
                 </div>
             </div>

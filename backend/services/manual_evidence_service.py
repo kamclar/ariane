@@ -38,6 +38,7 @@ class ManualEvidenceService:
             predicted_label=result["predicted_label"],
             total_points=result["total_points"],
             classification_note=result["classification_note"],
+            vus_explanation=result["vus_explanation"],
             manual_criteria=[
                 ManualCriterionResult(**criterion) for criterion in result["manual_criteria"]
             ],

@@ -18,6 +18,8 @@ APPLICATION_SCRIPTS = (
     "formatters.js",
     "review-guidance.js",
     "review-workflow.js",
+    "review-follow-up.js",
+    "review-history.js",
     "manual-review.js",
     "manual-review-api.js",
     "manual-review-ps1.js",
@@ -926,3 +928,62 @@ process.stdout.write(JSON.stringify({step: model.reviewStep, active: model.revie
 """)
     assert result == {"step": "PVS1_RNA", "active": "PVS1_RNA", "enabled": True,
                       "findings": "Reported exon skipping", "source": "Curated RNA record"}
+
+
+
+def test_follow_up_is_offered_only_after_the_working_result_and_uses_retained_criteria():
+    result = run_javascript(WORKFLOW_SCENARIO + """
+model.result.predicted_class = 3;
+model.reviewStep = 'functional';
+const before = model.reviewFollowUpRecommendations();
+model.reviewStep = 'result';
+const after = model.reviewFollowUpRecommendations().map(item => item.code);
+model.manualResult = {predicted_class: 3, effective_criteria: [{name: 'PVS1_RNA', points: 8}],
+    vus_explanation: {summary: 'Review independent evidence.'}};
+process.stdout.write(JSON.stringify({before, after, withRna: model.reviewFollowUpRecommendations(),
+    explanation: model.reviewFollowUpExplanation()}));
+""")
+    assert result == {"before": [], "after": ["PVS1_RNA", "PS1_SPLICE"], "withRna": [],
+                      "explanation": "Review independent evidence."}
+
+
+def test_resolving_the_variant_hides_original_prediction_based_requests():
+    result = run_javascript(WORKFLOW_SCENARIO + """
+model.reviewStep = 'result';
+model.result.predicted_class = 3;
+model.manualResult = {predicted_class: 4, effective_criteria: [{name: 'PS3'}, {name: 'PP1'}]};
+process.stdout.write(JSON.stringify({requests: model.reviewFollowUpRecommendations(),
+    explanation: model.reviewFollowUpExplanation()}));
+""")
+    assert result == {"requests": [], "explanation": ""}
+
+
+def test_old_history_response_does_not_appear_after_changing_the_variant():
+    result = run_javascript(WORKFLOW_SCENARIO + """
+(async () => {
+    let resolve;
+    window.ArianeFrontend.api = {request: () => new Promise(done => {resolve = done;})};
+    const pending = model.loadReviewHistory();
+    model.resetManualItems();
+    model.result = {gene: 'BRCA1', c_notation: 'c.203T>G', p_notation: 'p.(Met68Arg)'};
+    resolve({ok: true, json: async () => ({records: [{record_id: 'old-variant-approval'}]})});
+    await pending;
+    process.stdout.write(JSON.stringify({records: model.reviewHistory, loading: model.reviewHistoryLoading}));
+})();
+""")
+    assert result == {"records": [], "loading": False}
+
+
+def test_approval_discovery_does_not_apply_criteria_or_replace_the_current_result():
+    result = run_javascript(WORKFLOW_SCENARIO + """
+(async () => {
+    window.ArianeFrontend.api = {request: async () => ({ok: true, json: async () => ({records: [
+        {record_id: 'approved-1', approver_name: 'Test curator', criteria: [{code: 'PS3', applies: true,
+            selected_strength: 'Strong'}]}]})})};
+    await model.loadReviewHistory();
+    process.stdout.write(JSON.stringify({count: model.reviewHistory.length,
+        scope: model.reviewHistoryScope(model.reviewHistory[0]), result: model.manualResult,
+        selected: model.manualItems.some(item => item.enabled)}));
+})();
+""")
+    assert result == {"count": 1, "scope": "PS3 Strong", "result": None, "selected": False}

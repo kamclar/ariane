@@ -42,6 +42,8 @@ flowchart TB
         Module1["Original Module 1 result"]
         Rules["ENIGMA eligibility, strengths and evidence interactions"]
         Amended["Amended working result"]
+        FollowUp["Further evidence requests from the working result"]
+        Approved["Variant-specific approved review summaries"]
         Records[("Review SQLite: original snapshot, user decisions and results")]
         Notice["Show changes while retaining saved values"]
         Curated --> ContextAdapters --> Prefill
@@ -50,6 +52,8 @@ flowchart TB
         Review --> Records
         Module1 --> Records
         Amended --> Records
+        Amended --> FollowUp
+        Records --> Approved --> Review
         Notice --> Review
     end
 
@@ -81,3 +85,20 @@ extracted fields retain their source locations and missing-value states.
 Planned cross-study grouping belongs to candidate assembly: results will expose
 known shared observations, reanalysis, conflicts and unresolved independence.
 ARIANE will continue to determine which evidence can be combined under ENIGMA.
+
+
+## Browser review workflow
+
+The original automatic result is followed by source-backed review forms.
+The working result lists the criteria retained after evidence interactions.
+Further evidence requests appear below that result and use its current
+classification, retained criteria and recalculated VUS explanation. Accepted
+RNA evidence removes redundant requests for RNA and splice comparisons.
+
+Approved reviews are looked up by the normalized gene and coding HGVS expression.
+The browser summary shows the stated approver, approval date, assessed criteria,
+transcript, policy and application versions, and source snapshot hashes. Approval
+applies to the recorded variant review. It does not grant study-wide calibration
+approval. History lookup does not copy an old classification into the current run.
+Full records retain reviewer authentication; public browser summaries exclude
+evidence notes, clinical details, approval comments and account identifiers.

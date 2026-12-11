@@ -37,3 +37,27 @@ def test_working_result_exposes_only_criteria_retained_after_rna_interactions():
     assert criteria["PVS1_RNA"]["evidence_origin"] == "user_review"
     assert sum(item["points"] for item in criteria.values()) == result["total_points"] == 9
     assert result["evidence_interactions"][0]["suppressed"] == ["PP3"]
+
+
+
+def test_vus_follow_up_explanation_is_recomputed_after_functional_review():
+    app = FastAPI()
+    app.include_router(create_manual_router(service=ManualEvidenceService(), audit=lambda *args, **kwargs: None))
+    app.dependency_overrides[require_ui_session] = lambda: None
+    response = TestClient(app).post("/ui-api/manual-evidence/evaluate", json={
+        "base_criteria": [{"name": "PP3", "applies": True, "points": 1, "strength": "Supporting"}],
+        "manual_criteria": [{"code": "PS3", "enabled": True, "evidence": {
+            "assay_scope": "combined_mrna_protein", "functional_conclusion": "abnormal",
+            "assay_name": "Published functional assay", "source_citation": "Functional source",
+            "variant_result_summary": "Abnormal function reported for this allele",
+            "calibration_summary": "Pathogenic and benign reference controls reviewed",
+            "curated_strength": "Strong", "calibration_status": "reviewed_under_enigma_vcep",
+            "pathogenic_and_benign_controls_confirmed": True, "functional_reviewed_by": "Test reviewer",
+        }, "notes": "Functional assay and calibration reviewed", "references": ["Functional source"]}],
+        "assessor": "Test reviewer", "assessed_at": "2026-12-11",
+    })
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["total_points"] == 5
+    assert result["vus_explanation"]["category"] == "ps3_pp3_one_step_short"
+    assert "PS3" in result["vus_explanation"]["summary"]

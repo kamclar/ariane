@@ -357,3 +357,17 @@ class ReviewRecordRepository:
                 (max(1, min(limit, 500)),),
             ).fetchall()
         return [self._public_record(row) for row in rows]
+
+
+    def approved_for_variant(self, gene: str, c_notation: str) -> list[dict[str, Any]]:
+        variant_key = f"{gene.strip().upper()}:{c_notation.strip()}"
+        with self._connection() as connection:
+            rows = connection.execute(
+                """
+                SELECT * FROM review_records
+                WHERE variant_key = ? AND status = 'approved'
+                ORDER BY version DESC LIMIT 20
+                """,
+                (variant_key,),
+            ).fetchall()
+        return [self._public_record(row) for row in rows]

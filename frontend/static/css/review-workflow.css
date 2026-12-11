@@ -48,3 +48,11 @@
     .manual-result-table td { padding: 0.4rem 0.3rem; font-size: 0.72rem; }
     .manual-result-table td:first-child { white-space: normal; }
 }
+
+.review-history, .review-follow-up { margin: 1.25rem 0; padding-top: 1rem; border-top: 1px solid var(--color-border); }
+.review-history article, .review-follow-up article { padding: 0.85rem; margin-top: 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius); }
+.review-history p, .review-follow-up p { margin: 0.4rem 0; }
+.review-history code { overflow-wrap: anywhere; }
+.review-history a { font-size: 0.8rem; }
+
+.automatic-result-label { font-weight: 600; color: #183b9c; }

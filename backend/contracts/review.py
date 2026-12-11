@@ -6,7 +6,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from backend.contracts.result import CriterionResult, EvidenceInteractionWarning
+from backend.contracts.result import CriterionResult, EvidenceInteractionWarning, VusExplanation
 from backend.contracts.source_evidence import validate_source_prefill
 from backend.policy.gene import active_genes
 
@@ -143,6 +143,7 @@ class ManualEvidenceResult(BaseModel):
     classification_note: str = ""
     manual_criteria: list[ManualCriterionResult]
     effective_criteria: list[EffectiveCriterionResult] = Field(default_factory=list)
+    vus_explanation: VusExplanation | None = None
     evidence_interactions: list[EvidenceInteractionWarning] = Field(default_factory=list)
     assessor: str
     assessed_at: str

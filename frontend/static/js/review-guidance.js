@@ -74,6 +74,10 @@
                     available: guide.available[basis] || "Review the source information below.",
                     next_step: guide.next_step,
                     steps: review.what_to_test || review.what_to_check || [],
+                    reasons: review.reasons || [],
+                    limitations: review.limitations || "",
+                    source_url: review.source_url || this.manualDefinition(code).source_url || "",
+                    candidates: review.candidates || [],
                     prediction_score: ["PVS1_RNA", "PS1_SPLICE"].includes(code) && Number.isFinite(score)
                         ? score.toFixed(3) : "",
                 });

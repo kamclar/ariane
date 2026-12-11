@@ -16,6 +16,7 @@ from backend.api.frontend import install_frontend
 from backend.api.manual import create_manual_router
 from backend.api.middleware import install_http_middleware
 from backend.api.review import router as review_router
+from backend.api.review_history import router as review_history_router
 from backend.api.system import create_system_router
 from backend.bootstrap import initialize_application_data
 from backend.classification_runtime import (
@@ -109,6 +110,7 @@ install_exception_handlers(app, audit=AUDIT)
 
 app.include_router(admin_router)
 app.include_router(review_router)
+app.include_router(review_history_router)
 app.include_router(CLASSIFICATION_API.router())
 app.include_router(
     create_manual_router(

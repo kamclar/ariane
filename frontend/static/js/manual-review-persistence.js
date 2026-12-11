@@ -63,6 +63,7 @@
                     return;
                 }
                 this.manualSavedRecord = await response.json();
+                void this.loadReviewHistory();
             } catch (e) {
                 this.manualRecordError = "The review record could not be approved.";
             } finally {

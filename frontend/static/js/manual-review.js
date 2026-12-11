@@ -98,6 +98,7 @@
 
         resetManualItems() {
             this.resetReviewWorkflow();
+            this.resetReviewHistory();
             this.resetPhase2Evidence?.();
             this.fanconiRequestId += 1;
             this.fanconiReview = null;
@@ -315,6 +316,7 @@
                 this.phase2ManualEntryOpen = true;
             }
             void this.refreshManualFormStatuses();
+            void this.loadReviewHistory();
             void this.loadPhase2Evidence?.();
             void this.loadFanconiEvidence?.();
         },

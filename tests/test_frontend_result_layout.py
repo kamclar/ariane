@@ -495,10 +495,10 @@ def test_recommended_manual_criterion_is_offered_without_automatic_assignment():
     assert html.index("review-workflow-entry") < html.index("<!-- Criteria table -->")
     assert "manual-evidence-section-recommended" in html
     assert "Evidence review and working result" in html
-    assert "Review possible PVS1 RNA assignment" in html
-    assert 'x-show="manualReviewHasSource(\'PVS1_RNA\')"' in html
-    assert "RNA evidence to obtain" in html
-    assert "enableManualCriterion('PVS1_RNA')" in html
+    assert "Further evidence to consider" in html
+    assert "reviewFollowUpRecommendations()" in html
+    assert "reviewHistory" in html
+    assert html.index("Criteria included in the working result") < html.index("Further evidence to consider")
     assert "Calculate working result" in html
     assert "workingReviewCriteria()" in html
     assert 'manualReviewOpen: false' in javascript
