@@ -17,6 +17,7 @@ APPLICATION_SCRIPTS = (
     "classification.js",
     "formatters.js",
     "review-guidance.js",
+    "review-workflow.js",
     "manual-review.js",
     "manual-review-api.js",
     "manual-review-ps1.js",
@@ -750,3 +751,141 @@ process.stdout.write(JSON.stringify({forms, transcript: rna.evidence.transcript_
     assert "No RNA assay result is prefilled" in rna["available"]
     assert "No reference P/LP variant is prefilled" in splice["available"]
     assert rna["steps"] == ["Enter transcript products", "Record assay details"]
+
+
+
+WORKFLOW_SCENARIO = """
+const model = ariane();
+model.result = {gene: 'BRCA2', c_notation: 'c.9501G>C', reference_transcript: 'NM_000059.4',
+    criteria: [{name: 'PP3', applies: true, strength: 'Supporting', points: 1}],
+    rna_review: {recommended: true, review_basis: 'prediction'},
+    splice_ps1_review: {recommended: true, review_basis: 'prediction'}};
+model.resetManualItems();
+model.refreshManualFormStatuses = async () => {};
+model.phase2Candidates = [{selection: {key: 'functional-study'}}];
+"""
+
+
+def test_review_starts_with_available_study_and_keeps_predictions_optional():
+    result = run_javascript(WORKFLOW_SCENARIO + """
+model.startReviewWorkflow();
+process.stdout.write(JSON.stringify({step: model.reviewStep, active: model.reviewActiveForm,
+    steps: model.reviewWorkflowSteps().map(item => item.id),
+    optional: model.reviewAdditionalOptions().map(item => item.code),
+    selected: model.manualItems.filter(item => item.enabled)}));
+""")
+    assert result == {"step": "functional", "active": "", "steps": ["functional", "additional", "result"],
+                      "optional": ["PVS1_RNA", "PS1_SPLICE"], "selected": []}
+
+
+def test_experimental_rna_findings_precede_functional_and_reference_reviews():
+    result = run_javascript(WORKFLOW_SCENARIO + """
+model.result.rna_review.review_basis = 'rna_result';
+model.result.protein_ps1_review = {recommended: true, review_basis: 'reference_variant'};
+model.startReviewWorkflow();
+process.stdout.write(JSON.stringify({steps: model.reviewWorkflowSteps().map(item => item.id),
+    step: model.reviewStep, active: model.reviewActiveForm}));
+""")
+    assert result == {"steps": ["PVS1_RNA", "functional", "PS1_PROTEIN", "additional", "result"],
+                      "step": "PVS1_RNA", "active": "PVS1_RNA"}
+
+
+def test_incomplete_optional_form_requires_completion_or_explicit_exclusion():
+    result = run_javascript(WORKFLOW_SCENARIO + """
+(async () => {
+    model.goToReviewStep('additional');
+    model.openReviewWorkflowForm('PVS1_RNA');
+    const form = model.manualItems.find(item => item.code === 'PVS1_RNA');
+    form.evidence.transcript_result_summary = 'Partial RNA notes';
+    model.manualCriterionStatuses.PVS1_RNA = {status: 'incomplete', message: 'Enter the RNA assay details.'};
+    await model.continueReviewWorkflow();
+    const before = {active: model.reviewActiveForm, enabled: form.enabled, error: model.reviewWorkflowError};
+    await model.continueReviewWorkflow(true);
+    process.stdout.write(JSON.stringify({before, active: model.reviewActiveForm, enabled: form.enabled,
+        summary: form.evidence.transcript_result_summary}));
+})();
+""")
+    assert result == {"before": {"active": "PVS1_RNA", "enabled": True, "error": "Enter the RNA assay details."},
+                      "active": "", "enabled": False, "summary": "Partial RNA notes"}
+
+
+def test_finishing_a_review_without_added_evidence_retains_the_automatic_result():
+    result = run_javascript(WORKFLOW_SCENARIO + """
+(async () => {
+    model.startReviewWorkflow();
+    await model.continueReviewWorkflow();
+    model.evaluateManualEvidence = () => { throw new Error('No manual criteria should be submitted'); };
+    await model.finishReviewWorkflow();
+    process.stdout.write(JSON.stringify({step: model.reviewStep, manualResult: model.manualResult,
+        criteria: model.workingReviewCriteria(), selected: model.manualItems.some(item => item.enabled)}));
+})();
+""")
+    assert result["step"] == "result"
+    assert result["manualResult"] is None and not result["selected"]
+    assert result["criteria"] == [{"name": "PP3", "applies": True, "strength": "Supporting", "points": 1,
+                                   "evidence_origin": "automatic"}]
+
+
+def test_finishing_returns_to_incomplete_evidence_instead_of_silently_excluding_it():
+    result = run_javascript(WORKFLOW_SCENARIO + """
+(async () => {
+    model.goToReviewStep('additional');
+    const form = model.manualItems.find(item => item.code === 'PS1_SPLICE');
+    form.enabled = true;
+    form.evidence.reference_variant = 'c.9501G>A';
+    model.manualCriterionStatuses.PS1_SPLICE = {status: 'incomplete', message: 'Confirm the reference classification.'};
+    await model.finishReviewWorkflow();
+    process.stdout.write(JSON.stringify({step: model.reviewStep, active: model.reviewActiveForm,
+        enabled: form.enabled, reference: form.evidence.reference_variant, error: model.reviewWorkflowError}));
+})();
+""")
+    assert result == {"step": "additional", "active": "PS1_SPLICE", "enabled": True,
+                      "reference": "c.9501G>A", "error": "Confirm the reference classification."}
+
+
+def test_working_criteria_use_the_backend_combination_after_interactions():
+    result = run_javascript(WORKFLOW_SCENARIO + """
+(async () => {
+    const form = model.manualItems.find(item => item.code === 'PVS1_RNA');
+    form.enabled = true;
+    model.manualCriterionStatuses.PVS1_RNA = {status: 'ready'};
+    model.evaluateManualEvidence = async () => {model.manualResult = {total_points: 8, effective_criteria: [
+        {name: 'PVS1_RNA', applies: true, points: 8, strength: 'Very Strong', evidence_origin: 'user_review'}]};};
+    await model.finishReviewWorkflow();
+    process.stdout.write(JSON.stringify({step: model.reviewStep, criteria: model.workingReviewCriteria()}));
+})();
+""")
+    assert result["step"] == "result"
+    assert [item["name"] for item in result["criteria"]] == ["PVS1_RNA"]
+
+
+def test_changing_variant_while_finishing_does_not_open_a_stale_review_result():
+    result = run_javascript(WORKFLOW_SCENARIO + """
+(async () => {
+    model.reviewStep = 'additional';
+    model.manualItems.find(item => item.code === 'PS3').enabled = true;
+    let resolve;
+    model.refreshManualFormStatuses = () => new Promise(done => {resolve = done;});
+    const pending = model.finishReviewWorkflow();
+    model.result = {gene: 'BRCA1', c_notation: 'c.203T>G', criteria: []};
+    model.resetManualItems();
+    resolve();
+    await pending;
+    process.stdout.write(JSON.stringify({step: model.reviewStep, active: model.reviewActiveForm,
+        manualResult: model.manualResult}));
+})();
+""")
+    assert result == {"step": "", "active": "", "manualResult": None}
+
+
+
+def test_returning_to_a_current_working_result_preserves_the_saved_review():
+    result = run_javascript(WORKFLOW_SCENARIO + """
+model.manualResult = {total_points: 5, effective_criteria: []};
+model.manualSavedRecord = {record_id: 'approved-record', status: 'approved'};
+model.reviewStep = 'additional';
+model.evaluateManualEvidence = () => {throw new Error('Unchanged results should not be recalculated');};
+model.goToReviewStep('result');
+process.stdout.write(JSON.stringify({step: model.reviewStep, record: model.manualSavedRecord.record_id}));
+""")
+    assert result == {"step": "result", "record": "approved-record"}

@@ -15,7 +15,7 @@ from backend.contracts import (
     Ps1ReferenceResolutionResponse,
 )
 from backend.review.validation import manual_criterion_statuses
-from backend.contracts.review import ManualVariantContext
+from backend.contracts.review import EffectiveCriterionResult, ManualVariantContext
 from backend.review.fanconi_review import fanconi_review
 from backend.services.ps1_reference_resolution import resolve_ps1_reference
 
@@ -41,6 +41,7 @@ class ManualEvidenceService:
             manual_criteria=[
                 ManualCriterionResult(**criterion) for criterion in result["manual_criteria"]
             ],
+            effective_criteria=[EffectiveCriterionResult(**criterion) for criterion in result["effective_criteria"]],
             evidence_interactions=[
                 EvidenceInteractionWarning(**warning)
                 for warning in result["evidence_interactions"]

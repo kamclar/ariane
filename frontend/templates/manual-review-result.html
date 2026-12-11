@@ -1,7 +1,4 @@
-                    <div class="audit-grid">
-                        <label x-show="!phase2Candidates.length">Assessor
-                            <input type="text" x-model="manualAssessor" placeholder="Name or identifier">
-                        </label>
+                    <div class="audit-grid" x-show="manualResult">
                         <label>Reviewer role
                             <input type="text" x-model="manualReviewerRole"
                                 placeholder="e.g. Clinical geneticist or variant curator">
@@ -10,33 +7,24 @@
                             <input type="date" x-model="manualAssessedAt">
                         </label>
                     </div>
-                    <p class="field-hint">
+                    <p class="field-hint" x-show="manualResult">
                         Do not enter names, dates of birth or other direct patient identifiers in evidence notes.
                     </p>
-                    <button class="btn-primary" @click="evaluateManualEvidence()"
-                        x-show="!phase2Candidates.length || phase2ManualEntryOpen"
-                        :disabled="manualLoading">
-                        <span x-show="!manualLoading">Calculate amended result</span>
-                        <span x-show="manualLoading">Calculating...</span>
-                    </button>
-                    <p class="input-hint" x-show="manualError" x-text="manualError"
-                        style="color: var(--color-error);"></p>
-
-                    <div class="amended-result" id="manual-amended-result" x-show="manualResult">
+                    <div class="amended-result" id="manual-amended-result" x-show="reviewStep === 'result'">
                         <div class="amended-result-heading">
                             <div class="class-badge compact"
-                                :class="'class-' + manualResult?.predicted_class">
-                                <span class="class-number" x-text="manualResult?.predicted_class"></span>
-                                <span class="class-label" x-text="manualResult?.predicted_label"></span>
+                                :class="'class-' + (manualResult || result)?.predicted_class">
+                                <span class="class-number" x-text="(manualResult || result)?.predicted_class"></span>
+                                <span class="class-label" x-text="(manualResult || result)?.predicted_label"></span>
                             </div>
                             <div>
-                                <h4>Working result including user-provided evidence</h4>
-                                <p>Total points: <strong x-text="manualResult?.total_points"></strong></p>
-                                <p x-show="manualResult?.classification_note"
-                                    x-text="manualResult?.classification_note"></p>
+                                <h4>Combined working result</h4>
+                                <p>Total points: <strong x-text="(manualResult || result)?.total_points"></strong></p>
+                                <p x-show="(manualResult || result)?.classification_note"
+                                    x-text="(manualResult || result)?.classification_note"></p>
                             </div>
                         </div>
-                        <p class="working-result-warning">
+                        <p class="working-result-warning" x-show="manualResult">
                             This amended result is audit support, not an independent
                             clinical classification. The reviewer remains responsible
                             for evidence validity and applicability.
@@ -70,35 +58,36 @@
                                 </template>
                             </div>
                         </details>
+                        <h4>Criteria included in the working result</h4>
+                        <div class="manual-result-scroll">
                         <table class="detail-table manual-result-table">
-                            <thead>
-                                <tr>
-                                    <th>Criterion</th>
-                                    <th>ARIANE suggestion</th>
-                                    <th>Selected strength</th>
-                                    <th>Points</th>
-                                </tr>
-                            </thead>
+                            <thead><tr><th>Criterion</th><th>Strength</th><th>Points</th><th>Evidence</th></tr></thead>
                             <tbody>
-                                <template
-                                    x-for="criterion in (manualResult?.manual_criteria || []).filter(c => c.applies)"
-                                    :key="criterion.code">
+                                <template x-for="criterion in workingReviewCriteria()" :key="criterion.name">
                                     <tr>
-                                        <td><span class="criterion-badge" x-text="criterion.code"></span></td>
-                                        <td x-text="criterion.suggested_strength || 'threshold not met'"></td>
-                                        <td>
-                                            <span x-text="criterion.selected_strength"></span>
-                                        </td>
+                                        <td><span class="criterion-badge" x-text="criterion.name"></span></td>
+                                        <td x-text="criterion.strength"></td>
                                         <td x-text="criterion.points"></td>
+                                        <td x-text="criterion.evidence_origin === 'user_review' ? 'User review' : 'Automatic'"></td>
                                     </tr>
                                 </template>
                             </tbody>
                         </table>
-                        <p class="audit-summary">
+                        </div>
+                        <details x-show="manualResult?.manual_criteria?.length">
+                            <summary>Individual review assessments</summary>
+                            <template x-for="criterion in manualResult?.manual_criteria || []" :key="criterion.code">
+                                <p><strong x-text="criterion.code"></strong>:
+                                    <span x-text="criterion.suggested_strength || 'Threshold not met'"></span>;
+                                    selected strength: <span x-text="criterion.selected_strength || 'None'"></span>.
+                                    <span x-text="criterion.reason"></span></p>
+                            </template>
+                        </details>
+                        <p class="audit-summary" x-show="manualResult">
                             Assessor: <strong x-text="manualResult?.assessor"></strong>;
                             date: <strong x-text="manualResult?.assessed_at"></strong>
                         </p>
-                        <div class="manual-record-actions">
+                        <div class="manual-record-actions" x-show="manualResult">
                             <button class="btn-secondary" @click="downloadManualAuditJson()">
                                 Download audit record
                             </button>
@@ -110,7 +99,7 @@
                                 Reviewer sign-in
                             </a>
                         </div>
-                        <p class="field-hint">
+                        <p class="field-hint" x-show="manualResult">
                             Saving and approval require the authenticated reviewer account configured for this ARIANE installation.
                             The current beta uses the protected administrator account and records both the account and the stated reviewer identity.
                         </p>

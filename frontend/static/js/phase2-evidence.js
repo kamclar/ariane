@@ -72,6 +72,7 @@
                 return;
             }
             this.manualReviewOpen = true;
+            if (this.phase2Candidates.length) this.goToReviewStep("functional");
             window.requestAnimationFrame(() => {
                 document.getElementById("phase2-evidence")?.scrollIntoView({
                     behavior: "smooth", block: "start",
@@ -189,7 +190,7 @@
                 await this.evaluateManualEvidence();
                 if (requestId !== this.phase2RequestId) return;
                 this.phase2EvidenceMessage = this.manualError || "";
-                if (this.manualResult) window.requestAnimationFrame(() => {
+                if (this.manualResult && !this.reviewStep) window.requestAnimationFrame(() => {
                     document.getElementById("manual-amended-result")?.scrollIntoView({ behavior: "smooth", block: "start" });
                 });
             } finally {

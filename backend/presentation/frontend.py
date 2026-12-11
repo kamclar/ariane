@@ -17,7 +17,10 @@ PARTIAL_NAMES = (
 )
 
 NESTED_PARTIAL_NAMES = (
+    "review-workflow-entry",
     "manual-review-form",
+    "review-workflow",
+    "review-workflow-actions",
     "manual-review-published-evidence",
     "manual-review-clinical-fields",
     "manual-review-functional-fields",

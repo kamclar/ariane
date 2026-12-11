@@ -61,6 +61,7 @@
                 const score = this.result?.spliceai_audit?.score;
                 recommendations.push({
                     code,
+                    basis,
                     title: guide.title,
                     priority: review.priority || "review",
                     reason: review.summary || review.title,

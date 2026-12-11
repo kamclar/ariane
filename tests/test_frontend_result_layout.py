@@ -454,8 +454,9 @@ def test_manual_review_navigation_uses_backend_groups_and_statuses():
     javascript = frontend_javascript()
 
     assert "Form guide" in html
-    assert "recommendation.status_label" in html
-    assert "manualReviewGroups()" in html
+    assert "manualReviewRecommendation(item.code)?.status_label" in html
+    assert "reviewVisibleGroups()" in html
+    assert "this.manualReviewGroups()" in javascript
     assert "this.manualDefinition(left.code).criterion_order" in javascript
     assert 'namespace.api.request("/ui-api/manual-evidence/status"' in javascript
     assert "manualCriterionStatuses" in javascript
@@ -483,18 +484,21 @@ def test_recommended_manual_criterion_is_offered_without_automatic_assignment():
     html = frontend_html()
     javascript = frontend_javascript()
 
-    assert "Review options" in html
+    assert "Start review" in html
+    assert "Review options" not in html
+    assert "reviewWorkflowSteps()" in html
     assert "ARIANE found variant-specific evidence for" not in html
     assert "Form guide" in html
     assert "recommendation.available" in html
     assert "recommendation.next_step" in html
-    assert "Open ${recommendation.title} form" in html
-    assert html.index("manual-review-callout") < html.index("<!-- Criteria table -->")
+    assert "openReviewWorkflowForm(recommendation.code)" in html
+    assert html.index("review-workflow-entry") < html.index("<!-- Criteria table -->")
     assert "manual-evidence-section-recommended" in html
-    assert "Manual review and amended result" in html
+    assert "Evidence review and working result" in html
     assert "Review possible PVS1 RNA assignment" in html
     assert "enableManualCriterion('PVS1_RNA')" in html
-    assert "manualReviewRecommendations().length} suggested" in html
+    assert "Calculate working result" in html
+    assert "workingReviewCriteria()" in html
     assert 'manualReviewOpen: false' in javascript
     assert "this.manualReviewOpen = true" in javascript
     assert "manual-criterion-${code}" in javascript

@@ -1,0 +1,50 @@
+.review-workflow-entry {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 1rem;
+    padding: 1rem;
+    border: 2px solid var(--color-primary);
+    border-radius: var(--radius);
+    background: #f3f5ff;
+}
+.review-workflow-entry > div { flex: 1 1 24rem; }
+.review-workflow-entry strong { color: #183b9c; }
+.review-workflow-entry p { margin: 0.5rem 0; font-size: 0.9rem; }
+.review-workflow-entry > button { flex-shrink: 0; }
+.review-route { display: flex; flex-wrap: wrap; gap: 0.4rem 1.8rem; padding-left: 1.2rem; margin-bottom: 0; font-size: 0.8rem; }
+.review-workflow { scroll-margin-top: 1rem; }
+.review-step-list { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0; list-style: none; }
+.review-step-list li { flex: 1 1 9rem; }
+.review-step-list button { display: flex; align-items: center; gap: 0.5rem; width: 100%; height: 100%; text-align: left; padding: 0.65rem; border: 1px solid var(--color-border); border-radius: var(--radius); background: #f7f8fb; color: var(--color-text); }
+.review-step-list button[aria-current="step"] { border-color: var(--color-primary); color: #183b9c; background: #edf1ff; font-weight: 600; }
+.review-step-number { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border: 1px solid currentColor; border-radius: 50%; flex-shrink: 0; }
+.review-step-title { margin: 1.25rem 0 0.75rem; font-size: 1.1rem; }
+.review-additional-options { display: grid; gap: 0.75rem; margin: 1rem 0; }
+.review-additional-option { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; padding: 0.85rem; border: 1px solid var(--color-border); border-radius: var(--radius); }
+.review-additional-option > div { flex: 1 1 22rem; }
+.review-additional-option p { font-size: 0.85rem; margin: 0.4rem 0 0; }
+.review-other-button { margin-bottom: 0.75rem; }
+.review-workflow-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.25rem 0; padding-top: 1rem; border-top: 1px solid var(--color-border); }
+.review-workflow-actions p { width: 100%; margin: 0; font-size: 0.85rem; }
+.review-working-summary { padding: 1rem; background: #f3f5ff; border-radius: var(--radius); }
+.review-working-summary h4 { margin: 0 0 0.5rem; }
+
+.review-step-list button:hover:not(:disabled) { background: #e8edfb; }
+.review-additional-option button,
+.review-other-button,
+.review-workflow-actions button:not(.btn-primary) { background: white; color: #183b9c; border: 1px solid #aebdde; }
+.review-additional-option button:hover:not(:disabled),
+.review-other-button:hover:not(:disabled),
+.review-workflow-actions button:not(.btn-primary):hover:not(:disabled) { background: #edf1ff; }
+.manual-result-scroll { overflow-x: auto; }
+.amended-result-heading > div:last-child { min-width: 0; }
+
+@media (max-width: 600px) {
+    .amended-result-heading { flex-wrap: wrap; }
+    .amended-result-heading > div:last-child { flex-basis: 100%; }
+    .manual-result-table th,
+    .manual-result-table td { padding: 0.4rem 0.3rem; font-size: 0.72rem; }
+    .manual-result-table td:first-child { white-space: normal; }
+}

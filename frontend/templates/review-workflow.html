@@ -1,0 +1,42 @@
+                    <section class="review-workflow" id="review-workflow" x-show="reviewStep">
+                        <nav aria-label="Evidence review steps">
+                            <ol class="review-step-list">
+                                <template x-for="(step, index) in reviewWorkflowSteps()" :key="step.id">
+                                    <li>
+                                        <button type="button" @click="goToReviewStep(step.id)"
+                                                :disabled="reviewWorkflowBusy()"
+                                                :aria-current="reviewStep === step.id ? 'step' : null">
+                                            <span class="review-step-number" x-text="index + 1"></span>
+                                            <span x-text="step.title"></span>
+                                        </button>
+                                    </li>
+                                </template>
+                            </ol>
+                        </nav>
+                        <h4 class="review-step-title" tabindex="-1"
+                            x-text="reviewWorkflowSteps().find(step => step.id === reviewStep)?.title"></h4>
+                        <div x-show="reviewStep === 'additional' &amp;&amp; !reviewActiveForm">
+                            <p>Open a form when you have the data listed below. Otherwise, continue to the working result.</p>
+                            <div class="review-additional-options">
+                                <template x-for="recommendation in reviewAdditionalOptions()" :key="recommendation.code">
+                                    <article class="review-additional-option">
+                                        <div>
+                                            <strong x-text="recommendation.title"></strong>
+                                            <span class="criterion-badge" x-text="recommendation.code"></span>
+                                            <p x-text="recommendation.available"></p>
+                                            <p><strong>Data needed:</strong> <span x-text="recommendation.next_step"></span></p>
+                                            <p x-show="recommendation.prediction_score">SpliceAI (prediction):
+                                                <span x-text="recommendation.prediction_score"></span></p>
+                                        </div>
+                                        <button type="button" @click="openReviewWorkflowForm(recommendation.code)"
+                                                :disabled="reviewWorkflowBusy()"
+                                                x-text="manualItems.find(item => item.code === recommendation.code)?.enabled ? 'Edit form' : 'Add evidence'"></button>
+                                    </article>
+                                </template>
+                            </div>
+                            <button type="button" class="review-other-button" :disabled="reviewWorkflowBusy()"
+                                    @click="reviewOtherEvidenceOpen = !reviewOtherEvidenceOpen"
+                                    :aria-expanded="reviewOtherEvidenceOpen">Other clinical, family or laboratory evidence</button>
+                        </div>
+                        <p class="manual-status-error" role="alert" x-show="reviewWorkflowError" x-text="reviewWorkflowError"></p>
+                    </section>

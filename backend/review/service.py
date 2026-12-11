@@ -224,6 +224,10 @@ def evaluate_manual_evidence(
     predicted_class, label, note = classify_by_enigma_combination(
         combined, total_points, gene=policy_gene
     )
+    reviewed_codes = {
+        "PS1" if item["code"] == "PS1_PROTEIN" else item["code"]
+        for item in results if item["applies"]
+    }
     return {
         "predicted_class": predicted_class,
         "predicted_label": label,
@@ -232,5 +236,13 @@ def evaluate_manual_evidence(
         "manual_criteria": sorted(
             results, key=lambda item: criterion_sort_key(item["code"])
         ),
+        "effective_criteria": [
+            {
+                "name": code,
+                **criterion,
+                "evidence_origin": "user_review" if code in reviewed_codes else "automatic",
+            }
+            for code, criterion in sorted(combined.items(), key=lambda item: criterion_sort_key(item[0]))
+        ],
         "evidence_interactions": evidence_interactions,
     }

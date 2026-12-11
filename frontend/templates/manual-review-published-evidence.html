@@ -10,11 +10,6 @@
                         <p class="manual-status-error" role="alert" x-show="phase2EvidenceError" x-text="phase2EvidenceError"></p>
                         <p class="manual-status-error" x-show="phase2EvidenceMessage" x-text="phase2EvidenceMessage"></p>
                         <p x-show="phase2Candidates.length">The source results are filled below. Check the variant, assay and calibration, then apply the criterion to calculate a working result.</p>
-                        <label class="phase2-reviewer" x-show="phase2Candidates.length">Reviewer
-                            <input type="text" x-model="manualAssessor" placeholder="Name or identifier"
-                                   :disabled="phase2Applying"
-                                   @input="phase2Candidates.forEach(candidate => invalidatePhase2Review(candidate))">
-                        </label>
                         <template x-for="candidate in phase2Candidates" :key="candidate.selection.key">
                             <article class="phase2-evidence-record">
                                 <h4 x-text="candidate.review_defaults?.study_label || candidate.dataset.title"></h4>
@@ -117,9 +112,9 @@
                                         </select>
                                     </label>
                                     <div class="phase2-evidence-actions" x-show="!phase2SelectedProposal(candidate)">
-                                        <button type="button" @click="prefillPhase2Evidence(candidate, 'PS3'); phase2ManualEntryOpen = true"
+                                        <button type="button" @click="await prefillPhase2Evidence(candidate, 'PS3'); reviewActiveForm = 'PS3'"
                                                 :disabled="!candidate.calibrationChoice || phase2PrefillLoading">Open PS3 manual entry</button>
-                                        <button type="button" @click="prefillPhase2Evidence(candidate, 'BS3'); phase2ManualEntryOpen = true"
+                                        <button type="button" @click="await prefillPhase2Evidence(candidate, 'BS3'); reviewActiveForm = 'BS3'"
                                                 :disabled="!candidate.calibrationChoice || phase2PrefillLoading">Open BS3 manual entry</button>
                                     </div>
                                 </details>

@@ -49,20 +49,7 @@
                         </p>
                     </div>
                 </div>
-                <div class="published-evidence-callout" x-show="phase2Candidates.length || fanconiReview?.cases?.length"
-                     role="status" aria-live="polite">
-                    <strong>Published evidence available</strong>
-                    <div class="phase2-evidence-actions">
-                        <template x-if="phase2Candidates.length">
-                            <a class="btn-primary" href="#phase2-evidence"
-                               @click.prevent="openPhase2Evidence()">Open functional review</a>
-                        </template>
-                        <template x-if="fanconiReview?.cases?.length">
-                            <a class="btn-primary" href="#manual-criterion-PM3"
-                               @click.prevent="enableManualCriterion('PM3')">Open PM3 review</a>
-                        </template>
-                    </div>
-                </div>
+<!-- ARIANE_INCLUDE:review-workflow-entry -->
                 <template x-for="annotation in (result?.clinical_annotations || [])"
                           :key="`${annotation.category}-${annotation.source_row}`">
                     <aside class="clinical-annotation-strip"
@@ -112,30 +99,6 @@
                 <strong x-text="result?.external?.erepo_reconciliation_title"></strong>
                 <span x-text="result?.external?.erepo_reconciliation_explanation"></span>
             </aside>
-
-            <section class="manual-review-callout"
-                     x-show="manualReviewRecommendations().length"
-                     role="status" aria-live="polite">
-                <h3>Review options</h3>
-                <p>ARIANE prefills available source information. Each form below lists what is available and what to complete.</p>
-                <div class="manual-review-options">
-                    <template x-for="recommendation in manualReviewRecommendations()"
-                              :key="`result-${recommendation.code}`">
-                        <article class="manual-review-option">
-                            <h4><span x-text="recommendation.title"></span>
-                                <span class="criterion-badge" x-text="recommendation.code"></span></h4>
-                            <strong class="manual-review-basis" x-text="recommendation.status_label"></strong>
-                            <p x-text="recommendation.available"></p>
-                            <p x-show="recommendation.prediction_score">SpliceAI (prediction):
-                                <span x-text="recommendation.prediction_score"></span></p>
-                            <p><strong>Next step:</strong> <span x-text="recommendation.next_step"></span></p>
-                            <button type="button" class="btn-primary"
-                                    :aria-label="`Open ${recommendation.title} form`"
-                                    @click="enableManualCriterion(recommendation.code)">Open form</button>
-                        </article>
-                    </template>
-                </div>
-            </section>
 
             <!-- Criteria table -->
             <div class="criteria-section criteria-section-classified"

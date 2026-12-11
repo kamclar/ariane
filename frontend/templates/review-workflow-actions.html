@@ -1,0 +1,13 @@
+                    <div class="review-workflow-actions" x-show="reviewStep &amp;&amp; reviewStep !== 'result'">
+                        <p x-show="reviewStep === 'functional'">Apply the supported criterion after checking the study details, then continue. You can also continue without applying it.</p>
+                        <p x-show="reviewActiveForm">Complete this form to include the criterion. You can leave it out and keep the entered details for later.</p>
+                        <button type="button" class="btn-primary" :disabled="reviewWorkflowBusy()"
+                                x-show="reviewStep !== 'additional' || reviewActiveForm"
+                                @click="continueReviewWorkflow()"
+                                x-text="reviewActiveForm ? 'Keep evidence and continue' : 'Continue review'"></button>
+                        <button type="button" :disabled="reviewWorkflowBusy()" x-show="reviewActiveForm"
+                                @click="continueReviewWorkflow(true)">Leave this criterion out and continue</button>
+                        <button type="button" class="btn-primary" :disabled="reviewWorkflowBusy()"
+                                x-show="reviewStep === 'additional' &amp;&amp; !reviewActiveForm"
+                                @click="finishReviewWorkflow()">Calculate working result</button>
+                    </div>

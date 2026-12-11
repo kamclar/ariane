@@ -132,12 +132,17 @@ class ManualCriterionResult(BaseModel):
     independent_evidence_contribution_count: int = 0
 
 
+class EffectiveCriterionResult(CriterionResult):
+    evidence_origin: Literal["automatic", "user_review"]
+
+
 class ManualEvidenceResult(BaseModel):
     predicted_class: int
     predicted_label: str
     total_points: int
     classification_note: str = ""
     manual_criteria: list[ManualCriterionResult]
+    effective_criteria: list[EffectiveCriterionResult] = Field(default_factory=list)
     evidence_interactions: list[EvidenceInteractionWarning] = Field(default_factory=list)
     assessor: str
     assessed_at: str

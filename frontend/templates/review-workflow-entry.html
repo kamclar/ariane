@@ -1,0 +1,19 @@
+                <section class="review-workflow-entry" aria-label="Evidence review">
+                    <div>
+                        <strong>Review evidence and update the result</strong>
+                        <p x-text="reviewWorkflowIntroduction()"></p>
+                        <p class="manual-status-error" x-show="phase2EvidenceStatus === 'unavailable'">
+                            Published functional evidence could not be loaded.
+                            <span x-text="phase2EvidenceError"></span>
+                        </p>
+                        <ol class="review-route" aria-label="Review order">
+                            <template x-for="step in reviewWorkflowSteps()" :key="step.id">
+                                <li x-text="step.title"></li>
+                            </template>
+                        </ol>
+                    </div>
+                    <button type="button" class="btn-primary" @click="startReviewWorkflow()"
+                            :disabled="phase2EvidenceStatus === 'loading' || reviewWorkflowBusy()">
+                        <span x-text="phase2EvidenceStatus === 'loading' ? 'Loading evidence...' : reviewStep ? 'Resume review' : 'Start review'"></span>
+                    </button>
+                </section>

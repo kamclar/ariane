@@ -97,6 +97,7 @@
         },
 
         resetManualItems() {
+            this.resetReviewWorkflow();
             this.resetPhase2Evidence?.();
             this.fanconiRequestId += 1;
             this.fanconiReview = null;
@@ -222,6 +223,10 @@
             }
             this.manualReviewOpen = true;
             this.phase2ManualEntryOpen = true;
+            if (!this.reviewStep || this.reviewStep === "result" ||
+                (this.reviewStep === "functional" && !["PS3", "BS3"].includes(code))) this.reviewStep = "additional";
+            this.reviewActiveForm = code;
+            if (!item.enabled) this.invalidateManualResult();
             item.enabled = true;
             void this.refreshManualFormStatuses();
             window.requestAnimationFrame(() => {
