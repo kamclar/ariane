@@ -9,6 +9,7 @@ from typing import Any, Callable, Dict, Mapping, Optional, Sequence
 from backend.criteria.bp7_rna import evaluate_bp7_rna_variant_context
 from backend.policy.gene import clinical_lr_thresholds, resolve_policy_gene, spliceai_thresholds
 from backend.reference_data.ps1_protein import lookup_ps1_reference_variant
+from backend.reference_data.table9 import table9_lookup_ps3_bs3
 from backend.reference_data.ps1_splice_evidence import DEFINED_SOURCES as PS1_SPLICE_SOURCES
 from backend.review.definitions import ENIGMA_RECOGNISED_PP4_SOURCES, MANUAL_CRITERIA
 from backend.variant_processing.variant_input import normalize_variant_input
@@ -191,9 +192,20 @@ def _suggest_clinical_lr(
     )
 
 
+def functional_source_review_required(variant: Mapping[str, Any] | None) -> bool:
+    if not variant or not variant.get("gene") or not variant.get("c_notation"):
+        return False
+    result = table9_lookup_ps3_bs3(variant["gene"], variant["c_notation"])
+    return bool(result["reviewed"] and not result["applies"])
+
+
 def _suggest_functional(
-    code: str, evidence: Dict[str, Any], _context: _SuggestionContext
+    code: str, evidence: Dict[str, Any], context: _SuggestionContext
 ) -> Optional[str]:
+    if functional_source_review_required(context.variant) and not str(
+        evidence.get("table9_review_summary") or ""
+    ).strip():
+        return None
     expected_conclusion = "abnormal" if code == "PS3" else "normal"
     required_text_fields = (
         "assay_name",

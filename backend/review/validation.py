@@ -7,7 +7,9 @@ from typing import Any, Dict, List, Mapping
 from backend.criteria.bp7_rna import evaluate_bp7_rna_variant_context
 from backend.policy.gene import resolve_policy_gene, rule_is_applicable
 from backend.review.definitions import STRUCTURED_CURATED_CODES
-from backend.review.strength import _clinical_lr_record_is_complete, suggest_strength
+from backend.review.strength import (
+    _clinical_lr_record_is_complete, functional_source_review_required, suggest_strength,
+)
 
 def manual_criterion_statuses(
     base_criteria: List[Dict[str, Any]],
@@ -90,6 +92,10 @@ def manual_criterion_statuses(
             variant_context=variant_context,
             base_criteria=context_criteria,
         )
+        if code in {"PS3", "BS3"} and functional_source_review_required(variant_context) and not str(
+            evidence.get("table9_review_summary") or ""
+        ).strip():
+            issues.append("Explain how the new evidence addresses the existing Table 9 rationale.")
         if code in {"PP4", "BP5"} and not _clinical_lr_record_is_complete(evidence):
             issues.append(
                 "Add the clinical LR value and scale, source, and clinical data summary."

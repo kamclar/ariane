@@ -284,6 +284,7 @@ class ClassificationResult(BaseModel):
     alphamissense: AlphaMissenseResult | None = None
     spliceai_audit: SpliceAIAudit | None = None
     clinical_lr_audit: ClinicalLrAudit | None = None
+    table9_audit: dict[str, Any] | None = None
     population_frequency_audit: dict[str, Any] = Field(default_factory=dict)
     evidence_interactions: list[EvidenceInteractionWarning] = Field(default_factory=list)
     clinical_annotations: list[ClinicalAnnotation] = Field(default_factory=list)

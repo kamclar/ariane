@@ -1,0 +1,24 @@
+{
+  "functional": {
+    "format": "xlsx", "sheet": "Table S3", "first_row": 3, "last_row": 6999,
+    "columns": {
+      "exon": 1, "position": 5, "ref": 8, "alt": 9,
+      "hgvs_nt": 10, "hgvs_pro": 11, "model_score": 17,
+      "model_ci_lower": 18, "model_ci_upper": 19,
+      "posterior_probability": 20, "bayes_factor": 21, "category": 22
+    }
+  },
+  "context": {
+    "format": "xlsx", "sheet": "Table S8", "first_row": 3, "last_row": 7016,
+    "columns": {
+      "position": 5, "ref": 8, "alt": 9, "hgvs_nt": 15,
+      "raw_score": 26, "model_score": 28, "category": 32,
+      "ps3_points": 37, "bs3_points": 47,
+      "source_total_points": 54, "source_final_class": 56
+    }
+  },
+  "protection_edits": {
+    "format": "xlsx", "sheet": "Table S1", "first_row": 3,
+    "columns": {"region": 2, "codons": 13}
+  }
+}

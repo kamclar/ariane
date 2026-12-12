@@ -418,6 +418,7 @@ class ManualStrengthSuggestionTests(unittest.TestCase):
                 "calibration_summary": "Reviewed against pathogenic and benign controls.",
                 "variant_result_summary": "Variant result is similar to benign controls.",
                 "functional_reviewed_by": "Expert reviewer",
+                "table9_review_summary": "The reviewed new assay resolves the earlier inconclusive functional evidence.",
             },
         }
         manual_bp7 = {

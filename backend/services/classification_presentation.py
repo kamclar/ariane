@@ -406,6 +406,7 @@ class ClassificationPresentationService:
                 != "not_found"
                 else None
             ),
+            table9_audit=artifacts.get("table9_result"),
             population_frequency_audit=(
                 gnomad_data.get("population_frequency_audit", {})
                 if gnomad_data

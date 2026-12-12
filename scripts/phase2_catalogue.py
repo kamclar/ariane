@@ -23,9 +23,11 @@ def check_release(evidence):
     if {row["status"]: row["n"] for row in rows} != {"exact_dna": expected["rows"]}:
         raise ValueError("The imported mappings do not match the pinned release")
     result = evidence.find_candidates(variant_query(expected["gene"], expected["c_notation"]))
-    if len(result["candidates"]) != 1:
+    candidates = [item for item in result["candidates"]
+                  if item["dataset"]["dataset_id"] == release["source"]["dataset_id"]]
+    if len(candidates) != 1:
         raise ValueError("The example variant must have one matching candidate")
-    candidate = result["candidates"][0]
+    candidate = candidates[0]
     if not math.isclose(candidate["measurement"]["score"], expected["score"], rel_tol=1e-12):
         raise ValueError("The example score differs from the source")
     prefill = evidence.prepare_prefill(result["baseline"], candidate["selection"]["key"])
@@ -80,10 +82,14 @@ def main():
         print("Catalogue schema 1 is ready.")
         return
     if args.command == "import-publication":
-        from litevidence.sources.kohler2026 import prepare_import
+        from litevidence.sources import huang2025, kohler2026
 
         metadata, scores = args.metadata.read_bytes(), args.scores.read_bytes()
-        batch = prepare_import(metadata, scores, reference_transcript("BRCA2"), publication_normalizer("BRCA2"))
+        readers = {source.DATASET: source.prepare_import for source in (kohler2026, huang2025)}
+        dataset_id = json.loads(metadata)["dataset"]["dataset_id"]
+        if dataset_id not in readers:
+            raise ValueError("The publication reader is not registered")
+        batch = readers[dataset_id](metadata, scores, reference_transcript("BRCA2"), publication_normalizer("BRCA2"))
         resources = {}
         for item in batch["source_resources"]:
             path = (args.metadata.parent / item["path"]).resolve()

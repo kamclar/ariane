@@ -70,6 +70,14 @@
                                     <p class="curation-warning" x-text="issue"></p>
                                 </template>
                                 <p class="curation-warning" x-show="phase2BaseHasCriterion(candidate)">This criterion is already part of the automatic result.</p>
+                                <div class="curation-warning" x-show="phase2Table9ReviewRequired()">
+                                    <strong>Existing ENIGMA Table 9 assessment</strong>
+                                    <p x-text="result?.table9_audit?.reason"></p>
+                                    <label>How does this study address the Table 9 rationale?
+                                        <textarea rows="3" x-model="candidate.table9ReviewSummary" :disabled="phase2Applying"
+                                                  @input="invalidatePhase2Review(candidate)"></textarea>
+                                    </label>
+                                </div>
                                 <div class="phase2-review-checks" x-show="phase2SelectedProposal(candidate) &amp;&amp; !phase2BaseHasCriterion(candidate)">
                                     <label><input type="checkbox" x-model="candidate.assayConfirmed" :disabled="phase2Applying"
                                                   @change="invalidatePhase2Review(candidate)">

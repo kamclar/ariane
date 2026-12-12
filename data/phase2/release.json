@@ -1,7 +1,7 @@
 {
   "library": {
     "repository": "git@github.com:kamclar/ariane-literature.git",
-    "revision": "f1a2589145fa831d65ab0b3e496a6ad1a191a6c4"
+    "revision": "a62dbbef437540ffc7b39b198a7433e4d733cbf0"
   },
   "postgres_image": "postgres@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9",
   "source": {
@@ -87,6 +87,57 @@
           "sha256": "11a239d16816de30d9448ff55d8865eedcbe8b2a92977947eab5c6b417dff2af"
         }
       ]
+    },
+    {
+      "dataset_id": "doi:10.1038/s41586-024-08388-8:TableS3-S8",
+      "retrieved": "2026-12-12",
+      "license": "CC-BY-4.0",
+      "review_defaults": {
+        "study_label": "Huang et al. (2025)",
+        "publication": {
+          "citation": "Huang H, Hu C, Na J et al. Functional evaluation and clinical classification of BRCA2 variants. Nature (2025).",
+          "pmid": "39779857",
+          "doi": "10.1038/s41586-024-08388-8",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/39779857/"
+        },
+        "assay_scope": "combined_mrna_protein",
+        "assay_scope_description": "Saturation genome editing in HAP1 cells with viability measurements and published VarCall functional assignments.",
+        "source_url": "https://doi.org/10.1038/s41586-024-08388-8"
+      },
+      "metadata": {
+        "path": "huang2025/metadata.json",
+        "sha256": "4a81cc0b8c19b1cb1a3ec6b975fee8bc14b3bbc67865acac87914592cb233281"
+      },
+      "scores": {
+        "path": "huang2025/table_s3_s8.csv",
+        "sha256": "91faaf174b47dba4b14743beea6c16bd13c60c3dc36eb5f94196b48d61f1399c"
+      },
+      "resources": [
+        {
+          "path": "huang2025/supplementary.xlsx",
+          "sha256": "020f3d7acc04357410c0217447bbfcbc5bd3562e7aead39ae5726d16e8da61c0"
+        },
+        {
+          "path": "huang2025/article.xml",
+          "sha256": "c9c11fd2533f2af7857489e8b7d1bdb1f20c700a7ca2da2fc1bf01a2c08a070f"
+        }
+      ],
+      "build_inputs": [
+        {
+          "path": "huang2025/table_profile.json",
+          "sha256": "46ccd683d484a5e1d1dbd30a02d7a6433a16e4d55625900e2bc1822759f6decd"
+        }
+      ],
+      "validation": {
+        "source_rows": 6959,
+        "observations": 6959,
+        "mapping_status": {
+          "exact_dna": 6959
+        },
+        "gene": "BRCA2",
+        "c_notation": "c.7988A>G",
+        "criterion": "PS3"
+      }
     }
   ]
 }

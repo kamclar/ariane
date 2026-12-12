@@ -56,6 +56,13 @@
                                     <p class="curation-warning" x-show="item.evidence.table9_lookup_status === 'already_applied'">
                                         This criterion is already present from ENIGMA Table 9 and cannot be counted again manually.
                                     </p>
+                                    <div class="curation-warning" x-show="item.evidence.table9_lookup_status === 'reviewed_no_code'">
+                                        <strong>Existing ENIGMA Table 9 assessment</strong>
+                                        <p x-text="item.evidence.table9_source_summary"></p>
+                                        <label>How does the new evidence address this rationale?
+                                            <textarea rows="3" x-model="item.evidence.table9_review_summary"></textarea>
+                                        </label>
+                                    </div>
                                     <p class="field-hint">
                                         Variant identity, transcript, variant type and available SpliceAI context are prefilled. ARIANE does not infer a new functional strength from those facts. The reviewer must document the ENIGMA-compatible assay calibration.
                                     </p>

@@ -159,6 +159,13 @@ validation errors returned by the backend.
 and `BP5` require structured curated records. Their allowed strength is derived
 only after all required supporting fields have been validated.
 
+If Table 9 contains a reviewed record without a PS3/BS3 assignment, the
+functional form displays its rationale. A new PS3/BS3 record requires a written
+assessment of how the new evidence addresses that rationale. The same check
+applies when BS3 is used to establish BP7 RNA eligibility in a functional domain.
+Published Table 9 RNA findings can prefill the RNA form independently of the
+protein-functional assignment.
+
 The BP7 RNA form does not contain a general eligibility checkbox. The server
 derives the variant type from the classified c. and p. notation, checks the
 complete affected protein interval against the ENIGMA domains and reads BS3

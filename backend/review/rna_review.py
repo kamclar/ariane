@@ -58,7 +58,7 @@ def _table9_functional_splice_overlap(criteria: Dict) -> list[str]:
     return sorted(overlaps, key=int)
 
 
-def _table9_published_splice_prefill(gene: str, criteria: Dict) -> Dict:
+def _table9_published_splice_prefill(gene: str, criteria: Dict, table9_result: Dict) -> Dict:
     """Prepare independent published splice context for manual RNA review.
 
     Table 9 is an automatic PS3/BS3 source, not an automatic PVS1 RNA source.
@@ -70,11 +70,17 @@ def _table9_published_splice_prefill(gene: str, criteria: Dict) -> Dict:
     summaries: list[str] = []
     independent_pmids: set[str] = set()
 
-    for code in ("PS3", "BS3"):
-        criterion = criteria.get(code) or {}
-        if not criterion.get("applies"):
-            continue
-        audit = criterion.get("table9_audit") or {}
+    audits = [
+        criterion["table9_audit"]
+        for code in ("PS3", "BS3")
+        if (criterion := criteria.get(code) or {}).get("applies")
+        and criterion.get("table9_audit")
+    ]
+    functional_pmids = _pmids([audit.get("assay_results") or [] for audit in audits])
+    if table9_result.get("source_record"):
+        audits.append(table9_result["source_record"])
+
+    for audit in audits:
         splice_flag = str(
             audit.get("predicted_or_observed_splicing") or ""
         ).strip().upper()
@@ -83,7 +89,6 @@ def _table9_published_splice_prefill(gene: str, criteria: Dict) -> Dict:
             continue
 
         splice_pmids = _pmids(summary)
-        functional_pmids = _pmids(audit.get("assay_results") or [])
         independent = splice_pmids - functional_pmids
         if not independent:
             continue
@@ -178,6 +183,7 @@ def evaluate_rna_review(
     pvs1_result: Optional[Dict] = None,
     pvs1_rna_result: Optional[Dict] = None,
     criteria: Optional[Dict] = None,
+    table9_result: Optional[Dict] = None,
 ) -> Dict:
     """Identify cases in which RNA evidence may clarify a splice effect."""
     variant_type = (variant_type or "").lower()
@@ -270,17 +276,19 @@ def evaluate_rna_review(
             "could detect nonsense-mediated decay."
         )
 
-    table9_prefill = _table9_published_splice_prefill(gene, criteria)
-    if table9_prefill and reasons:
+    table9_prefill = _table9_published_splice_prefill(gene, criteria, table9_result or {})
+    if table9_prefill:
+        priority = "high"
+        if "PVS1 (RNA)" not in potential_branches:
+            potential_branches.append("PVS1 (RNA)")
         manual_review_prefill = _merge_review_prefill(
             manual_review_prefill,
             table9_prefill,
         )
         reasons.append(
-            "ENIGMA Specifications Table 9 contains a published splice result "
-            "with references that are distinct from its PS3/BS3 functional-assay "
-            "reference. ARIANE has copied this context into the manual RNA form "
-            "without inferring a PVS1 RNA strength or adding points."
+            "ENIGMA Specifications Table 9 reports a published splice result. "
+            "The RNA form includes its source context and references for "
+            "assessment under Appendix E."
         )
 
     publication_overlap = _table9_functional_splice_overlap(criteria)

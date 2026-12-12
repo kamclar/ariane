@@ -259,6 +259,32 @@ BRCA2 `c.9372C>A` exercises the supported single-MAVE PS3 branch and also has Hu
 HDR data. BRCA2 `c.8851G>C` shows conflicting repeated rows with no proposal.
 BRCA2 `c.7964A>G` is absent from Table S2; this import adds no record for it.
 
+## Huang 2025 functional evidence
+
+The catalogue also imports all 6,959 alleles from Huang et al. 2025,
+[DOI 10.1038/s41586-024-08388-8](https://doi.org/10.1038/s41586-024-08388-8).
+The original workbook and article XML, the shared-reader profile and source
+hashes are pinned in `data/phase2/release.json`. Tables S3 and S8 are joined by
+exact cDNA and genomic allele, with both source row numbers. All 6,959 mappings
+agree with the local reference provider.
+
+The raw fold-change and VarCall model scores remain distinct. The functional
+category and the published MAVE PS3/BS3 column must agree before a Strong
+proposal is offered. Protection edits and regional calibration exceptions
+remain visible for assessment. Criteria remain disabled until reviewed.
+
+BRCA2 `c.7988A>G` is an example outside the earlier catalogue. Accepted PS3
+Strong plus the current PM2 Supporting and PP3 Supporting gives six points and
+LP. The publication's v1.1 total is seven points and is kept as source context.
+The same Huang experiment occurs in MaveDB and the Kohler reanalysis; its
+experimental identifier is retained to support overlap assessment.
+
+Published RNA context from Table 9 now reaches the RNA form even where Table 9
+assigns no PS3/BS3 code. BRCA2 `c.475G>A` exercises this path. If Table 9 explicitly
+withholds a functional code, a new manual PS3/BS3 assessment must explain how
+the new study addresses that existing rationale. The browser displays the
+source summary and the backend checks that an assessment was recorded.
+
 ## Clinical evidence overlap
 
 Clinical imports must retain the families, cohorts and LR components underlying

@@ -14,9 +14,9 @@ from backend.review.splice_ps1_review import evaluate_splice_ps1_review
 @dataclass(frozen=True)
 class ReviewTriageNode:
     id: str = "review.manual_triage"
-    version: str = "1"
+    version: str = "2"
     requires: frozenset[str] = frozenset(
-        {"classification_inputs", "retained_evidence", "classification_without_reviews"}
+        {"classification_inputs", "retained_evidence", "classification_without_reviews", "table9_evidence"}
     )
     provides: frozenset[str] = frozenset({"unvalidated_classification_result"})
 
@@ -34,6 +34,7 @@ class ReviewTriageNode:
             pvs1_result=retained.metadata["pvs1"],
             pvs1_rna_result=retained.metadata["pvs1_rna"],
             criteria=result["criteria"],
+            table9_result=inputs["table9_evidence"].value or {},
         )
         result["splice_ps1_review"] = evaluate_splice_ps1_review(
             gene=ci.gene,

@@ -250,6 +250,7 @@
                 }
             }
 
+            const table9 = this.result?.table9_audit;
             for (const code of ["PS3", "BS3"]) {
                 this.prefillManualCriterion({ code, evidence: {
                     assessed_gene: this.result?.gene || "",
@@ -261,7 +262,8 @@
                     spliceai_status: this.result?.spliceai_audit?.status || "unavailable",
                     table9_lookup_status: (this.result?.criteria || []).some(
                         criterion => criterion.name === code && criterion.applies
-                    ) ? "already_applied" : "no_applied_record",
+                    ) ? "already_applied" : table9?.reviewed && !table9.applies ? "reviewed_no_code" : "no_applied_record",
+                    table9_source_summary: table9?.reviewed ? table9.reason || "" : "",
                 } });
             }
 

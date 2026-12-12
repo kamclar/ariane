@@ -1,0 +1,137 @@
+{
+  "dataset": {
+    "source": "publication",
+    "dataset_id": "doi:10.1038/s41586-024-08388-8:TableS3-S8",
+    "source_url": "https://doi.org/10.1038/s41586-024-08388-8",
+    "title": "Huang et al. 2025: BRCA2 saturation genome editing (Tables S3 and S8)",
+    "genes": [
+      "BRCA2"
+    ],
+    "evidence_type": "functional_assay",
+    "license_id": "CC-BY-4.0",
+    "published": true,
+    "source_revision": "published-2025",
+    "expected_rows": 6959,
+    "references": [
+      "https://pubmed.ncbi.nlm.nih.gov/39779857/",
+      "https://doi.org/10.1038/s41586-024-08388-8"
+    ]
+  },
+  "retrieved": "2026-12-12",
+  "attribution": "Huang H, Hu C, Na J et al. Functional evaluation and clinical classification of BRCA2 variants. Nature (2025). doi:10.1038/s41586-024-08388-8. CC BY 4.0.",
+  "transformations": "Original workbook and article XML unchanged. Selected source cells from Tables S3 and S8 are joined by exact allele and cDNA notation, with original row locations.",
+  "resources": [
+    {
+      "path": "supplementary.xlsx",
+      "source_uri": "https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-024-08388-8/MediaObjects/41586_2024_8388_MOESM3_ESM.xlsx",
+      "sha256": "020f3d7acc04357410c0217447bbfcbc5bd3562e7aead39ae5726d16e8da61c0",
+      "suffix": ".xlsx"
+    },
+    {
+      "path": "article.xml",
+      "source_uri": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11821525/fullTextXML",
+      "sha256": "c9c11fd2533f2af7857489e8b7d1bdb1f20c700a7ca2da2fc1bf01a2c08a070f",
+      "suffix": ".xml"
+    }
+  ],
+  "protected_codons": [
+    2534,
+    2541,
+    2610,
+    2670,
+    2729,
+    2759,
+    2764,
+    2784,
+    2846,
+    2896,
+    2913,
+    2968,
+    3038,
+    3052,
+    3123,
+    3134,
+    3192,
+    3206,
+    3207
+  ],
+  "experimental_unit": {
+    "kind": "saturation_genome_editing",
+    "source_id": "doi:10.1038/s41586-024-08388-8",
+    "original_experiments": {
+      "Huang 2025": "doi:10.1038/s41586-024-08388-8"
+    },
+    "method": "Saturation genome editing in HAP1 cells with viability measurements. The same experiment is also represented in MaveDB and the Kohler reanalysis.",
+    "result_locators": [
+      {
+        "sheet": "Table S3",
+        "row_field": "source_row",
+        "columns": [
+          "J:K",
+          "Q:V"
+        ]
+      },
+      {
+        "sheet": "Table S8",
+        "row_field": "context_row",
+        "columns": [
+          "O:P",
+          "Z:AF",
+          "AK",
+          "AU"
+        ]
+      }
+    ],
+    "calibration_source_uri": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11821525/fullTextXML",
+    "calibration_locators": [
+      "Results: Functional analysis",
+      "Results: Clinical classification",
+      "Methods"
+    ]
+  },
+  "calibration": {
+    "input_kind": "reported_assignment",
+    "source_id": "doi:10.1038/s41586-024-08388-8:VarCall-TableS3-S8",
+    "source_index": 0,
+    "title": "Huang 2025 published VarCall functional assignment",
+    "primary": true,
+    "private": false,
+    "research_use_only": false,
+    "ranges": [],
+    "origin": {
+      "kind": "publication",
+      "doi": "10.1038/s41586-024-08388-8",
+      "locators": [
+        "Table S3",
+        "Table S8",
+        "VarCall model"
+      ],
+      "framework": "BRCA1/2 VCEP v1.1"
+    },
+    "validation": {
+      "prior_pathogenicity": 0.2,
+      "reported_points": {
+        "PS3": 4,
+        "BS3": -4
+      },
+      "scope": "Published functional categories and explicit MAVE PS3/BS3 columns. Current ENIGMA applicability requires review."
+    },
+    "limitations": [
+      "Model scores and raw fold-change scores use different scales.",
+      "The publication's total points and clinical class use v1.1 and are retained as source context.",
+      "Review protection edits, regional calibration and independence from other RNA/functional evidence.",
+      "The same Huang experiment occurs in MaveDB and the Kohler reanalysis; count it once."
+    ],
+    "sources": {
+      "methodSources": [
+        "https://doi.org/10.1038/s41586-024-08388-8"
+      ],
+      "thresholdSources": [
+        "https://doi.org/10.1038/s41586-024-08388-8"
+      ],
+      "evidenceSources": [
+        "https://doi.org/10.1038/s41586-024-08388-8"
+      ]
+    }
+  }
+}
