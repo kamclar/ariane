@@ -192,19 +192,41 @@ def _suggest_clinical_lr(
     )
 
 
-def functional_source_review_required(variant: Mapping[str, Any] | None) -> bool:
+def opposing_functional_criterion(code: str, criteria: Sequence[Mapping[str, Any]]) -> str | None:
+    opposite = {"PS3": "BS3", "BS3": "PS3"}.get(code)
+    return opposite if opposite and any(
+        item.get("name") == opposite and item.get("applies", True) for item in criteria
+    ) else None
+
+
+def functional_source_review_required(variant: Mapping[str, Any] | None, code: str) -> bool:
     if not variant or not variant.get("gene") or not variant.get("c_notation"):
         return False
     result = table9_lookup_ps3_bs3(variant["gene"], variant["c_notation"])
-    return bool(result["reviewed"] and not result["applies"])
+    return bool(result["reviewed"] and (not result["applies"] or result["code"] != code))
+
+
+def reviewed_functional_replacements(base_criteria, manual_criteria, variant_context) -> set[str]:
+    replaced = set()
+    for item in manual_criteria:
+        opposite = opposing_functional_criterion(item["code"], base_criteria)
+        if item.get("enabled") and opposite and suggest_strength(
+            item["code"], item.get("evidence", {}),
+            variant_context=variant_context, base_criteria=base_criteria,
+        ):
+            replaced.add(opposite)
+    return replaced
 
 
 def _suggest_functional(
     code: str, evidence: Dict[str, Any], context: _SuggestionContext
 ) -> Optional[str]:
-    if functional_source_review_required(context.variant) and not str(
+    opposite = opposing_functional_criterion(code, context.base_criteria)
+    if (functional_source_review_required(context.variant, code) or opposite) and not str(
         evidence.get("table9_review_summary") or ""
     ).strip():
+        return None
+    if opposite and evidence.get("replaces_functional_criterion") is not True:
         return None
     expected_conclusion = "abnormal" if code == "PS3" else "normal"
     required_text_fields = (

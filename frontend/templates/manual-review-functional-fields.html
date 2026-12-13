@@ -56,11 +56,15 @@
                                     <p class="curation-warning" x-show="item.evidence.table9_lookup_status === 'already_applied'">
                                         This criterion is already present from ENIGMA Table 9 and cannot be counted again manually.
                                     </p>
-                                    <div class="curation-warning" x-show="item.evidence.table9_lookup_status === 'reviewed_no_code'">
+                                    <div class="curation-warning" x-show="['reviewed_no_code', 'opposing_code'].includes(item.evidence.table9_lookup_status)">
                                         <strong>Existing ENIGMA Table 9 assessment</strong>
                                         <p x-text="item.evidence.table9_source_summary"></p>
                                         <label>How does the new evidence address this rationale?
                                             <textarea rows="3" x-model="item.evidence.table9_review_summary"></textarea>
+                                        </label>
+                                        <label x-show="item.evidence.table9_opposing_criterion">
+                                            <input type="checkbox" x-model="item.evidence.replaces_functional_criterion">
+                                            <span x-text="`I confirm withdrawal of ${item.evidence.table9_opposing_criterion} after assay review and its replacement in the working result.`"></span>
                                         </label>
                                     </div>
                                     <p class="field-hint">

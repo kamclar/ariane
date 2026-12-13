@@ -32,6 +32,9 @@ ENIGMA_RECOGNISED_PP4_SOURCES = {
     "40413188": "Zanti et al. 2025",
 }
 
+CLINICAL_LR_OVERLAP_CODES = frozenset({"PP1", "PS4", "BS4"})
+
+
 MANUAL_CRITERIA = {
     "PS3": {
         "direction": "pathogenic",

@@ -9,16 +9,19 @@ from backend.criteria.evidence_interactions import (
     apply_rna_interactions,
     automatic_functional_interactions,
     clinical_functional_risk_interactions,
+    interaction,
 )
 from backend.policy.classification import classify_by_enigma_combination
 from backend.policy.criterion_points import points_for_strength
-from backend.policy.gene import resolve_policy_gene, rule_is_applicable
+from backend.policy.gene import resolve_policy_gene, rule_is_applicable, vcep_specification
 from backend.presentation.criterion_order import criterion_sort_key
 from backend.presentation.vus_explanation import explain_vus
-from backend.review.definitions import MANUAL_CRITERIA, STRUCTURED_CURATED_CODES
+from backend.review.definitions import CLINICAL_LR_OVERLAP_CODES, MANUAL_CRITERIA, STRUCTURED_CURATED_CODES
 from backend.review.strength import (
     _clinical_lr_record_is_complete,
     evaluate_bs4_likelihood_ratio,
+    opposing_functional_criterion,
+    reviewed_functional_replacements,
     suggest_strength,
 )
 
@@ -52,7 +55,11 @@ def evaluate_manual_evidence(
     results = []
 
     enabled_manual = [item for item in manual_criteria if item.get("enabled")]
-    bp7_context_criteria = list(base_criteria)
+    if {"PS3", "BS3"} <= {item["code"] for item in enabled_manual}:
+        raise ValueError("Select one reviewed functional conclusion; PS3 and BS3 cannot both be applied.")
+    replaced = reviewed_functional_replacements(base_criteria, enabled_manual, variant_context)
+    bp7_context_criteria = [item for item in base_criteria if item["name"] not in replaced]
+    functional_reassessments = []
     for item in enabled_manual:
         if item.get("code") != "BS3":
             continue
@@ -78,7 +85,7 @@ def evaluate_manual_evidence(
     )
     if clinical_lr_is_used:
         for item in enabled_manual:
-            if item.get("code") not in {"PP1", "PS4"}:
+            if item.get("code") not in CLINICAL_LR_OVERLAP_CODES:
                 continue
             evidence = item.get("evidence", {})
             rationale = str(evidence.get("independence_rationale") or "").strip()
@@ -196,6 +203,17 @@ def evaluate_manual_evidence(
             }
         )
         if applies:
+            opposite = opposing_functional_criterion(code, base_criteria)
+            if opposite:
+                combined.pop(opposite, None)
+                functional_reassessments.append(interaction(
+                    status="info", mechanism="functional_reassessment", criteria=[opposite, code],
+                    retained=[code], suppressed=[opposite],
+                    reason=(f"Reviewed {code} replaces automated {opposite} in the working result. "
+                            + str(evidence["table9_review_summary"]).strip()),
+                    source="Recorded functional reassessment under ENIGMA VCEP specifications",
+                    source_url=vcep_specification(policy_gene)["url"],
+                ))
             if code == "PVS1_INIT":
                 combined.pop("PP3", None)
             output_code = "PS1" if code == "PS1_PROTEIN" else code
@@ -216,7 +234,7 @@ def evaluate_manual_evidence(
     applied_manual_codes = {
         result["code"] for result in results if result["applies"]
     }
-    evidence_interactions = apply_rna_interactions(
+    evidence_interactions = functional_reassessments + apply_rna_interactions(
         combined, applied_manual_codes
     )
     evidence_interactions.extend(automatic_functional_interactions(combined))

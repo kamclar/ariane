@@ -60,6 +60,7 @@
                 calibration_status: "not_reviewed",
                 pathogenic_and_benign_controls_confirmed: false,
                 curated_strength: "",
+                replaces_functional_criterion: false,
             };
             if (code === "PVS1_INIT") return {
                 met1_loss_confirmed: false,
@@ -233,6 +234,22 @@
             this.scrollToReviewWorkflow(`manual-criterion-${code}`);
         },
 
+        manualOpposingFunctionalCriterion(code) {
+            const opposite = {PS3: "BS3", BS3: "PS3"}[code];
+            return (this.result?.criteria || []).find(item => item.name === opposite && item.applies);
+        },
+
+        manualFunctionalSourceContext(code) {
+            const table9 = this.result?.table9_audit;
+            const opposite = this.manualOpposingFunctionalCriterion(code);
+            let status = "no_applied_record";
+            if (table9?.reviewed && !table9.applies) status = "reviewed_no_code";
+            if (opposite || (table9?.applies && code && table9.code !== code)) status = "opposing_code";
+            if ((this.result?.criteria || []).some(item => item.name === code && item.applies)) status = "already_applied";
+            return {table9_lookup_status: status, table9_opposing_criterion: opposite?.name || "",
+                table9_source_summary: table9?.reviewed ? table9.reason || "" : opposite?.reason || ""};
+        },
+
         prefillManualReviewFromResult() {
             for (const code of ["PVS1_RNA", "BP7_RNA"]) {
                 this.prefillManualCriterion({code, evidence: {
@@ -250,7 +267,6 @@
                 }
             }
 
-            const table9 = this.result?.table9_audit;
             for (const code of ["PS3", "BS3"]) {
                 this.prefillManualCriterion({ code, evidence: {
                     assessed_gene: this.result?.gene || "",
@@ -260,10 +276,7 @@
                     reference_transcript: this.result?.reference_transcript || "",
                     spliceai_score: this.result?.spliceai_audit?.score ?? "",
                     spliceai_status: this.result?.spliceai_audit?.status || "unavailable",
-                    table9_lookup_status: (this.result?.criteria || []).some(
-                        criterion => criterion.name === code && criterion.applies
-                    ) ? "already_applied" : table9?.reviewed && !table9.applies ? "reviewed_no_code" : "no_applied_record",
-                    table9_source_summary: table9?.reviewed ? table9.reason || "" : "",
+                    ...this.manualFunctionalSourceContext(code),
                 } });
             }
 

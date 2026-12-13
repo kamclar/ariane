@@ -949,7 +949,7 @@ Toto označení záměrně nepoužívá název `Appendix B` pro Caputo 2021 a Za
 2025. Tyto novější zdroje jsou součástí aktuálního ENIGMA tracku, ale nejsou
 součástí původního seznamu publikací v Appendix B v1.2. Sekundární databáze,
 například CANVarUK, může pomoci hodnotu najít, ale nenahrazuje primární zdroj.
-Při kombinaci PP1 nebo PS4 s PP4/BP5 backend vyžaduje potvrzení nezávislosti
+Při kombinaci PP1, BS4 nebo PS4 s PP4/BP5 backend vyžaduje potvrzení nezávislosti
 pozorování a textové zdůvodnění.
 
 Aktualizace zdroje se kontroluje příkazem:

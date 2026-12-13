@@ -61,10 +61,10 @@ overlap remains visible for review and must not be presented as confirmed
 independent evidence. This review concerns the published observations for the
 variant; the families need not be the family of the patient currently assessed.
 
-The current backend requires an independence confirmation and rationale for
-`PP1` or `PS4` combined with `PP4`/`BP5`. Extending this check to `BS4` and
-matching the underlying source observations are implementation and validation
-tasks for clinical evidence integration in Phase 2.
+The backend requires an independence confirmation and rationale for `PP1`,
+`BS4` or `PS4` combined with automatic or manually reviewed `PP4`/`BP5`.
+The reviewer must compare the underlying source observations; the application
+does not establish independence from publication identifiers alone.
 
 Source: [ClinGen ENIGMA BRCA1/2 VCEP v1.2, PP1, BS4, PP4/BP5 and Appendices B/I](https://cspec.genome.network/cspec/ui/svi/doc/GN097?version=1.2).
 
@@ -161,8 +161,13 @@ only after all required supporting fields have been validated.
 
 If Table 9 contains a reviewed record without a PS3/BS3 assignment, the
 functional form displays its rationale. A new PS3/BS3 record requires a written
-assessment of how the new evidence addresses that rationale. The same check
-applies when BS3 is used to establish BP7 RNA eligibility in a functional domain.
+assessment of how the new evidence addresses that rationale. If the automatic
+result assigns the opposite functional criterion, the reviewer must explain
+the disagreement and explicitly confirm its withdrawal. The amended working
+result then retains the accepted criterion and records the replacement and
+rationale. The original automatic result is preserved. PS3 and BS3 cannot both
+be selected in one review. BS3 withdrawn in this way cannot establish BP7 RNA
+eligibility in a functional domain.
 Published Table 9 RNA findings can prefill the RNA form independently of the
 protein-functional assignment.
 

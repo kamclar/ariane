@@ -63,7 +63,7 @@ class ManualInputContractNode:
 @dataclass(frozen=True)
 class ManualEvidenceEvaluationNode:
     id: str = "rule.manual_evidence"
-    version: str = "2"
+    version: str = "3"
     requires: frozenset[str] = frozenset({"validated_manual_inputs"})
     provides: frozenset[str] = frozenset({"manual_classification_result"})
 

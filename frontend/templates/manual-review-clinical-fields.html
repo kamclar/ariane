@@ -107,7 +107,7 @@
                                     </button>
                                 </div>
 
-                                <div x-show="item.code === 'PP1' || item.code === 'PS4'">
+                                <div x-show="['PP1', 'PS4', 'BS4'].includes(item.code)">
                                     <label>
                                         <input type="checkbox" x-model="item.evidence.independent_from_pp4_bp5">
                                         Observations are independent from any PP4/BP5 clinical LR data
@@ -118,7 +118,7 @@
                                             placeholder="Identify the cohorts or observations and explain why they are not already included in PP4/BP5."></textarea>
                                     </label>
                                     <p class="field-hint">
-                                        Required when PP1 or PS4 is combined with PP4/BP5. Do not confirm independence without reviewing the underlying clinical LR components.
+                                        Required when PP1, BS4 or PS4 is combined with PP4/BP5. Do not confirm independence without reviewing the underlying clinical LR components.
                                     </p>
                                 </div>
 

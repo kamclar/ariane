@@ -6,9 +6,10 @@ from typing import Any, Dict, List, Mapping
 
 from backend.criteria.bp7_rna import evaluate_bp7_rna_variant_context
 from backend.policy.gene import resolve_policy_gene, rule_is_applicable
-from backend.review.definitions import STRUCTURED_CURATED_CODES
+from backend.review.definitions import CLINICAL_LR_OVERLAP_CODES, STRUCTURED_CURATED_CODES
 from backend.review.strength import (
-    _clinical_lr_record_is_complete, functional_source_review_required, suggest_strength,
+    _clinical_lr_record_is_complete, functional_source_review_required,
+    opposing_functional_criterion, reviewed_functional_replacements, suggest_strength,
 )
 
 def manual_criterion_statuses(
@@ -21,7 +22,9 @@ def manual_criterion_statuses(
         str((variant_context or {}).get("gene") or "").strip().upper() or None
     )
     enabled = [item for item in manual_criteria if item.get("enabled")]
-    bp7_context_criteria = list(base_criteria)
+    replaced = reviewed_functional_replacements(base_criteria, enabled, variant_context)
+    bp7_context_criteria = [item for item in base_criteria if item["name"] not in replaced]
+    conflicting_functional_selection = {"PS3", "BS3"} <= {item["code"] for item in enabled}
     for item in enabled:
         if item.get("code") != "BS3":
             continue
@@ -73,7 +76,7 @@ def manual_criterion_statuses(
 
         if (
             clinical_lr_is_used
-            and code in {"PP1", "PS4"}
+            and code in CLINICAL_LR_OVERLAP_CODES
             and (
                 evidence.get("independent_from_pp4_bp5") is not True
                 or not str(evidence.get("independence_rationale") or "").strip()
@@ -92,10 +95,16 @@ def manual_criterion_statuses(
             variant_context=variant_context,
             base_criteria=context_criteria,
         )
-        if code in {"PS3", "BS3"} and functional_source_review_required(variant_context) and not str(
-            evidence.get("table9_review_summary") or ""
-        ).strip():
-            issues.append("Explain how the new evidence addresses the existing Table 9 rationale.")
+        if code in {"PS3", "BS3"}:
+            opposite = opposing_functional_criterion(code, base_criteria)
+            if (functional_source_review_required(variant_context, code) or opposite) and not str(
+                evidence.get("table9_review_summary") or ""
+            ).strip():
+                issues.append("Explain how the new evidence addresses the existing Table 9 rationale or functional assessment.")
+            if opposite and evidence.get("replaces_functional_criterion") is not True:
+                issues.append(f"Confirm withdrawal of {opposite} from the working result before applying {code}.")
+            if conflicting_functional_selection:
+                issues.append("Select one reviewed functional conclusion; PS3 and BS3 cannot both be applied.")
         if code in {"PP4", "BP5"} and not _clinical_lr_record_is_complete(evidence):
             issues.append(
                 "Add the clinical LR value and scale, source, and clinical data summary."

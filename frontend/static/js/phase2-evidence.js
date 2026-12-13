@@ -55,6 +55,7 @@
                     assayConfirmed: false,
                     calibrationConfirmed: false,
                     table9ReviewSummary: "",
+                    replacesFunctionalCriterion: false,
                 }));
                 this.phase2Baseline = payload.baseline || null;
                 this.phase2EvidenceError = payload.message || "";
@@ -129,9 +130,13 @@
             return (this.result?.criteria || []).some(item => item.name === code && item.applies);
         },
 
-        phase2Table9ReviewRequired() {
-            const table9 = this.result?.table9_audit;
-            return table9?.reviewed === true && table9.applies === false;
+        phase2OpposingFunctionalCode(candidate) {
+            return this.manualOpposingFunctionalCriterion(this.phase2SelectedProposal(candidate)?.code)?.name || "";
+        },
+
+        phase2Table9ReviewRequired(candidate) {
+            return ["reviewed_no_code", "opposing_code"].includes(
+                this.manualFunctionalSourceContext(this.phase2SelectedProposal(candidate)?.code).table9_lookup_status);
         },
 
         phase2ReviewReady(candidate) {
@@ -139,7 +144,8 @@
                 candidate.assayConfirmed === true && candidate.calibrationConfirmed === true &&
                 ["protein_only", "combined_mrna_protein"].includes(candidate.assayScope) &&
                 !!this.manualAssessor.trim() &&
-                (!this.phase2Table9ReviewRequired() || !!candidate.table9ReviewSummary?.trim());
+                (!this.phase2Table9ReviewRequired(candidate) || !!candidate.table9ReviewSummary?.trim()) &&
+                (!this.phase2OpposingFunctionalCode(candidate) || candidate.replacesFunctionalCriterion === true);
         },
 
         invalidatePhase2Review(candidate, selectionChanged = false) {
@@ -147,6 +153,7 @@
                 candidate.assayConfirmed = false;
                 candidate.calibrationConfirmed = false;
                 candidate.table9ReviewSummary = "";
+                candidate.replacesFunctionalCriterion = false;
             }
             for (const item of this.manualItems) {
                 if (item.evidence.phase2_source?.snapshot?.candidate_selections?.some(
@@ -187,6 +194,7 @@
                     pathogenic_and_benign_controls_confirmed: true,
                     functional_reviewed_by: reviewer,
                     table9_review_summary: candidate.table9ReviewSummary || "",
+                    replaces_functional_criterion: candidate.replacesFunctionalCriterion === true,
                 });
                 item.enabled = true;
                 await this.refreshManualFormStatuses();
