@@ -387,8 +387,8 @@ pravděpodobným vysvětlením nesouladu. Samotný interval zůstal zachovaný a
 
 ARIANE chybně odvozovala intronový typ pouze z první souřadnice intervalu a
 přidělovala BP4. Oprava rozpoznává interval přes exonovou hranici jako duplikaci.
-Lokální HGVS engine pro ni ponechává `p.?`, takže automatické hodnocení končí
-stavem `protein_consequence_unresolved` před přiřazením kritérií. V uložené sadě
+Lokální HGVS engine pro ni ponechává `p.?`. Do verze 1.10.18 automatické hodnocení
+končilo stavem `protein_consequence_unresolved` před přiřazením kritérií. V uložené sadě
 818 variant se mění typ pouze u této varianty. Historický výsledek 1.9.53 byl
 VUS s BP4 a −1 bodem; laboratorní konsenzus je třída 4.
 
@@ -398,6 +398,26 @@ Tento model předpokládá zachování všech vložených bází ve zralé mRNA.
 Duplikace zahrnuje také akceptorové místo a skutečný sestřih tímto výpočtem
 není ověřen. Zbývá doložit transkriptový důsledek původní kurace nebo RNA
 výsledek. Zdrojový export ani historické klasifikace se nepřepisují.
+
+Kontrola 14. prosince 2026 opravila obě zkrácená pole v odvozených datech:
+intervalový HGVS a genomový ALT, nyní s 65 bázemi včetně kotvy. Úplná alela byla
+ověřena proti lokálním referencím GRCh37 i GRCh38. Příprava kohorty načítá
+`source/input_corrections.json` a opravu opakuje při každém novém zpracování
+původního exportu. Záznam obsahuje původní i opravené hodnoty, celou duplikovanou
+sekvenci a hashe zdrojových referencí. Změna původních polí vyžaduje novou kontrolu.
+
+Oprava sekvence sama neurčuje skutečný transkriptový produkt. Nezávislé ověření
+14. prosince 2026 potvrdilo rozdíl mezi nástroji: Mutalyzer ověří DNA zápis a
+odmítne proteinovou predikci s `ESPLICESITE`; Ensembl VEP neuvádí frameshift ani
+proteinový HGVS. HECTOR variantu považuje za frameshift od aa 1841 a přiděluje
+PVS1 Very Strong a PM5_PTC Strong. Tyto kódy se do ARIANE nepřebírají.
+
+Verze 1.10.19 vyhodnotí přesnou DNA duplikaci po ověření celé alely v obou
+genomových sestavách. Zápis zůstává `p.?` a neověřený proteinový důsledek
+neuděluje PVS1/PTC ani PM5_PTC. Tato varianta vrací VUS, 0 bodů, s doporučením
+revize transkriptového důsledku a existujících RNA podkladů. Původní BP4 se
+neobnovuje. Laboratorní třída 4 zůstává beze změny. RNA nejistota zůstává
+metodickým bodem; technické odmítnutí klasifikace je odstraněno.
 
 ## 14. Fáze 2: překryv segregace s kombinovaným klinickým LR
 

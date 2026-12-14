@@ -21,6 +21,7 @@ SUPPORTED_AUTOMATIC_VARIANT_TYPES = (
     "initiation_codon",
     "exon_deletion",
     "exon_duplication",
+    "duplication",
     "missense",
     "synonymous",
     "intronic",
@@ -44,7 +45,6 @@ UNRESOLVED_VARIANT_TYPES = (
     "delins",
     "deletion",
     "insertion",
-    "duplication",
 )
 
 _SUPPORTED_TYPES = frozenset((*SUPPORTED_AUTOMATIC_VARIANT_TYPES, "silent"))

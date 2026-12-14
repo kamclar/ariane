@@ -200,6 +200,15 @@ def evaluate_rna_review(
     if criteria.get("PVS1_RNA", {}).get("applies"):
         return empty_review_recommendation(gene)
 
+    if variant_type == "duplication":
+        priority = "high"
+        reasons.append(
+            "The duplicated interval crosses an exon boundary and its protein "
+            "consequence is unresolved. Review the reported transcript consequence "
+            "and any existing RNA evidence before assigning a loss-of-function code."
+        )
+        potential_branches.append("PVS1 (RNA)")
+
     if pvs1_rna_result.get("review_required"):
         priority = "high"
         reasons.append(pvs1_rna_result.get("reason") or (

@@ -18,7 +18,10 @@ from backend.variant_processing.hgvs import (
     split_combined_hgvs,
 )
 from backend.variant_processing.hgvs_engine import derive_protein_consequence
-from backend.variant_processing.reference_validation import validate_reference_allele
+from backend.variant_processing.reference_validation import (
+    validate_reference_allele,
+    verified_duplication_reference,
+)
 
 
 _ASSEMBLIES = {"GRCH37": "GRCh37", "GRCH38": "GRCh38"}
@@ -233,6 +236,7 @@ def _from_c_notation(
         )
     p_notation = engine_p
     protein_explanation = ""
+    provenance = dict(consequence.provenance)
     if p_notation == "p.?":
         protein_explanation = (
             "The protein consequence cannot be determined from DNA notation alone. "
@@ -240,6 +244,15 @@ def _from_c_notation(
             "or has uncertain breakpoints; transcript, RNA evidence, or breakpoint evidence "
             "is required."
         )
+        duplication_reference = verified_duplication_reference(gene, canonical_c)
+        if duplication_reference:
+            provenance.update(duplication_reference)
+            protein_explanation = (
+                "The duplicated DNA interval is verified against GRCh37 and GRCh38. "
+                "Its protein consequence remains unknown. Review the reported "
+                "transcript consequence and any existing RNA evidence. "
+                "PVS1 and PM5_PTC were not inferred from the DNA interval alone."
+            )
 
     return NormalizedVariantInput(
         gene=gene,
@@ -249,7 +262,7 @@ def _from_c_notation(
         reference_transcript=TRANSCRIPTS[gene],
         normalization_source="Local biocommons.hgvs engine with checksum-verified panel reference",
         consequence_status=consequence.consequence_status,
-        normalization_provenance=consequence.provenance,
+        normalization_provenance=provenance,
         protein_consequence_explanation=protein_explanation,
     )
 

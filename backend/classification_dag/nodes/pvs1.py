@@ -174,6 +174,7 @@ class Pvs1CriteriaNode:
                 )
             )
         elif pvs1.get("requires_rna") or ci.variant_type.lower() in {
+            "duplication",
             "nonsense",
             "frameshift",
             "ptc_delins",

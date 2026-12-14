@@ -233,6 +233,16 @@ class EvidenceOrchestrationService:
             normalized.p_notation,
         )
         scope = automatic_classification_scope(variant_type, normalized.c_notation)
+        if variant_type == "duplication" and (
+            (normalized.normalization_provenance or {}).get("duplication_reference_validation")
+            != "exact_local_interval"
+        ):
+            raise VariantPreparationError(
+                f"{normalized.gene} {normalized.c_notation}: The duplicated DNA "
+                "interval could not be verified against both local reference "
+                "assemblies. No classification was returned.",
+                code="protein_consequence_unresolved",
+            )
         if not scope.supported:
             raise VariantPreparationError(
                 f"{normalized.gene} {normalized.c_notation}: {scope.reason}",

@@ -11,6 +11,7 @@ from backend.domain.small_variant_projection import (
     AssemblyBaseMap,
     build_assembly_base_maps,
     expected_transcript_reference,
+    project_exact_indel,
 )
 from backend.policy.catalog import TRANSCRIPTS
 from backend.reference_data.classification_snapshot import load_classification_snapshot_index
@@ -145,3 +146,32 @@ def validate_reference_allele(gene: str, c_notation: str) -> None:
             f"configured transcript interval contains {len(expected_reference)} bp "
             f"({expected_reference}). Classification was not run."
         )
+
+
+@lru_cache(maxsize=128)
+def verified_duplication_reference(gene: str, c_notation: str) -> dict[str, str]:
+    """Verify an exact duplicated DNA interval in both local assemblies."""
+    transcript = TRANSCRIPTS.get(gene)
+    if not transcript or indel_operation(c_notation) != "dup":
+        return {}
+    variant = _parse_variant(f"{transcript}:{c_notation}")
+    if variant is None or variant.posedit.uncertain or variant.posedit.pos.uncertain:
+        return {}
+    provenance = {"duplication_reference_validation": "exact_local_interval"}
+    sequences = []
+    for assembly in ("GRCh37", "GRCh38"):
+        assembly_map = _grch38_indel_base_maps().get((gene, assembly))
+        if assembly_map is None:
+            return {}
+        allele = project_exact_indel(gene, transcript, c_notation, assembly_map)
+        sequence = expected_transcript_reference(transcript, c_notation, assembly_map)
+        if allele is None or sequence is None:
+            return {}
+        sequences.append(sequence)
+        provenance[f"duplication_{assembly.lower()}"] = (
+            f"{allele.chrom}:{allele.pos}:{allele.ref}>{allele.alt}"
+        )
+    if sequences[0] != sequences[1]:
+        raise RuntimeError(f"Reference assemblies disagree for {gene} {c_notation}")
+    provenance["duplicated_reference_bases"] = str(len(sequences[0]))
+    return provenance

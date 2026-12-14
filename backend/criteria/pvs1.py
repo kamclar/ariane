@@ -439,6 +439,15 @@ def evaluate_pvs1(
     """Evaluate the applicable ENIGMA Table 4 PVS1 branch."""
     result = _empty_result(gene)
     normalized_type = variant_type.lower()
+    if normalized_type == "duplication":
+        result["reason"] = (
+            "The exact DNA duplication has an unresolved transcript consequence. "
+            "PVS1 and PM5_PTC require a supported protein consequence or an "
+            "applicable curated RNA assessment. No loss-of-function code was "
+            "inferred from the duplicated interval alone."
+        )
+        result["review_required"] = True
+        return result
     if normalized_type not in LOF_TYPES:
         result["reason"] = f"PVS1 not applicable for {variant_type} variants"
         return result

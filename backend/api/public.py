@@ -334,7 +334,10 @@ def create_public_api_router(
                 "current ARIANE ENIGMA BRCA1/2 VCEP v1.2 implementation has a "
                 "complete automatic path. Out-of-scope or unresolved types "
                 "return an error and no VUS classification. UTR support is "
-                "limited to exact single-nucleotide substitutions."
+                "limited to exact single-nucleotide substitutions. Exact DNA "
+                "duplications verified in both local assemblies can be assessed "
+                "with an unknown protein consequence; unsupported PVS1/PTC "
+                "criteria are not inferred."
             ),
             limits=PublicApiLimits(
                 maximum_batch_items=PUBLIC_API_MAXIMUM_BATCH_ITEMS,

@@ -105,10 +105,18 @@ benign evidence.
 
 Recognized 5' UTR, 3' UTR and stop-loss inputs return
 `unsupported_variant_type`. Unresolved `unknown`, `delins`, `deletion`,
-`insertion` and `duplication` inputs return `protein_consequence_unresolved`.
+`insertion` inputs return `protein_consequence_unresolved`.
 Both errors are non-retryable and contain no classification. A precise coding
 indel normally receives a sequence-derived frameshift, nonsense or in-frame
 type before this scope check.
+
+Exact DNA duplications can be assessed with an unknown protein consequence
+when the complete allele is verified in both local GRCh37 and GRCh38 maps.
+The result retains `p.?` and records both genomic alleles in
+`normalization_provenance`. PVS1/PTC and PM5_PTC are not inferred from the
+duplicated interval. A transcript-review recommendation identifies the
+unresolved consequence. Duplication intervals that cannot be verified still
+return `protein_consequence_unresolved` without a classification.
 
 For a missense, confirmed in-frame, synonymous or relevant intronic variant,
 SpliceAI is required by the automatic Figure 1A path. If the required score is

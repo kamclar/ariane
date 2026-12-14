@@ -194,6 +194,7 @@ def test_public_api_capabilities_publish_limits_and_policy():
     }
     assert "missense" in payload["supported_variant_types"]
     assert "ptc_delins" in payload["supported_variant_types"]
+    assert "duplication" in payload["supported_variant_types"]
     assert "5utr" in payload["supported_variant_types"]
     assert "3utr" in payload["supported_variant_types"]
     assert payload["out_of_scope_variant_types"] == ["stop_lost"]
@@ -202,7 +203,6 @@ def test_public_api_capabilities_publish_limits_and_policy():
         "delins",
         "deletion",
         "insertion",
-        "duplication",
     }
     assert "no VUS classification" in payload["variant_scope_semantics"]
     assert "exact single-nucleotide substitutions" in payload["variant_scope_semantics"]
