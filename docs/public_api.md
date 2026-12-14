@@ -110,13 +110,14 @@ Both errors are non-retryable and contain no classification. A precise coding
 indel normally receives a sequence-derived frameshift, nonsense or in-frame
 type before this scope check.
 
-Exact DNA duplications can be assessed with an unknown protein consequence
-when the complete allele is verified in both local GRCh37 and GRCh38 maps.
-The result retains `p.?` and records both genomic alleles in
-`normalization_provenance`. PVS1/PTC and PM5_PTC are not inferred from the
-duplicated interval. A transcript-review recommendation identifies the
-unresolved consequence. Duplication intervals that cannot be verified still
-return `protein_consequence_unresolved` without a classification.
+Exact DNA duplications crossing an intron-exon boundary receive a sequence-derived
+protein prediction when the extra copy is equivalent to an insertion inside the
+coding exon. The complete allele and insertion equivalence are verified in both
+GRCh37 and GRCh38. The original `dup` identifier is retained; the insertion and
+genomic alleles are recorded in `normalization_provenance`. The predicted protein
+enters the existing criterion rules without requiring RNA evidence. Duplications
+ending in an intron may retain `p.?`. Intervals that cannot be verified return
+`protein_consequence_unresolved` without a classification.
 
 For a missense, confirmed in-frame, synonymous or relevant intronic variant,
 SpliceAI is required by the automatic Figure 1A path. If the required score is

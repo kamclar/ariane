@@ -51,6 +51,7 @@ def test_normalization_is_idempotent():
         ("BRCA1", "c.2102delA"),
         ("BRCA1", "c.5266dupC"),
         ("BRCA1", "c.3668_3671dup"),
+        ("BRCA1", "c.5468-10_5521dup"),
         ("BRCA2", "c.9097del"),
     ):
         first = engine.c_to_p(gene, submitted)

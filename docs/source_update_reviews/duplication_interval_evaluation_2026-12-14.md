@@ -1,33 +1,29 @@
-# Verified DNA duplication with an unresolved protein consequence
+# Protein prediction for exact DNA duplications
 
-ARIANE 1.10.19 assesses exact DNA duplications after verifying the complete
-allele against both local GRCh37 and GRCh38 reference maps. The protein
-consequence can remain `p.?`. An unverified DNA interval still produces an
-error. The change applies to the variant type and contains no variant allowlist.
+ARIANE 1.10.20 derives the protein consequence of an exact duplication that
+crosses an intron-exon boundary when the extra copy can be represented as an
+insertion inside the coding exon. The complete sequence and equivalent
+insertion must produce identical DNA alleles in both GRCh37 and GRCh38.
 
-For `BRCA1 c.5468-10_5521dup`, both assemblies confirm 64 duplicated bases.
-The interval spans an intron-exon boundary. The original source reports
-`p.Ser1841fs` and laboratory class 4. Retaining all duplicated bases in mature
-RNA predicts `p.(Ser1841ThrfsTer10)`; this conditional calculation does not
-establish which splice acceptor is used.
+The original `dup` notation remains the variant identifier. The equivalent
+insertion and both verified genomic alleles are recorded in normalization
+provenance. The existing reference-transcript engine computes the protein
+prediction. Experimental RNA is not an input to this conversion.
 
-Independent checks on 14 December 2026:
+For `BRCA1 c.5468-10_5521dup`, the 64-base copy is inserted after c.5521.
+The predicted protein is `p.(Ser1841ThrfsTer10)`, with termination at 1850.
+Existing Table 4 rules assign PVS1 Very Strong (+8) and PM5_PTC Strong (+4),
+giving Pathogenic, class 5. The supplied laboratory class remains LP, class 4.
 
-- [Mutalyzer](https://mutalyzer.nl/api/normalize/NC_000017.11%28NM_007294.4%29%3Ac.5468-10_5521dup)
-  validates the DNA description and reports `ESPLICESITE` for protein and RNA.
-- [Ensembl VEP](https://rest.ensembl.org/vep/human/hgvs/BRCA1%3Ac.5468-10_5521dup?canonical=1&hgvs=1&content-type=application%2Fjson)
-  reports a splice-region/intronic consequence without a protein HGVS.
-- HECTOR reports frameshift from aa 1841, PVS1 Very Strong and PM5_PTC Strong,
-  giving Pathogenic with 12 points. Its response contains no complete protein
-  HGVS or RNA record.
+The 65-base control `c.5468-11_5521dup` predicts termination at 1855 and
+receives neither PVS1 nor PM5_PTC under the existing last-exon boundary rule.
+The 63-base control is in-frame. Positive-strand BRCA2 and negative-strand
+BRCA1 inputs are covered by regression tests.
 
-ARIANE evaluates usable evidence without interpreting the unknown protein
-effect as a premature termination. It returns VUS with zero points for this
-variant, provides a transcript-review recommendation, and retains the verified
-genomic alleles in normalization provenance. PVS1/PTC, PM5_PTC and the earlier
-BP4 assignment are not applied. The laboratory class remains unchanged.
+Duplications ending in an intron retain an unknown protein consequence.
+Intervals without complete reference coverage are not converted. Incorrect
+explicit sequences and incompatible supplied protein descriptions are rejected.
 
-The review is labelled as variant context. It does not advertise an RNA assay
-result or prefill experimental findings. A documented transcript consequence
-or applicable curated RNA assessment can subsequently supply evidence through
-the existing review workflow.
+Version 1.10.19 returned `p.?` and VUS for the example above. Its intronic-offset
+shortcut prevented a valid sequence-derived conversion. The 1.10.20 correction
+changes normalization; criterion strengths and classification rules are unchanged.

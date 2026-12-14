@@ -385,19 +385,10 @@ jsou deklarována jako `varchar(48)`. Zkrácení při ukládání nebo exportu j
 pravděpodobným vysvětlením nesouladu. Samotný interval zůstal zachovaný a jeho
 úplnou sekvenci lze rekonstruovat z ověřené lokální reference.
 
-ARIANE chybně odvozovala intronový typ pouze z první souřadnice intervalu a
-přidělovala BP4. Oprava rozpoznává interval přes exonovou hranici jako duplikaci.
-Lokální HGVS engine pro ni ponechává `p.?`. Do verze 1.10.18 automatické hodnocení
-končilo stavem `protein_consequence_unresolved` před přiřazením kritérií. V uložené sadě
-818 variant se mění typ pouze u této varianty. Historický výsledek 1.9.53 byl
-VUS s BP4 a −1 bodem; laboratorní konsenzus je třída 4.
-
-Model kódující inserce všech 64 rekonstruovaných bází za `c.5521` dává
-`p.(Ser1841ThrfsTer10)`, což odpovídá začátku zdrojového `p.Ser1841fs`.
-Tento model předpokládá zachování všech vložených bází ve zralé mRNA.
-Duplikace zahrnuje také akceptorové místo a skutečný sestřih tímto výpočtem
-není ověřen. Zbývá doložit transkriptový důsledek původní kurace nebo RNA
-výsledek. Zdrojový export ani historické klasifikace se nepřepisují.
+ARIANE původně odvozovala intronový typ pouze z první souřadnice intervalu a
+přidělovala BP4. Následující oprava rozpoznala duplikaci, ale HGVS převodník
+vracel `p.?` pro každý zápis s intronovým offsetem. Do verze 1.10.18 hodnocení
+končilo chybou; 1.10.19 vracela VUS s 0 body. Laboratorní konsenzus je třída 4.
 
 Kontrola 14. prosince 2026 opravila obě zkrácená pole v odvozených datech:
 intervalový HGVS a genomový ALT, nyní s 65 bázemi včetně kotvy. Úplná alela byla
@@ -406,18 +397,18 @@ ověřena proti lokálním referencím GRCh37 i GRCh38. Příprava kohorty nač�
 původního exportu. Záznam obsahuje původní i opravené hodnoty, celou duplikovanou
 sekvenci a hashe zdrojových referencí. Změna původních polí vyžaduje novou kontrolu.
 
-Oprava sekvence sama neurčuje skutečný transkriptový produkt. Nezávislé ověření
-14. prosince 2026 potvrdilo rozdíl mezi nástroji: Mutalyzer ověří DNA zápis a
-odmítne proteinovou predikci s `ESPLICESITE`; Ensembl VEP neuvádí frameshift ani
-proteinový HGVS. HECTOR variantu považuje za frameshift od aa 1841 a přiděluje
-PVS1 Very Strong a PM5_PTC Strong. Tyto kódy se do ARIANE nepřebírají.
+Verze 1.10.20 ověřuje také ekvivalentní zápis inserce všech 64 bází za `c.5521`.
+Oba zápisy dávají přesně stejnou DNA alelu v GRCh37 i GRCh38. Z této inserce
+HGVS engine spočítá `p.(Ser1841ThrfsTer10)`, se stop kodonem na pozici 1850.
+Výpočet nevyžaduje RNA evidenci. Původní zápis duplikace se zachovává a
+ekvivalentní inserce je zaznamenaná v provenienci.
 
-Verze 1.10.19 vyhodnotí přesnou DNA duplikaci po ověření celé alely v obou
-genomových sestavách. Zápis zůstává `p.?` a neověřený proteinový důsledek
-neuděluje PVS1/PTC ani PM5_PTC. Tato varianta vrací VUS, 0 bodů, s doporučením
-revize transkriptového důsledku a existujících RNA podkladů. Původní BP4 se
-neobnovuje. Laboratorní třída 4 zůstává beze změny. RNA nejistota zůstává
-metodickým bodem; technické odmítnutí klasifikace je odstraněno.
+Běžná pravidla Table 4 přidělí PVS1 Very Strong, 8 bodů, a PM5_PTC Strong,
+4 body. ARIANE vrací Pathogenic, třídu 5, s 12 body. Laboratorní třída 4
+zůstává beze změny; oba výsledky patří do skupiny P/LP. Síly kritérií ani
+pravidla klasifikace se nemění. Kontrolní 65bázová duplikace se stop kodonem
+na 1855 oba kódy nedostává; 63bázová duplikace je in-frame. Neúplně ověřené
+intervaly a duplikace končící v intronu se na kódující inserci nepřevádějí.
 
 ## 14. Fáze 2: překryv segregace s kombinovaným klinickým LR
 

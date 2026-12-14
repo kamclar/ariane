@@ -159,6 +159,8 @@ def verified_duplication_reference(gene: str, c_notation: str) -> dict[str, str]
         return {}
     provenance = {"duplication_reference_validation": "exact_local_interval"}
     sequences = []
+    insertions = []
+    end = variant.posedit.pos.end
     for assembly in ("GRCh37", "GRCh38"):
         assembly_map = _grch38_indel_base_maps().get((gene, assembly))
         if assembly_map is None:
@@ -168,10 +170,21 @@ def verified_duplication_reference(gene: str, c_notation: str) -> dict[str, str]
         if allele is None or sequence is None:
             return {}
         sequences.append(sequence)
+        if (
+            end.base is not None
+            and end.base > 0
+            and not end.offset
+            and getattr(end.datum, "name", "") == "CDS_START"
+        ):
+            insertion = f"c.{end.base}_{end.base + 1}ins{sequence}"
+            if project_exact_indel(gene, transcript, insertion, assembly_map) == allele:
+                insertions.append(insertion)
         provenance[f"duplication_{assembly.lower()}"] = (
             f"{allele.chrom}:{allele.pos}:{allele.ref}>{allele.alt}"
         )
     if sequences[0] != sequences[1]:
         raise RuntimeError(f"Reference assemblies disagree for {gene} {c_notation}")
     provenance["duplicated_reference_bases"] = str(len(sequences[0]))
+    if len(insertions) == 2 and insertions[0] == insertions[1]:
+        provenance["duplication_coding_insertion"] = insertions[0]
     return provenance

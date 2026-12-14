@@ -126,13 +126,13 @@ def test_orchestrator_rejects_unresolved_coding_delins_with_explicit_reason():
     assert error.value.code == "protein_consequence_unresolved"
 
 
-def test_orchestrator_accepts_verified_dna_duplication_with_unknown_protein():
+def test_orchestrator_derives_verified_dna_duplication_frameshift():
     normalized, variant = EvidenceOrchestrationService.prepare(
         ClassificationCommand("BRCA1", "c.5468-10_5521dup")
     )
 
-    assert variant.variant_type == "duplication"
-    assert variant.p_notation == "p.?"
+    assert variant.variant_type == "frameshift"
+    assert variant.p_notation == "p.(Ser1841ThrfsTer10)"
     assert normalized.normalization_provenance["duplicated_reference_bases"] == "64"
 
 

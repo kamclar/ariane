@@ -139,7 +139,9 @@ class Pvs1CriteriaNode:
             ci.gene,
             ci.variant_type,
             ci.p_notation,
-            c_notation=ci.c_notation,
+            c_notation=(ci.normalization_provenance or {}).get(
+                "duplication_coding_insertion", ci.c_notation,
+            ),
             spliceai_score=splice.effective_score,
             dup_type=ci.dup_type,
         )

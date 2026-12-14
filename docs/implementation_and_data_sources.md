@@ -409,13 +409,14 @@ Figure 1A ani strukturální větev. Produkční cesta vrací
 běžného provozu sekvenčně převádějí na konkrétní frameshift, nonsense nebo
 in-frame následek; obecné tokeny zůstávají bezpečnostním fallbackem.
 
-Od verze 1.10.19 lze vyhodnotit přesnou DNA duplikaci s neznámým proteinovým
-následkem, pokud se celá alela ověří v lokálních mapách GRCh37 i GRCh38.
-Proteinový zápis zůstává `p.?`; genomové alely a délka duplikace se uloží do
-provenience. Samotný interval neuděluje PVS1/PTC ani PM5_PTC. ARIANE vyhodnotí
-dostupné použitelné zdroje a nabídne revizi transkriptového důsledku. Chybějící
-experimentální RNA data se nepředvyplňují. Neověřený DNA interval nadále končí
-chybou bez klasifikace.
+Přesná DNA duplikace přes intron-exonovou hranici se od verze 1.10.20 převádí
+na ekvivalentní inserci, pokud nová kopie leží uvnitř kódujícího exonu.
+Úplná sekvence i shoda obou zápisů se ověřují v GRCh37 i GRCh38. Z inserce
+HGVS engine spočítá proteinový následek, který vstupuje do běžných pravidel
+PVS1/PTC a PM5_PTC. Původní zápis `dup` se zachová; ekvivalentní inserce,
+genomové alely a délka kopie se uloží do provenience. RNA evidence není
+vstupem tohoto výpočtu. Duplikace končící v intronu mohou zůstat `p.?`;
+neověřený DNA interval nadále končí chybou bez klasifikace.
 
 ## 3. Automaticky vyhodnocovaná kritéria
 

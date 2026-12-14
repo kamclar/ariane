@@ -21,6 +21,7 @@ from backend.policy.catalog import TRANSCRIPTS
 from backend.policy.gene import active_genes, normalization_validation_variant
 from backend.variant_processing.hgvs import normalize_c_notation, normalize_protein_notation
 from backend.variant_processing.hgvs_provider import PanelProvider, load_panel_provider
+from backend.variant_processing.reference_validation import verified_duplication_reference
 
 
 _UNCERTAIN_STRUCTURAL_C = re.compile(
@@ -91,24 +92,27 @@ class HGVSEngine:
                 "invalid_hgvs_coordinate_system",
                 f"Expected {transcript}:c. HGVS, received {variant_c}",
             )
-        # Intronic offsets and uncertain structural breakpoints do not define a
-        # unique altered coding sequence. They are valid c. descriptions, but
-        # their protein consequence must remain unknown until RNA/breakpoint
-        # evidence resolves it. Biocommons intentionally does not normalize
-        # intronic c. variants without genomic sequence/alignment data.
+        provenance = dict(self.panel.provenance)
+        protein_input = variant_c
+        equivalent_c = ""
         if re.search(r"\d[+-]\d|[()]", submitted_c):
-            return ProteinConsequence(
-                gene=gene,
-                transcript=transcript,
-                protein_accession=self.panel.transcript_to_protein[transcript],
-                submitted_c_notation=submitted_c,
-                canonical_c_notation=str(variant_c).split(":", 1)[-1],
-                p_notation="p.?",
-                consequence_status="protein_consequence_unknown",
-                provenance=dict(self.panel.provenance),
-            )
+            duplication = verified_duplication_reference(gene, submitted_c)
+            equivalent_c = duplication.get("duplication_coding_insertion", "")
+            if not equivalent_c:
+                return ProteinConsequence(
+                    gene=gene,
+                    transcript=transcript,
+                    protein_accession=self.panel.transcript_to_protein[transcript],
+                    submitted_c_notation=submitted_c,
+                    canonical_c_notation=str(variant_c).split(":", 1)[-1],
+                    p_notation="p.?",
+                    consequence_status="protein_consequence_unknown",
+                    provenance=provenance,
+                )
+            protein_input = self.parser.parse_hgvs_variant(f"{transcript}:{equivalent_c}")
+            provenance.update(duplication)
         try:
-            canonical_variant = self.normalizer.normalize(variant_c)
+            canonical_variant = self.normalizer.normalize(protein_input)
             protein_variant = self.mapper.c_to_p(
                 canonical_variant,
                 pro_ac=self.panel.transcript_to_protein[transcript],
@@ -153,7 +157,7 @@ class HGVSEngine:
                 f"{type(exc).__name__}: {exc}",
             ) from exc
 
-        canonical_c = str(canonical_variant).split(":", 1)[-1]
+        canonical_c = str(variant_c if equivalent_c else canonical_variant).split(":", 1)[-1]
         raw_p = str(protein_variant).split(":", 1)[-1]
         p_notation = normalize_protein_notation(raw_p)
         if not p_notation:
@@ -175,7 +179,7 @@ class HGVSEngine:
             canonical_c_notation=canonical_c,
             p_notation=p_notation,
             consequence_status=status,
-            provenance=dict(self.panel.provenance),
+            provenance=provenance,
         )
 
 
