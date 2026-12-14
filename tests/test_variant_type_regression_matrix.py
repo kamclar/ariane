@@ -162,8 +162,8 @@ class VariantTypeRuleRoutingMatrixTests(unittest.TestCase):
             "c": "c.5266dup",
             "p": "p.(Gln1756ProfsTer74)",
             "pp4": True,
-            "required": {"PVS1", "PM5_PTC"},
-            "forbidden": {"PP4", "PP3", "BP1", "BP4", "BP7"},
+            "required": {"PVS1", "PM5_PTC", "PP4"},
+            "forbidden": {"PP3", "BP1", "BP4", "BP7"},
             "class": 5,
         },
         {

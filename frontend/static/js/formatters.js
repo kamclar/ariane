@@ -12,6 +12,7 @@
             const labels = {
                 not_found: "No matching clinical LR record was found.",
                 available: "A combined LR is available.",
+                no_informative_evidence: "The source excluded an uninformative ccLR; no combined LR is available.",
                 source_reported_zero: "The source reports a combined LR of zero.",
                 unavailable_conflict: "Combined LR is unavailable because normalized source records conflict.",
             };

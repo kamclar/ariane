@@ -277,7 +277,16 @@ def _clinical_lr_row_counts(path: Path) -> tuple[int, int]:
     return rows, without_hgvsc
 
 
-def prepare_clinical_lr(*, review_output: Path) -> None:
+def _clinical_lr_release(check: dict[str, Any], release_date: date | None) -> str:
+    if release_date is not None:
+        return release_date.isoformat()
+    value = str(check["remote_data_version"])
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        return date.fromisoformat(value).isoformat()
+    raise RuntimeError("Clinical LR dataVersion does not identify a release date; supply --release-date from the publisher build record.")
+
+
+def prepare_clinical_lr(*, review_output: Path, release_date: date | None = None) -> None:
     source_manifest_path = ROOT / "data/sources/enigma/clinical_lr_sources.manifest.json"
     source_manifest = json.loads(source_manifest_path.read_text(encoding="utf-8"))
     pinned_snapshot = json.loads(CLINICAL_LR_SNAPSHOT.read_text(encoding="utf-8"))
@@ -290,9 +299,7 @@ def prepare_clinical_lr(*, review_output: Path) -> None:
         )
         if check["status"] == "current":
             raise RuntimeError("Clinical LR already matches the approved baseline")
-        release = str(check["remote_data_version"])
-        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", release):
-            raise RuntimeError(f"Clinical LR dataVersion is not an ISO date: {release!r}")
+        release = _clinical_lr_release(check, release_date)
         candidate_bb = Path(check["candidate_file"])
         source_dir = source_manifest_path.parent
         final_bb = source_dir / f"BRCAmfa.hg38.{release}.bb"
@@ -388,6 +395,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", choices=SUPPORTED_SOURCES, required=True)
     parser.add_argument("--review-output", type=Path, required=True)
+    parser.add_argument("--release-date", type=date.fromisoformat, help="Clinical LR release date verified against the publisher build record.")
     parser.add_argument(
         "--write",
         action="store_true",
@@ -399,7 +407,7 @@ def main() -> int:
     if args.source == EREPO_SOURCE:
         prepare_erepo(review_output=args.review_output)
     else:
-        prepare_clinical_lr(review_output=args.review_output)
+        prepare_clinical_lr(review_output=args.review_output, release_date=args.release_date)
     print(f"Prepared {args.source} candidate in {args.review_output}")
     return 0
 

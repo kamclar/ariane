@@ -10,6 +10,10 @@ on:
         options:
           - enigma_erepo_vcep_assertions
           - enigma_clinical_lr
+      release_date:
+        description: Clinical LR release date verified from the publisher build record (YYYY-MM-DD)
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -40,12 +44,15 @@ jobs:
 
       - name: Build candidate snapshot and review report
         id: candidate
+        env:
+          SOURCE_RELEASE_DATE: ${{ inputs.release_date }}
         run: |
           review_path="docs/source_update_reviews/${{ inputs.source }}_$(date -u +%F).md"
-          python scripts/prepare_source_update.py \
-            --source "${{ inputs.source }}" \
-            --review-output "$review_path" \
-            --write
+          arguments=(--source "${{ inputs.source }}" --review-output "$review_path" --write)
+          if [[ -n "$SOURCE_RELEASE_DATE" ]]; then
+            arguments+=(--release-date "$SOURCE_RELEASE_DATE")
+          fi
+          python scripts/prepare_source_update.py "${arguments[@]}"
           echo "review_path=$review_path" >> "$GITHUB_OUTPUT"
 
       - name: Validate complete candidate

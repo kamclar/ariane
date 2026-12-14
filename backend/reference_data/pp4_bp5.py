@@ -216,12 +216,20 @@ def load_pp4_bp5_snapshot() -> tuple[dict[str, dict[str, Any]], dict[str, str]]:
         lr = record.get("combined_lr")
         lr_status = record.get("likelihood_ratio_status")
         expected_lr_status = (
-            "unavailable_conflict"
+            "no_informative_evidence"
+            if lr is None and record.get("automatic_application_status") == "not_informative"
+            else "unavailable_conflict"
             if lr is None
             else "source_reported_zero"
             if lr == 0
             else "available"
         )
+        if lr_status == "no_informative_evidence" and (
+            record.get("automatic_combination_allowed") or record.get("criterion") or record.get("points")
+            or any(item.get("included_in_combined_lr", True)
+                   for component in record["source_components"] for item in component["clinical_data"])
+        ):
+            raise RuntimeError("An uninformative clinical LR record cannot contain applied evidence")
         if lr_status != expected_lr_status:
             raise RuntimeError(
                 "PP4/BP5 clinical LR snapshot has an inconsistent likelihood-ratio status"
@@ -339,6 +347,7 @@ def evaluate_pp4_bp5(gene: str, c_notation: str) -> Dict:
         for component in result["source_components"]
         for item in component.get("clinical_data", [])
         if isinstance(item, dict) and item.get("lr") is not None
+        and item.get("included_in_combined_lr", True)
     ]
     clinical_evidence_types = sorted({
         str(item.get("data_type") or "").strip()
@@ -351,6 +360,13 @@ def evaluate_pp4_bp5(gene: str, c_notation: str) -> Dict:
     result["independent_evidence_contribution_count"] = result[
         "independent_source_group_count"
     ]
+    if result["likelihood_ratio_status"] == "no_informative_evidence":
+        result["reason"] = (
+            "The only clinical evidence is a Zanti 2025 ccLR labelled No evidence*. "
+            "Following ENIGMA VCEP guidance, UCSC excludes this value because of "
+            "insufficient carrier or dataset support. No combined LR or PP4/BP5 code applies."
+        )
+        return result
     if not result["automatic_combination_allowed"]:
         result["reason"] = result["overlap_assessment_note"] or (
             "The published clinical LR record requires expert source review, so "

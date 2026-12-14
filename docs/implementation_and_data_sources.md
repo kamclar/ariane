@@ -875,15 +875,15 @@ třídu na PP4/BP5.
 
 Připnuté vstupy a odvozený snapshot jsou:
 
-- `data/sources/enigma/BRCAmfa.hg38.2026-08-18.bb`,
-- `data/sources/enigma/BRCAmfa.hg38.2026-08-18.bed`,
+- `data/sources/enigma/BRCAmfa.hg38.2026-11-05.bb`,
+- `data/sources/enigma/BRCAmfa.hg38.2026-11-05.bed`,
 - `data/sources/enigma/clinical_lr_sources.manifest.json`,
 - `data/precomputed/brca_pp4_clinical_lr_snapshot.index.json`,
 - `data/precomputed/brca_pp4_clinical_lr_snapshot.metadata.json`.
 
 BigBed i textový BED mají samostatný SHA-256 checksum. Manifest rozlišuje
 `target_specification` a `clinical_lr_data_release`, popisuje přesných 26 polí
-`bed9+17`, očekává 13 481 zdrojových řádků a zakazuje runtime síťový lookup i
+`bed9+17`, očekává 13 182 zdrojových řádků a zakazuje runtime síťový lookup i
 automatickou aktivaci nové verze.
 
 Odvozený JSON snapshot i jeho metadata se zapisují jako UTF-8 s konci řádků
@@ -891,33 +891,39 @@ LF bez ohledu na operační systém, na kterém probíhá sestavení. Checksum j
 shodný po Git checkoutu na Windows i Linuxu.
 
 Každá zdrojová `c.` notace před uložením projde stejným lokálním
-`biocommons.hgvs` enginem jako uživatelský vstup. Builder vyřadil 210 řádků
-bez transkriptové `c.` notace a 26 řádků, které neprošly lokálním ověřením
-reference. Snapshot obsahuje 12 950 normalizovaných variantových záznamů.
-Z nich je 12 656 způsobilých pro automatické použití. U 294 alel vedlo více
-zdrojových řádků po normalizaci ke stejnému klíči, ale s rozdílným
-`combinedLR`. Tyto záznamy mají stav `review_required`, nepřidávají body a
-ARIANE si žádnou hodnotu sama nevybírá.
+`biocommons.hgvs` enginem jako uživatelský vstup. Builder vyřadil 235 řádků,
+které neprošly lokálním ověřením reference; žádný není vynechán kvůli absenci
+transkriptové notace. Snapshot obsahuje 12 947 normalizovaných variant.
+Z nich má 5 863 použitelnou číselnou hodnotu combined LR a 7 084 má pouze
+vyloučené case-control pozorování. UCSC ve vydání z 5. listopadu 2026 sloučilo
+ekvivalentní alely. V aktuálním snapshotu proto nejsou konfliktní duplicitní
+řádky; obecná kontrola konfliktů při importu zůstává zachována.
 
-Metadata konfliktů uvádějí tři samostatné počty. `variant_count` je počet
-dotčených alel, `source_row_count` je počet všech zdrojových řádků v těchto
-konfliktech a `excess_source_row_count` je počet řádků nad rámec jednoho řádku
-na alelu. Aktuální hodnoty jsou 294 variant, 589 zdrojových řádků a 295
-přebytečných řádků. Stav `conflicting_normalized_source_rows` zůstává u
-jednotlivých variant, kde popisuje důvod požadované revize.
+Podle pokynu ENIGMA VCEP, zveřejněného v UCSC Methods a Changelogu,
+se Zanti 2025 ccLR s označením `No evidence*` do combined LR nezapočítává.
+Důvodem jsou nedostatečné počty nosičů nebo u BRCA2 data pouze z jednoho
+datasetu. Zdrojovou hodnotu ARIANE uchovává s
+`included_in_combined_lr=false` a důvodem vyloučení. Nezvyšuje počet použitých
+typů evidence ani příspěvků pro samostatné BP5 Strong. Připnutý snapshot
+obsahuje 8 261 takových vyřazených ccLR; 1 177 záznamů má vedle nich jinou
+klinickou evidenci. Hodnotu combined LR stále přebírá ARIANE od vydavatele.
+Při importu kontroluje, že kombinace u označeného ccLR odpovídá součinu
+ostatních zveřejněných typů v mezích zaokrouhlení.
 
-Každý záznam má také `likelihood_ratio_status`. Hodnota `available` označuje
-kladné číselné LR, `source_reported_zero` označuje LR 0 uvedené přímo zdrojem a
-`unavailable_conflict` označuje LR, které nelze použít kvůli konfliktním
-normalizovaným řádkům. Pole `log10_combined_lr` je u nuly i nedostupného LR
-prázdné, ale tyto případy se podle strukturovaného stavu nezaměňují. Snapshot
-obsahuje 12 285 kladných LR, 371 zdrojem uvedených nul a 294 nedostupných LR.
+`likelihood_ratio_status` rozlišuje `available` pro kladné LR,
+`source_reported_zero` pro nulu uvedenou vydavatelem,
+`no_informative_evidence` pro záznam bez použitelné klinické složky a
+`unavailable_conflict` pro nevyřešený konflikt řádků. Prázdná hodnota se
+nikdy nepřevádí na nulu. Snapshot obsahuje 5 835 kladných LR, 28 nul a
+7 084 záznamů bez informativního LR. U poslední skupiny se nepřiděluje
+PP4 ani BP5 a nevzniká automatický požadavek na potvrzení tohoto ccLR.
 
-Například `BRCA1 c.509G>A` nyní používá vydané kombinované LR `0,03947`, takže
-splňuje BP5 Strong. `BRCA1 c.4185G>A` používá LR `328,18363`, tedy PP4 Strong.
-`BRCA2 c.9891_9894dup` používá LR `0,41018`, tedy BP5 Supporting. Naproti tomu
-`BRCA1 c.5266dup` zůstává bez automatického PP4/BP5, protože normalizované
-zdrojové řádky obsahují vzájemně neslučitelné hodnoty.
+Například `BRCA1 c.509G>A` používá LR `0,039469`, tedy BP5 Strong;
+`BRCA1 c.4185G>A` používá LR `328,18`, tedy PP4 Strong.
+`BRCA2 c.9891_9894dup` má LR `0,41018`, tedy BP5 Supporting.
+Po sloučení zdrojových alel má `BRCA1 c.5266dup` jediné publikované
+combined LR `1,3618e90`, tedy PP4 Very Strong. Síla ani počet bodů se
+neodvozují z počtu dřívějších duplicitních řádků.
 
 Síla BP5 a její použití v konečné klasifikační kombinaci jsou dvě oddělená
 rozhodnutí. ENIGMA Table 3 dovoluje Class 2 z jediného Strong benigního kódu

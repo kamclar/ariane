@@ -254,14 +254,18 @@ def _publication_components(row: dict[str, str]) -> list[dict]:
 
 def _source_component(
     row: dict[str, str],
-    combined_lr: float,
+    combined_lr: float | None,
     source_context: SourceContext,
 ) -> dict:
     clinical_data = []
     for data_type, field in CLINICAL_TYPE_COLUMNS.items():
         value = _optional_float(row[field])
         if value is not None:
-            clinical_data.append({"data_type": data_type, "lr": value})
+            item = {"data_type": data_type, "lr": value, "included_in_combined_lr": True}
+            if data_type == "case_control" and row["zantiSuggestedCode"].strip() == "No evidence*":
+                item.update(included_in_combined_lr=False,
+                    exclusion_reason="Zanti 2025 No evidence*: insufficient carriers or BRCA2 data from only one dataset; excluded following ENIGMA VCEP guidance.")
+            clinical_data.append(item)
     publications = _publication_components(row)
     return {
         "source_id": source_context.dataset_id,
@@ -299,10 +303,17 @@ def _record_from_row(
     transcript = row["name"].split(":", 1)[0]
     gene = TRANSCRIPTS[transcript]
     combined_lr = _optional_float(row["combinedLR"])
-    if combined_lr is None:
-        raise RuntimeError(f"Published combined LR is missing for {row['name']}")
-    code, strength, points = strength_for_lr(combined_lr)
     component = _source_component(row, combined_lr, source_context)
+    active = [item["lr"] for item in component["clinical_data"] if item["included_in_combined_lr"]]
+    excluded = [item for item in component["clinical_data"] if not item["included_in_combined_lr"]]
+    if excluded:
+        if not active and combined_lr is not None:
+            raise RuntimeError(f"Excluded ccLR has no other evidence but a combined LR is reported: {row['name']}")
+        if active and (combined_lr is None or not math.isclose(combined_lr, math.prod(active), rel_tol=5e-4)):
+            raise RuntimeError(f"Published combined LR does not exclude the uninformative ccLR: {row['name']}")
+    if combined_lr is None and (not excluded or active):
+        raise RuntimeError(f"Published combined LR is missing for {row['name']}")
+    code, strength, points = strength_for_lr(combined_lr) if combined_lr is not None else (None, None, 0)
     return {
         "gene": gene,
         "reference_transcript": transcript,
@@ -320,18 +331,18 @@ def _record_from_row(
         "candidate_combined_lr": combined_lr,
         "combined_lr": combined_lr,
         "likelihood_ratio_status": (
-            "source_reported_zero" if combined_lr == 0 else "available"
+            "no_informative_evidence" if combined_lr is None else "source_reported_zero" if combined_lr == 0 else "available"
         ),
-        "log10_combined_lr": math.log10(combined_lr) if combined_lr > 0 else None,
+        "log10_combined_lr": math.log10(combined_lr) if combined_lr is not None and combined_lr > 0 else None,
         "criterion": code,
         "strength": strength,
         "points": points,
         "informative": code is not None,
-        "automatic_application_status": "eligible",
+        "automatic_application_status": "eligible" if combined_lr is not None else "not_informative",
         "overlap_status": "source_curated_combination",
         "double_counting_risk": False,
         "source_reported_overlap_caveat": True,
-        "automatic_combination_allowed": True,
+        "automatic_combination_allowed": combined_lr is not None,
         "assessment_note": (
             "ARIANE uses the combined LR published by the UCSC ENIGMA track as one "
             "evidence item and does not multiply its publication components again. "
@@ -352,6 +363,29 @@ def _record_from_row(
         "source_acmg_label": row["ACMGcode"],
         "source_hgvsp": row["HGVSp"],
     }
+
+
+
+def _add_notation_aliases(records, source_context, indel_records, indel_aliases):
+    for source in source_context.manifest.get("notation_alias_sources", []):
+        path = source_context.path.parent / source["file"]
+        if not path.resolve().is_relative_to(source_context.path.parent.resolve()) or sha256(path) != source["sha256"]:
+            raise RuntimeError("Clinical LR notation alias source checksum or path is invalid")
+        with path.open(encoding="utf-8", newline="") as handle:
+            for values in csv.reader(handle, delimiter="\t"):
+                transcript, separator, notation = values[3].partition(":")
+                if transcript not in TRANSCRIPTS or not separator or not notation.startswith("c."):
+                    continue
+                gene = TRANSCRIPTS[transcript]
+                if f"{gene}:{notation}" in records:
+                    continue
+                try:
+                    canonical, _, _ = canonicalize_source_variant(gene, notation, indel_records, indel_aliases)
+                except (ValueError, RuntimeError):
+                    continue
+                record = records.get(f"{gene}:{canonical}")
+                if record:
+                    record["input_c_notations"] = sorted(set(record["input_c_notations"]) | {notation})
 
 
 def build(
@@ -490,6 +524,7 @@ def build(
             f"{excluded['no_reference_transcript_hgvsc']}"
         )
 
+    _add_notation_aliases(records, source_context, indel_records, indel_aliases)
     records = dict(sorted(records.items()))
     output.parent.mkdir(parents=True, exist_ok=True)
     _write_json_lf(output, records)
@@ -518,6 +553,13 @@ def build(
         item["data_type"]
         for record in records.values()
         for item in record["source_components"][0]["clinical_data"]
+        if item.get("included_in_combined_lr", True)
+    )
+    excluded_cc = sum(
+        not item.get("included_in_combined_lr", True)
+        for record in records.values()
+        for component in record["source_components"]
+        for item in component["clinical_data"]
     )
     metadata = {
         "dataset": "BRCA1/2 combined clinical likelihood-ratio snapshot",
@@ -550,6 +592,7 @@ def build(
         "automatic_application_statuses": dict(sorted(application_statuses.items())),
         "likelihood_ratio_statuses": dict(sorted(likelihood_ratio_statuses.items())),
         "clinical_evidence_type_records": dict(sorted(evidence_type_counts.items())),
+        "excluded_case_control_records": excluded_cc,
         "normalization_conflicts": normalization_conflicts,
         "combination_policy": {
             "method": "use publisher-combined LR without recomputing publication components",
@@ -557,6 +600,7 @@ def build(
             "component_codes_scored_separately": False,
             "external_source_multiplication": "not allowed",
             "source_reported_residual_overlap_caveat": True,
+            "uninformative_case_control": "No evidence* ccLR retained for audit and excluded from combined LR and contribution counts",
         },
         "normalization": {
             "method": "biocommons.hgvs with checksum-pinned cdot panel provider",

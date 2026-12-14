@@ -130,7 +130,7 @@ class ClinicalLrAudit(BaseModel):
     application_status: str = "not_found"
     likelihood_ratio: float | None = None
     likelihood_ratio_status: Literal[
-        "not_found", "available", "source_reported_zero", "unavailable_conflict"
+        "not_found", "available", "source_reported_zero", "unavailable_conflict", "no_informative_evidence"
     ] = "not_found"
     candidate_likelihood_ratio: float | None = None
     code: str | None = None

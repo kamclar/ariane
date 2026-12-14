@@ -40,28 +40,28 @@ class PrecomputedSnapshotTests(unittest.TestCase):
         self.assertEqual(metadata["source_manifest"]["schema_version"], 3)
         self.assertEqual(
             metadata["automatic_application_statuses"],
-            {"eligible": 12656, "review_required": 294},
+            {"eligible": 5863, "not_informative": 7084},
         )
-        self.assertEqual(metadata["rows_seen"], 13481)
-        self.assertEqual(metadata["records"], 12950)
+        self.assertEqual(metadata["rows_seen"], 13182)
+        self.assertEqual(metadata["records"], 12947)
         self.assertEqual(
             metadata["criteria"],
-            {"BP5": 5497, "PP4": 1720, "not_informative": 5733},
+            {"BP5": 2741, "PP4": 1044, "not_informative": 9162},
         )
         self.assertEqual(
             metadata["likelihood_ratio_statuses"],
             {
-                "available": 12285,
-                "source_reported_zero": 371,
-                "unavailable_conflict": 294,
+                "available": 5835,
+                "source_reported_zero": 28,
+                "no_informative_evidence": 7084,
             },
         )
         self.assertEqual(
             metadata["normalization_conflicts"],
             {
-                "variant_count": 294,
-                "source_row_count": 589,
-                "excess_source_row_count": 295,
+                "variant_count": 0,
+                "source_row_count": 0,
+                "excess_source_row_count": 0,
             },
         )
         self.assertEqual(metadata["records"], len(records))
@@ -70,9 +70,9 @@ class PrecomputedSnapshotTests(unittest.TestCase):
             metadata["source_manifest_sha256"],
             hashlib.sha256(source_manifest_path.read_bytes()).hexdigest(),
         )
-        self.assertEqual(metadata["excluded"]["no_reference_transcript_hgvsc"], 210)
+        self.assertEqual(metadata["excluded"].get("no_reference_transcript_hgvsc", 0), 0)
         self.assertEqual(
-            metadata["excluded"]["reference_transcript_hgvs_not_validated"], 26
+            metadata["excluded"]["reference_transcript_hgvs_not_validated"], 235
         )
         self.assertNotIn("conflicting_normalized_source_rows", metadata["excluded"])
         self.assertEqual(
@@ -84,29 +84,18 @@ class PrecomputedSnapshotTests(unittest.TestCase):
             "biocommons.hgvs",
         )
 
-    def test_conflicting_normalized_c5266_alias_requires_source_review(self):
+    def test_publisher_merged_c5266_alias_has_one_combined_lr(self):
         from backend.reference_data.pp4_bp5 import evaluate_pp4_bp5
 
         canonical = evaluate_pp4_bp5("BRCA1", "c.5266dup")
         alias = evaluate_pp4_bp5("BRCA1", "c.5266dupC")
-        self.assertFalse(canonical["applies"])
-        self.assertEqual(canonical["application_status"], "review_required")
-        self.assertTrue(canonical["double_counting_risk"])
-        self.assertFalse(canonical["automatic_combination_allowed"])
-        self.assertIsNone(canonical["likelihood_ratio"])
-        self.assertEqual(
-            canonical["likelihood_ratio_status"], "unavailable_conflict"
-        )
-        self.assertIsNone(canonical["candidate_likelihood_ratio"])
-        self.assertEqual(
-            alias["candidate_likelihood_ratio"],
-            canonical["candidate_likelihood_ratio"],
-        )
-        self.assertEqual(canonical["overlap_status"], "conflicting_normalized_source_rows")
-        self.assertEqual(
-            {pmid for item in canonical["source_components"] for pmid in item["pmids"]},
-            {"31853058", "40413188"},
-        )
+        self.assertTrue(canonical["applies"])
+        self.assertEqual((canonical["code"],canonical["strength"]),("PP4","Very Strong"))
+        self.assertEqual(canonical["likelihood_ratio"],1.3618e90)
+        self.assertEqual(alias["likelihood_ratio"],canonical["likelihood_ratio"])
+        self.assertEqual(canonical["source_bundle_count"],1)
+        self.assertFalse(canonical["double_counting_risk"])
+        self.assertEqual(canonical["overlap_status"],"source_curated_combination")
 
     def test_c509_uses_publisher_combined_lr_as_bp5_strong(self):
         from backend.reference_data.pp4_bp5 import evaluate_pp4_bp5
@@ -118,7 +107,7 @@ class PrecomputedSnapshotTests(unittest.TestCase):
         self.assertEqual(result["application_status"], "applied")
         self.assertEqual(result["overlap_status"], "source_curated_combination")
         self.assertFalse(result["double_counting_risk"])
-        self.assertAlmostEqual(result["likelihood_ratio"], 0.03947)
+        self.assertAlmostEqual(result["likelihood_ratio"], 0.039469)
         self.assertEqual(result["likelihood_ratio_status"], "available")
         self.assertTrue(result["source_reported_overlap_caveat"])
         self.assertEqual(
@@ -140,7 +129,7 @@ class PrecomputedSnapshotTests(unittest.TestCase):
     def test_source_reported_zero_lr_is_distinct_from_unavailable_lr(self):
         from backend.reference_data.pp4_bp5 import evaluate_pp4_bp5
 
-        result = evaluate_pp4_bp5("BRCA1", "c.1534C>T")
+        result = evaluate_pp4_bp5("BRCA1", "c.2060A>C")
 
         self.assertTrue(result["applies"])
         self.assertEqual(result["likelihood_ratio"], 0.0)
@@ -165,7 +154,7 @@ class PrecomputedSnapshotTests(unittest.TestCase):
         self.assertEqual(comparison["vcep_label"], "PP4 Moderate")
         self.assertEqual(comparison["threshold_operator"], ">=")
         self.assertEqual(comparison["threshold_value"], 4.3)
-        self.assertIn("combined LR=4.31493", comparison["reason"])
+        self.assertIn("combined LR=4.3149", comparison["reason"])
         self.assertIn("VCEP threshold result", result["reason"])
 
     def test_unknown_source_acmg_label_fails_closed(self):
@@ -208,7 +197,7 @@ class PrecomputedSnapshotTests(unittest.TestCase):
         )
         self.assertEqual(
             sum(item["status"] == "different" for item in comparisons),
-            40,
+            29,
         )
 
     def test_single_lr_bp5_strong_is_not_single_strong_class2_eligible(self):
@@ -244,18 +233,17 @@ class PrecomputedSnapshotTests(unittest.TestCase):
         self.assertEqual(source_spelling["likelihood_ratio"], canonical["likelihood_ratio"])
         self.assertEqual(set(canonical["source_components"][0]["pmids"]), {"31853058"})
 
-    def test_conflicting_normalized_c475_del_rows_require_source_review(self):
+    def test_publisher_merged_c475_del_uses_one_reviewed_combination(self):
         from backend.reference_data.pp4_bp5 import evaluate_pp4_bp5
 
         result = evaluate_pp4_bp5("BRCA2", "c.475+4del")
-        self.assertFalse(result["applies"])
-        self.assertEqual(result["application_status"], "review_required")
-        self.assertEqual(result["overlap_status"], "conflicting_normalized_source_rows")
-        self.assertIsNone(result["likelihood_ratio"])
-        self.assertEqual(
-            {pmid for item in result["source_components"] for pmid in item["pmids"]},
-            {"31131967", "31853058", "40413188"},
-        )
+        self.assertTrue(result["applies"])
+        self.assertEqual((result["code"],result["strength"]),("PP4","Strong"))
+        self.assertEqual(result["likelihood_ratio"],73.384)
+        self.assertEqual(result["source_bundle_count"],1)
+        self.assertEqual(result["likelihood_ratio_contribution_count"],2)
+        self.assertEqual({pmid for item in result["source_components"] for pmid in item["pmids"]},
+                         {"31131967","31853058","40413188"})
 
     def test_c3891_del_uses_publisher_combined_lr_as_bp5_strong(self):
         from backend.reference_data.pp4_bp5 import evaluate_pp4_bp5
@@ -265,7 +253,7 @@ class PrecomputedSnapshotTests(unittest.TestCase):
         self.assertEqual(result["code"], "BP5")
         self.assertEqual(result["strength"], "Strong")
         self.assertEqual(result["application_status"], "applied")
-        self.assertAlmostEqual(result["likelihood_ratio"], 0.02896)
+        self.assertAlmostEqual(result["likelihood_ratio"], 0.028961)
         self.assertEqual(
             set(result["source_components"][0]["pmids"]),
             {"31131967", "34597585", "40413188"},
@@ -279,7 +267,7 @@ class PrecomputedSnapshotTests(unittest.TestCase):
         self.assertEqual(result["code"], "PP4")
         self.assertEqual(result["strength"], "Strong")
         self.assertEqual(result["points"], 4)
-        self.assertAlmostEqual(result["likelihood_ratio"], 328.18363)
+        self.assertAlmostEqual(result["likelihood_ratio"], 328.18)
         self.assertEqual(
             set(result["source_components"][0]["pmids"]),
             {"31131967", "31853058"},
@@ -542,7 +530,7 @@ class ClassificationInputIntegrationTests(unittest.TestCase):
             "\n".join(result.warnings),
         )
 
-    def test_c5266_conflicting_clinical_lr_rows_require_review(self):
+    def test_c5266_publisher_merged_clinical_lr_is_applied_once(self):
         from backend.main import CLASSIFICATION_API
 
         with patch("backend.lookups.spliceai.get_spliceai_score", return_value=None), patch(
@@ -554,10 +542,12 @@ class ClassificationInputIntegrationTests(unittest.TestCase):
                 CLASSIFICATION_API.classify_uncached("BRCA1", "c.5266dup", "p.(Gln1756ProfsTer74)")
             )
 
-        self.assertNotIn("PP4", {criterion.name for criterion in result.criteria})
-        self.assertEqual(result.clinical_lr_audit.application_status, "review_required")
-        self.assertTrue(result.clinical_lr_audit.double_counting_risk)
-        self.assertTrue(
+        pp4 = [criterion for criterion in result.criteria if criterion.name == "PP4"]
+        self.assertEqual(len(pp4), 1)
+        self.assertEqual(pp4[0].strength, "Very Strong")
+        self.assertEqual(result.clinical_lr_audit.application_status, "applied")
+        self.assertFalse(result.clinical_lr_audit.double_counting_risk)
+        self.assertFalse(
             any("expert source review is required" in item.lower() for item in result.warnings)
         )
 
@@ -596,7 +586,7 @@ class ClassificationInputIntegrationTests(unittest.TestCase):
         self.assertEqual(result.clinical_lr_audit.application_status, "applied")
         self.assertAlmostEqual(
             result.clinical_lr_audit.likelihood_ratio,
-            0.03947,
+            0.039469,
         )
 
     def test_c3247a_to_c_receives_bp1_and_variant_specific_pp4(self):
@@ -632,7 +622,7 @@ class ClassificationInputIntegrationTests(unittest.TestCase):
         self.assertEqual(criteria["BP1"].points, -4)
         self.assertEqual(criteria["PP4"].strength, "Moderate")
         self.assertEqual(criteria["PP4"].points, 2)
-        self.assertIn("combined LR=8.9313", criteria["PP4"].reason)
+        self.assertIn("combined LR=7.3813", criteria["PP4"].reason)
         self.assertIn("PMID 31853058, 40413188", criteria["PP4"].reason)
         self.assertEqual(result.total_points, -2)
         self.assertEqual(result.predicted_class, 3)

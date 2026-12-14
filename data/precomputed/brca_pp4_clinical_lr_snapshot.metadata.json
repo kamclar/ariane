@@ -1,730 +1,905 @@
 {
   "automatic_application_statuses": {
-    "eligible": 12656,
-    "review_required": 294
+    "eligible": 5863,
+    "not_informative": 7084
   },
   "clinical_evidence_type_records": {
-    "case_control": 10724,
-    "cooccurrence": 1307,
-    "family_history": 4054,
-    "pathology": 493,
-    "segregation": 559
+    "case_control": 2552,
+    "cooccurrence": 1320,
+    "family_history": 4244,
+    "pathology": 497,
+    "segregation": 564
   },
-  "clinical_lr_data_release": "UCSC ENIGMA BRCAmfa 2026-08-18",
+  "clinical_lr_data_release": "UCSC ENIGMA BRCAmfa 2026-11-05",
   "combination_policy": {
     "component_codes_scored_separately": false,
     "external_source_multiplication": "not allowed",
     "method": "use publisher-combined LR without recomputing publication components",
     "single_final_code": true,
-    "source_reported_residual_overlap_caveat": true
+    "source_reported_residual_overlap_caveat": true,
+    "uninformative_case_control": "No evidence* ccLR retained for audit and excluded from combined LR and contribution counts"
   },
-  "created_utc": "2026-09-01T08:37:15.566500+00:00",
+  "created_utc": "2026-12-14T09:51:36.192743+00:00",
   "criteria": {
-    "BP5": 5497,
-    "PP4": 1720,
-    "not_informative": 5733
+    "BP5": 2741,
+    "PP4": 1044,
+    "not_informative": 9162
   },
   "dataset": "BRCA1/2 combined clinical likelihood-ratio snapshot",
   "excluded": {
-    "no_reference_transcript_hgvsc": 210,
-    "reference_transcript_hgvs_not_validated": 26
+    "reference_transcript_hgvs_not_validated": 235
   },
+  "excluded_case_control_records": 8261,
   "excluded_source_records": [
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314431:T>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-1276T>C: HGVSInvalidIntervalError: c.-1276 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-1276T>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314437:G>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-1270G>C: HGVSInvalidIntervalError: c.-1270 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-1270G>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314455:T>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-1252T>C: HGVSInvalidIntervalError: c.-1252 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-1252T>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314457:C>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-1250C>T: HGVSInvalidIntervalError: c.-1250 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-1250C>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314461:C>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-1246C>T: HGVSInvalidIntervalError: c.-1246 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-1246C>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314470:G>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-1237G>C: HGVSInvalidIntervalError: c.-1237 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-1237G>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314471:G>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-1236G>A: HGVSInvalidIntervalError: c.-1236 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-1236G>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314484:C>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-1223C>T: HGVSInvalidIntervalError: c.-1223 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-1223C>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314489:G>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-1218G>A: HGVSInvalidIntervalError: c.-1218 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-1218G>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314490:A>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-1217A>T: HGVSInvalidIntervalError: c.-1217 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-1217A>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314490:A>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-1217A>G: HGVSInvalidIntervalError: c.-1217 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-1217A>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314524:C>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-1183C>T: HGVSInvalidIntervalError: c.-1183 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-1183C>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314529:A>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-1178A>G: HGVSInvalidIntervalError: c.-1178 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-1178A>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314533:A>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-1174A>G: HGVSInvalidIntervalError: c.-1174 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-1174A>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314538:GGT>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-1169G>A: HGVSInvalidIntervalError: c.-1169 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-1169G>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314538:G>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-1167_-1166del: HGVSInvalidIntervalError: c.-1167 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-1167_-1166del"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314540:T>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-1167T>C: HGVSInvalidIntervalError: c.-1167 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-1167T>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314545:C>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-1162C>T: HGVSInvalidIntervalError: c.-1162 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-1162C>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314546:G>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-1161G>A: HGVSInvalidIntervalError: c.-1161 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-1161G>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314548:A>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-1159A>G: HGVSInvalidIntervalError: c.-1159 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-1159A>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314550:C>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-1157C>G: HGVSInvalidIntervalError: c.-1157 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-1157C>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314580:G>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-1127G>C: HGVSInvalidIntervalError: c.-1127 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-1127G>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314598:C>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-1109C>T: HGVSInvalidIntervalError: c.-1109 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-1109C>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314604:G>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-1103G>A: HGVSInvalidIntervalError: c.-1103 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-1103G>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314611:G>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-1096G>A: HGVSInvalidIntervalError: c.-1096 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-1096G>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314628:A>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-1079A>G: HGVSInvalidIntervalError: c.-1079 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-1079A>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314648:T>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-1059T>C: HGVSInvalidIntervalError: c.-1059 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-1059T>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314650:A>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-1057A>G: HGVSInvalidIntervalError: c.-1057 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-1057A>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314783:C>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-924C>A: HGVSInvalidIntervalError: c.-924 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-924C>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314799:C>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-908C>T: HGVSInvalidIntervalError: c.-908 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-908C>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314858:A>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-849A>G: HGVSInvalidIntervalError: c.-849 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-849A>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314860:A>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-847A>T: HGVSInvalidIntervalError: c.-847 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-847A>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314860:A>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-847A>G: HGVSInvalidIntervalError: c.-847 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-847A>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314861:A>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-846A>G: HGVSInvalidIntervalError: c.-846 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-846A>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314865:A>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-842A>G: HGVSInvalidIntervalError: c.-842 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-842A>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314884:T>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-823T>C: HGVSInvalidIntervalError: c.-823 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-823T>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314888:G>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-819G>A: HGVSInvalidIntervalError: c.-819 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-819G>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314906:T>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-801T>A: HGVSInvalidIntervalError: c.-801 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-801T>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314907:T>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-799dup: HGVSInvalidIntervalError: c.-799 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-799dup"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314907:T>TC"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-800T>G: HGVSInvalidIntervalError: c.-800 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-800T>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314909:A>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-798A>C: HGVSInvalidIntervalError: c.-798 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-798A>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314911:G>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-796G>T: HGVSInvalidIntervalError: c.-796 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-796G>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314916:A>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-791A>C: HGVSInvalidIntervalError: c.-791 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-791A>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314921:A>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-786A>G: HGVSInvalidIntervalError: c.-786 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-786A>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314926:G>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-781G>C: HGVSInvalidIntervalError: c.-781 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-781G>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314928:T>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-779T>C: HGVSInvalidIntervalError: c.-779 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-779T>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314943:A>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-764A>G: HGVSInvalidIntervalError: c.-764 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-764A>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314952:A>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-755A>T: HGVSInvalidIntervalError: c.-755 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-755A>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314954:G>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-753G>T: HGVSInvalidIntervalError: c.-753 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-753G>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314963:G>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-744G>A: HGVSInvalidIntervalError: c.-744 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-744G>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314965:T>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-742T>C: HGVSInvalidIntervalError: c.-742 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-742T>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314968:T>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-739T>C: HGVSInvalidIntervalError: c.-739 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-739T>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314971:A>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-736A>G: HGVSInvalidIntervalError: c.-736 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-736A>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314975:CT>AC"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-732_-731delinsAC: HGVSInvalidIntervalError: c.-732 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-732_-731delinsAC"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314983:C>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-724C>G: HGVSInvalidIntervalError: c.-724 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-724C>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314985:A>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-722A>T: HGVSInvalidIntervalError: c.-722 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-722A>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314986:T>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-721T>C: HGVSInvalidIntervalError: c.-721 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-721T>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314989:C>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-718C>G: HGVSInvalidIntervalError: c.-718 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-718C>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314991:G>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-716G>T: HGVSInvalidIntervalError: c.-716 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-716G>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314998:T>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-709T>C: HGVSInvalidIntervalError: c.-709 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-709T>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32314999:A>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-708A>G: HGVSInvalidIntervalError: c.-708 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-708A>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315001:T>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-706T>C: HGVSInvalidIntervalError: c.-706 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-706T>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315004:A>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-703A>T: HGVSInvalidIntervalError: c.-703 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-703A>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315007:T>TA"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-696dup: HGVSInvalidIntervalError: c.-696 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-696dup"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315011:A>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-696A>G: HGVSInvalidIntervalError: c.-696 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-696A>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315013:C>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-694C>T: HGVSInvalidIntervalError: c.-694 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-694C>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315013:CCT>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-691_-690del: HGVSInvalidIntervalError: c.-691 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-691_-690del"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315033:C>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-674C>T: HGVSInvalidIntervalError: c.-674 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-674C>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315034:C>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-673C>A: HGVSInvalidIntervalError: c.-673 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-673C>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315036:C>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-671C>T: HGVSInvalidIntervalError: c.-671 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-671C>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315040:C>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-667C>G: HGVSInvalidIntervalError: c.-667 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-667C>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315043:T>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-664T>C: HGVSInvalidIntervalError: c.-664 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-664T>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315049:T>TAAGTGAAGTCATCCACAACC"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-656_-637dup: HGVSInvalidIntervalError: c.-656 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-656_-637dup"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315052:G>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-655G>T: HGVSInvalidIntervalError: c.-655 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-655G>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315056:A>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-651A>G: HGVSInvalidIntervalError: c.-651 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-651A>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315061:T>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-646T>C: HGVSInvalidIntervalError: c.-646 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-646T>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315062:C>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-645C>A: HGVSInvalidIntervalError: c.-645 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-645C>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315071:C>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-636C>T: HGVSInvalidIntervalError: c.-636 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-636C>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315075:C>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-632C>G: HGVSInvalidIntervalError: c.-632 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-632C>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315076:C>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-631C>T: HGVSInvalidIntervalError: c.-631 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-631C>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315076:C>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-631C>A: HGVSInvalidIntervalError: c.-631 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-631C>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315078:A>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-629A>T: HGVSInvalidIntervalError: c.-629 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-629A>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315080:C>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-627C>T: HGVSInvalidIntervalError: c.-627 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-627C>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315084:CTA>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-622_-621del: HGVSInvalidIntervalError: c.-622 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-622_-621del"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315090:T>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-617T>G: HGVSInvalidIntervalError: c.-617 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-617T>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315094:G>GT"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-612dup: HGVSInvalidIntervalError: c.-612 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-612dup"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315101:C>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-606C>A: HGVSInvalidIntervalError: c.-606 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-606C>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315102:G>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-605G>C: HGVSInvalidIntervalError: c.-605 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-605G>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315109:T>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-598T>C: HGVSInvalidIntervalError: c.-598 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-598T>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315115:G>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-592G>C: HGVSInvalidIntervalError: c.-592 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-592G>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315121:G>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-586G>A: HGVSInvalidIntervalError: c.-586 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-586G>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315127:A>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-580A>G: HGVSInvalidIntervalError: c.-580 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-580A>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315134:A>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-573A>G: HGVSInvalidIntervalError: c.-573 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-573A>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315145:G>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-562G>A: HGVSInvalidIntervalError: c.-562 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-562G>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315148:C>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-559C>A: HGVSInvalidIntervalError: c.-559 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-559C>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315157:G>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-550G>A: HGVSInvalidIntervalError: c.-550 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-550G>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315158:G>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-549G>A: HGVSInvalidIntervalError: c.-549 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-549G>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315159:T>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-548T>C: HGVSInvalidIntervalError: c.-548 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-548T>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315160:A>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-547A>G: HGVSInvalidIntervalError: c.-547 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-547A>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315165:A>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-542A>G: HGVSInvalidIntervalError: c.-542 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-542A>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315166:T>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-541T>C: HGVSInvalidIntervalError: c.-541 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-541T>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315168:G>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-539G>A: HGVSInvalidIntervalError: c.-539 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-539G>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315171:C>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-536C>A: HGVSInvalidIntervalError: c.-536 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-536C>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315173:C>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-534C>T: HGVSInvalidIntervalError: c.-534 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-534C>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315182:T>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-525T>C: HGVSInvalidIntervalError: c.-525 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-525T>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315195:C>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-512C>T: HGVSInvalidIntervalError: c.-512 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-512C>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315201:A>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-506A>G: HGVSInvalidIntervalError: c.-506 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-506A>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315209:C>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-498C>G: HGVSInvalidIntervalError: c.-498 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-498C>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315225:G>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-482G>A: HGVSInvalidIntervalError: c.-482 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-482G>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315228:A>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-479A>C: HGVSInvalidIntervalError: c.-479 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-479A>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315229:T>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-478T>C: HGVSInvalidIntervalError: c.-478 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-478T>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315232:G>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-475G>A: HGVSInvalidIntervalError: c.-475 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-475G>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315236:C>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-471C>G: HGVSInvalidIntervalError: c.-471 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-471C>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315240:G>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-467G>C: HGVSInvalidIntervalError: c.-467 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-467G>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315243:T>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-464T>C: HGVSInvalidIntervalError: c.-464 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-464T>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315258:C>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-449C>G: HGVSInvalidIntervalError: c.-449 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-449C>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315267:G>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-440G>A: HGVSInvalidIntervalError: c.-440 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-440G>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315272:G>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-435G>C: HGVSInvalidIntervalError: c.-435 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-435G>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315286:T>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-421T>C: HGVSInvalidIntervalError: c.-421 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-421T>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315289:A>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-418A>G: HGVSInvalidIntervalError: c.-418 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-418A>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315291:G>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-416G>C: HGVSInvalidIntervalError: c.-416 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-416G>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315294:C>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-413C>T: HGVSInvalidIntervalError: c.-413 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-413C>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315304:A>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-403A>G: HGVSInvalidIntervalError: c.-403 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-403A>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315311:A>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-396A>C: HGVSInvalidIntervalError: c.-396 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-396A>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315312:C>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-395C>T: HGVSInvalidIntervalError: c.-395 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-395C>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315315:T>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-392T>A: HGVSInvalidIntervalError: c.-392 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-392T>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315318:A>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-389A>C: HGVSInvalidIntervalError: c.-389 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-389A>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315334:G>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-373G>T: HGVSInvalidIntervalError: c.-373 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-373G>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315347:C>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-360C>T: HGVSInvalidIntervalError: c.-360 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-360C>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315350:T>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-357T>C: HGVSInvalidIntervalError: c.-357 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-357T>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315355:A>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-352A>G: HGVSInvalidIntervalError: c.-352 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-352A>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315367:G>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-340G>T: HGVSInvalidIntervalError: c.-340 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-340G>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315369:A>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-338A>T: HGVSInvalidIntervalError: c.-338 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-338A>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315369:A>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-338A>G: HGVSInvalidIntervalError: c.-338 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-338A>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315375:T>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-332T>G: HGVSInvalidIntervalError: c.-332 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-332T>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315376:T>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-331T>C: HGVSInvalidIntervalError: c.-331 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-331T>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315381:C>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-326C>T: HGVSInvalidIntervalError: c.-326 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-326C>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315383:C>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-324C>A: HGVSInvalidIntervalError: c.-324 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-324C>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315385:CTG>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-321T>G: HGVSInvalidIntervalError: c.-321 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-321T>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315386:T>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-321_-320del: HGVSInvalidIntervalError: c.-321 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-321_-320del"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315388:A>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-319A>T: HGVSInvalidIntervalError: c.-319 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-319A>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315389:G>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-318G>A: HGVSInvalidIntervalError: c.-318 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-318G>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315395:C>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-312C>A: HGVSInvalidIntervalError: c.-312 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-312C>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315398:G>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-309G>A: HGVSInvalidIntervalError: c.-309 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-309G>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315399:C>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-308C>A: HGVSInvalidIntervalError: c.-308 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-308C>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315401:G>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-306G>A: HGVSInvalidIntervalError: c.-306 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-306G>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315403:G>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-304G>T: HGVSInvalidIntervalError: c.-304 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-304G>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315403:G>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-304G>A: HGVSInvalidIntervalError: c.-304 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-304G>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315405:C>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-302C>G: HGVSInvalidIntervalError: c.-302 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-302C>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315406:C>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-301C>T: HGVSInvalidIntervalError: c.-301 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-301C>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315406:C>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-301C>A: HGVSInvalidIntervalError: c.-301 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-301C>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315407:C>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-300C>G: HGVSInvalidIntervalError: c.-300 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-300C>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315409:C>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-298C>T: HGVSInvalidIntervalError: c.-298 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-298C>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315409:C>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-298C>G: HGVSInvalidIntervalError: c.-298 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-298C>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315410:C>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-297C>G: HGVSInvalidIntervalError: c.-297 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-297C>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315422:T>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-285T>C: HGVSInvalidIntervalError: c.-285 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-285T>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315425:G>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-282G>A: HGVSInvalidIntervalError: c.-282 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-282G>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315426:G>GGTGGTGCGTGTGCTGC"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-277_-262dup: HGVSInvalidIntervalError: c.-277 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-277_-262dup"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315426:G>GGTGGTGCGT"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-277_-269dup: HGVSInvalidIntervalError: c.-277 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-277_-269dup"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315427:G>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-280G>A: HGVSInvalidIntervalError: c.-280 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-280G>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315430:G>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-277G>A: HGVSInvalidIntervalError: c.-277 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-277G>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315432:G>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-275G>T: HGVSInvalidIntervalError: c.-275 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-275G>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315438:G>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-269G>A: HGVSInvalidIntervalError: c.-269 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-269G>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315440:T>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-267T>C: HGVSInvalidIntervalError: c.-267 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-267T>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315443:G>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-264G>A: HGVSInvalidIntervalError: c.-264 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-264G>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315444:T>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-263T>G: HGVSInvalidIntervalError: c.-263 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-263T>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315444:T>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-263T>C: HGVSInvalidIntervalError: c.-263 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-263T>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315445:G>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-262G>C: HGVSInvalidIntervalError: c.-262 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-262G>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315448:G>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-259G>C: HGVSInvalidIntervalError: c.-259 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-259G>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315449:C>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-258C>T: HGVSInvalidIntervalError: c.-258 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-258C>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315451:T>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-256T>G: HGVSInvalidIntervalError: c.-256 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-256T>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315451:T>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-256T>A: HGVSInvalidIntervalError: c.-256 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-256T>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315467:C>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-240C>T: HGVSInvalidIntervalError: c.-240 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-240C>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA2:chr13:32315468:C>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-239C>T: HGVSInvalidIntervalError: c.-239 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-239C>T"
     },
     {
       "error_code": "normalization_engine_failure",
@@ -748,13 +923,13 @@
     },
     {
       "error_code": "normalization_engine_failure",
-      "reason": "Local HGVS normalization failed for NM_000059.4:c.-214C>A: HGVSInvalidIntervalError: c.-214 coordinate is out of bounds",
-      "source_name": "NM_000059.4:c.-214C>A"
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-214C>T: HGVSInvalidIntervalError: c.-214 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-214C>T"
     },
     {
       "error_code": "normalization_engine_failure",
-      "reason": "Local HGVS normalization failed for NM_000059.4:c.-214C>T: HGVSInvalidIntervalError: c.-214 coordinate is out of bounds",
-      "source_name": "NM_000059.4:c.-214C>T"
+      "reason": "Local HGVS normalization failed for NM_000059.4:c.-214C>A: HGVSInvalidIntervalError: c.-214 coordinate is out of bounds",
+      "source_name": "NM_000059.4:c.-214C>A"
     },
     {
       "error_code": "normalization_engine_failure",
@@ -792,13 +967,14 @@
       "source_name": "NM_000059.4:c.-200C>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43044290:C>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.*1388G>T: HGVSInvalidIntervalError: c.*1388 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.*1388G>T"
     },
     {
       "error_code": "reference_data_unavailable",
-      "reason": "Required local reference data are unavailable for NM_007294.4:c.*1382_*1383insC: Sequence interval 7086:7107 is outside NM_007294.4 length 7088",
-      "source_name": "NM_007294.4:c.*1382_*1383insC"
+      "reason": "Required local reference data are unavailable for NM_007294.4:c.*1382dup: Sequence interval 7086:7107 is outside NM_007294.4 length 7088",
+      "source_name": "NM_007294.4:c.*1382dup"
     },
     {
       "error_code": "reference_data_unavailable",
@@ -831,10 +1007,6 @@
       "source_name": "NM_007294.4:c.*1364C>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43074231:<CNV>><CNV>"
-    },
-    {
       "error_code": "RuntimeError",
       "reason": "HGVS normalization conflicts with normalized indel snapshot: BRCA1 c.70_80del -> c.71_81del, snapshot -> c.70_80del",
       "source_name": "NM_007294.4:c.70_80del"
@@ -851,149 +1023,183 @@
     },
     {
       "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.-119G>C: HGVSInvalidIntervalError: c.-119 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.-119G>C"
+    },
+    {
+      "error_code": "normalization_engine_failure",
       "reason": "Local HGVS normalization failed for NM_007294.4:c.-119del: HGVSInvalidIntervalError: c.-119 coordinate is out of bounds",
       "source_name": "NM_007294.4:c.-119del"
     },
     {
       "error_code": "normalization_engine_failure",
-      "reason": "Local HGVS normalization failed for NM_007294.4:c.-119G>C: HGVSInvalidIntervalError: c.-119 coordinate is out of bounds",
-      "source_name": "NM_007294.4:c.-119G>C"
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.-120T>A: HGVSInvalidIntervalError: c.-120 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.-120T>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43125371:A>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.-121G>C: HGVSInvalidIntervalError: c.-121 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.-121G>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43125372:C>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.-122C>T: HGVSInvalidIntervalError: c.-122 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.-122C>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43125373:G>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.-125C>T: HGVSInvalidIntervalError: c.-125 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.-125C>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43125376:G>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.-129T>A: HGVSInvalidIntervalError: c.-129 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.-129T>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43125380:A>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.-137_-133delinsCCGG: HGVSInvalidIntervalError: c.-137 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.-137_-133delinsCCGG"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43125384:G>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.-133C>T: HGVSInvalidIntervalError: c.-133 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.-133C>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43125384:GCAGT>CCGG"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.-135T>A: HGVSInvalidIntervalError: c.-135 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.-135T>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43125386:A>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.-136C>T: HGVSInvalidIntervalError: c.-136 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.-136C>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43125387:G>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.-137A>G: HGVSInvalidIntervalError: c.-137 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.-137A>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43125388:T>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.-138A>G: HGVSInvalidIntervalError: c.-138 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.-138A>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43125389:T>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.-142T>A: HGVSInvalidIntervalError: c.-142 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.-142T>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43125393:A>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.-143A>G: HGVSInvalidIntervalError: c.-143 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.-143A>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43125394:T>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.-146dup: HGVSInvalidIntervalError: c.-146 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.-146dup"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43125396:T>GA"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.-145delinsTC: HGVSInvalidIntervalError: c.-145 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.-145delinsTC"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43125396:T>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.-145A>G: HGVSInvalidIntervalError: c.-145 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.-145A>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43125396:T>TA"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.-146T>A: HGVSInvalidIntervalError: c.-146 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.-146T>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43125397:A>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.-146T>C: HGVSInvalidIntervalError: c.-146 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.-146T>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43125397:A>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.-147A>G: HGVSInvalidIntervalError: c.-147 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.-147A>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43125398:T>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.-148G>A: HGVSInvalidIntervalError: c.-148 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.-148G>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43125399:C>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.-149A>G: HGVSInvalidIntervalError: c.-149 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.-149A>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43125400:T>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.-154A>C: HGVSInvalidIntervalError: c.-154 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.-154A>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43125405:T>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.-188C>T: HGVSInvalidIntervalError: c.-188 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.-188C>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43125439:G>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.-192T>C: HGVSInvalidIntervalError: c.-192 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.-192T>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43125443:A>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.-193G>A: HGVSInvalidIntervalError: c.-193 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.-193G>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43125444:C>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.-195C>A: HGVSInvalidIntervalError: c.-195 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.-195C>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43125446:G>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.-201G>A: HGVSInvalidIntervalError: c.-201 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.-201G>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43125452:C>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.-219G>A: HGVSInvalidIntervalError: c.-219 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.-219G>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43125470:C>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.-219G>C: HGVSInvalidIntervalError: c.-219 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.-219G>C"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43125470:C>G"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.-220C>A: HGVSInvalidIntervalError: c.-220 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.-220C>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43125471:G>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.-236G>A: HGVSInvalidIntervalError: c.-236 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.-236G>A"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43125487:C>T"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.-244C>T: HGVSInvalidIntervalError: c.-244 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.-244C>T"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43125495:G>A"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.-253T>G: HGVSInvalidIntervalError: c.-253 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.-253T>G"
     },
     {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43125504:A>C"
-    },
-    {
-      "reason": "The source row has genomic coordinates but no reference-transcript c. HGVS.",
-      "source_name": "BRCA1:chr17:43125515:A>C"
+      "error_code": "normalization_engine_failure",
+      "reason": "Local HGVS normalization failed for NM_007294.4:c.-264T>G: HGVSInvalidIntervalError: c.-264 coordinate is out of bounds",
+      "source_name": "NM_007294.4:c.-264T>G"
     },
     {
       "error_code": "normalization_engine_failure",
@@ -1001,20 +1207,889 @@
       "source_name": "NM_007294.4:c.-676T>A"
     }
   ],
-  "index_sha256": "5523eef1dc0df43326605477e5bdee1fec64880891f694be17e52d7c0dd9af9a",
+  "index_sha256": "c280501defaea456ced960b7b38ff5d2bd32a9cf2430636daabf9a12b08a944a",
   "likelihood_ratio_statuses": {
-    "available": 12285,
-    "source_reported_zero": 371,
-    "unavailable_conflict": 294
+    "available": 5835,
+    "no_informative_evidence": 7084,
+    "source_reported_zero": 28
   },
   "normalization": {
     "counts": {
-      "indels_not_in_reference_snapshot": 236,
-      "known_indels_cross_checked": 1664,
-      "notations_canonicalized": 758,
-      "source_records_normalized": 13245
+      "indels_not_in_reference_snapshot": 214,
+      "known_indels_cross_checked": 1388,
+      "source_records_normalized": 12947
     },
     "failures": [
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-1276T>C: HGVSInvalidIntervalError: c.-1276 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-1276T>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-1270G>C: HGVSInvalidIntervalError: c.-1270 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-1270G>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-1252T>C: HGVSInvalidIntervalError: c.-1252 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-1252T>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-1250C>T: HGVSInvalidIntervalError: c.-1250 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-1250C>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-1246C>T: HGVSInvalidIntervalError: c.-1246 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-1246C>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-1237G>C: HGVSInvalidIntervalError: c.-1237 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-1237G>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-1236G>A: HGVSInvalidIntervalError: c.-1236 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-1236G>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-1223C>T: HGVSInvalidIntervalError: c.-1223 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-1223C>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-1218G>A: HGVSInvalidIntervalError: c.-1218 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-1218G>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-1217A>T: HGVSInvalidIntervalError: c.-1217 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-1217A>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-1217A>G: HGVSInvalidIntervalError: c.-1217 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-1217A>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-1183C>T: HGVSInvalidIntervalError: c.-1183 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-1183C>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-1178A>G: HGVSInvalidIntervalError: c.-1178 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-1178A>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-1174A>G: HGVSInvalidIntervalError: c.-1174 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-1174A>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-1169G>A: HGVSInvalidIntervalError: c.-1169 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-1169G>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-1167_-1166del: HGVSInvalidIntervalError: c.-1167 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-1167_-1166del"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-1167T>C: HGVSInvalidIntervalError: c.-1167 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-1167T>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-1162C>T: HGVSInvalidIntervalError: c.-1162 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-1162C>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-1161G>A: HGVSInvalidIntervalError: c.-1161 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-1161G>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-1159A>G: HGVSInvalidIntervalError: c.-1159 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-1159A>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-1157C>G: HGVSInvalidIntervalError: c.-1157 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-1157C>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-1127G>C: HGVSInvalidIntervalError: c.-1127 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-1127G>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-1109C>T: HGVSInvalidIntervalError: c.-1109 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-1109C>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-1103G>A: HGVSInvalidIntervalError: c.-1103 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-1103G>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-1096G>A: HGVSInvalidIntervalError: c.-1096 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-1096G>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-1079A>G: HGVSInvalidIntervalError: c.-1079 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-1079A>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-1059T>C: HGVSInvalidIntervalError: c.-1059 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-1059T>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-1057A>G: HGVSInvalidIntervalError: c.-1057 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-1057A>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-924C>A: HGVSInvalidIntervalError: c.-924 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-924C>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-908C>T: HGVSInvalidIntervalError: c.-908 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-908C>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-849A>G: HGVSInvalidIntervalError: c.-849 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-849A>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-847A>T: HGVSInvalidIntervalError: c.-847 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-847A>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-847A>G: HGVSInvalidIntervalError: c.-847 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-847A>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-846A>G: HGVSInvalidIntervalError: c.-846 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-846A>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-842A>G: HGVSInvalidIntervalError: c.-842 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-842A>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-823T>C: HGVSInvalidIntervalError: c.-823 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-823T>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-819G>A: HGVSInvalidIntervalError: c.-819 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-819G>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-801T>A: HGVSInvalidIntervalError: c.-801 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-801T>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-799dup: HGVSInvalidIntervalError: c.-799 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-799dup"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-800T>G: HGVSInvalidIntervalError: c.-800 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-800T>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-798A>C: HGVSInvalidIntervalError: c.-798 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-798A>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-796G>T: HGVSInvalidIntervalError: c.-796 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-796G>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-791A>C: HGVSInvalidIntervalError: c.-791 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-791A>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-786A>G: HGVSInvalidIntervalError: c.-786 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-786A>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-781G>C: HGVSInvalidIntervalError: c.-781 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-781G>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-779T>C: HGVSInvalidIntervalError: c.-779 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-779T>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-764A>G: HGVSInvalidIntervalError: c.-764 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-764A>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-755A>T: HGVSInvalidIntervalError: c.-755 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-755A>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-753G>T: HGVSInvalidIntervalError: c.-753 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-753G>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-744G>A: HGVSInvalidIntervalError: c.-744 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-744G>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-742T>C: HGVSInvalidIntervalError: c.-742 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-742T>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-739T>C: HGVSInvalidIntervalError: c.-739 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-739T>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-736A>G: HGVSInvalidIntervalError: c.-736 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-736A>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-732_-731delinsAC: HGVSInvalidIntervalError: c.-732 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-732_-731delinsAC"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-724C>G: HGVSInvalidIntervalError: c.-724 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-724C>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-722A>T: HGVSInvalidIntervalError: c.-722 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-722A>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-721T>C: HGVSInvalidIntervalError: c.-721 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-721T>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-718C>G: HGVSInvalidIntervalError: c.-718 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-718C>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-716G>T: HGVSInvalidIntervalError: c.-716 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-716G>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-709T>C: HGVSInvalidIntervalError: c.-709 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-709T>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-708A>G: HGVSInvalidIntervalError: c.-708 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-708A>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-706T>C: HGVSInvalidIntervalError: c.-706 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-706T>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-703A>T: HGVSInvalidIntervalError: c.-703 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-703A>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-696dup: HGVSInvalidIntervalError: c.-696 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-696dup"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-696A>G: HGVSInvalidIntervalError: c.-696 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-696A>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-694C>T: HGVSInvalidIntervalError: c.-694 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-694C>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-691_-690del: HGVSInvalidIntervalError: c.-691 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-691_-690del"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-674C>T: HGVSInvalidIntervalError: c.-674 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-674C>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-673C>A: HGVSInvalidIntervalError: c.-673 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-673C>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-671C>T: HGVSInvalidIntervalError: c.-671 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-671C>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-667C>G: HGVSInvalidIntervalError: c.-667 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-667C>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-664T>C: HGVSInvalidIntervalError: c.-664 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-664T>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-656_-637dup: HGVSInvalidIntervalError: c.-656 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-656_-637dup"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-655G>T: HGVSInvalidIntervalError: c.-655 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-655G>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-651A>G: HGVSInvalidIntervalError: c.-651 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-651A>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-646T>C: HGVSInvalidIntervalError: c.-646 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-646T>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-645C>A: HGVSInvalidIntervalError: c.-645 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-645C>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-636C>T: HGVSInvalidIntervalError: c.-636 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-636C>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-632C>G: HGVSInvalidIntervalError: c.-632 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-632C>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-631C>T: HGVSInvalidIntervalError: c.-631 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-631C>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-631C>A: HGVSInvalidIntervalError: c.-631 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-631C>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-629A>T: HGVSInvalidIntervalError: c.-629 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-629A>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-627C>T: HGVSInvalidIntervalError: c.-627 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-627C>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-622_-621del: HGVSInvalidIntervalError: c.-622 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-622_-621del"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-617T>G: HGVSInvalidIntervalError: c.-617 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-617T>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-612dup: HGVSInvalidIntervalError: c.-612 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-612dup"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-606C>A: HGVSInvalidIntervalError: c.-606 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-606C>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-605G>C: HGVSInvalidIntervalError: c.-605 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-605G>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-598T>C: HGVSInvalidIntervalError: c.-598 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-598T>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-592G>C: HGVSInvalidIntervalError: c.-592 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-592G>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-586G>A: HGVSInvalidIntervalError: c.-586 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-586G>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-580A>G: HGVSInvalidIntervalError: c.-580 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-580A>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-573A>G: HGVSInvalidIntervalError: c.-573 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-573A>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-562G>A: HGVSInvalidIntervalError: c.-562 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-562G>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-559C>A: HGVSInvalidIntervalError: c.-559 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-559C>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-550G>A: HGVSInvalidIntervalError: c.-550 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-550G>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-549G>A: HGVSInvalidIntervalError: c.-549 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-549G>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-548T>C: HGVSInvalidIntervalError: c.-548 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-548T>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-547A>G: HGVSInvalidIntervalError: c.-547 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-547A>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-542A>G: HGVSInvalidIntervalError: c.-542 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-542A>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-541T>C: HGVSInvalidIntervalError: c.-541 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-541T>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-539G>A: HGVSInvalidIntervalError: c.-539 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-539G>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-536C>A: HGVSInvalidIntervalError: c.-536 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-536C>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-534C>T: HGVSInvalidIntervalError: c.-534 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-534C>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-525T>C: HGVSInvalidIntervalError: c.-525 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-525T>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-512C>T: HGVSInvalidIntervalError: c.-512 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-512C>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-506A>G: HGVSInvalidIntervalError: c.-506 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-506A>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-498C>G: HGVSInvalidIntervalError: c.-498 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-498C>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-482G>A: HGVSInvalidIntervalError: c.-482 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-482G>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-479A>C: HGVSInvalidIntervalError: c.-479 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-479A>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-478T>C: HGVSInvalidIntervalError: c.-478 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-478T>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-475G>A: HGVSInvalidIntervalError: c.-475 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-475G>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-471C>G: HGVSInvalidIntervalError: c.-471 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-471C>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-467G>C: HGVSInvalidIntervalError: c.-467 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-467G>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-464T>C: HGVSInvalidIntervalError: c.-464 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-464T>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-449C>G: HGVSInvalidIntervalError: c.-449 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-449C>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-440G>A: HGVSInvalidIntervalError: c.-440 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-440G>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-435G>C: HGVSInvalidIntervalError: c.-435 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-435G>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-421T>C: HGVSInvalidIntervalError: c.-421 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-421T>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-418A>G: HGVSInvalidIntervalError: c.-418 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-418A>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-416G>C: HGVSInvalidIntervalError: c.-416 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-416G>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-413C>T: HGVSInvalidIntervalError: c.-413 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-413C>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-403A>G: HGVSInvalidIntervalError: c.-403 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-403A>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-396A>C: HGVSInvalidIntervalError: c.-396 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-396A>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-395C>T: HGVSInvalidIntervalError: c.-395 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-395C>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-392T>A: HGVSInvalidIntervalError: c.-392 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-392T>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-389A>C: HGVSInvalidIntervalError: c.-389 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-389A>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-373G>T: HGVSInvalidIntervalError: c.-373 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-373G>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-360C>T: HGVSInvalidIntervalError: c.-360 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-360C>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-357T>C: HGVSInvalidIntervalError: c.-357 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-357T>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-352A>G: HGVSInvalidIntervalError: c.-352 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-352A>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-340G>T: HGVSInvalidIntervalError: c.-340 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-340G>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-338A>T: HGVSInvalidIntervalError: c.-338 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-338A>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-338A>G: HGVSInvalidIntervalError: c.-338 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-338A>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-332T>G: HGVSInvalidIntervalError: c.-332 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-332T>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-331T>C: HGVSInvalidIntervalError: c.-331 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-331T>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-326C>T: HGVSInvalidIntervalError: c.-326 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-326C>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-324C>A: HGVSInvalidIntervalError: c.-324 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-324C>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-321T>G: HGVSInvalidIntervalError: c.-321 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-321T>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-321_-320del: HGVSInvalidIntervalError: c.-321 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-321_-320del"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-319A>T: HGVSInvalidIntervalError: c.-319 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-319A>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-318G>A: HGVSInvalidIntervalError: c.-318 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-318G>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-312C>A: HGVSInvalidIntervalError: c.-312 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-312C>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-309G>A: HGVSInvalidIntervalError: c.-309 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-309G>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-308C>A: HGVSInvalidIntervalError: c.-308 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-308C>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-306G>A: HGVSInvalidIntervalError: c.-306 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-306G>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-304G>T: HGVSInvalidIntervalError: c.-304 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-304G>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-304G>A: HGVSInvalidIntervalError: c.-304 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-304G>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-302C>G: HGVSInvalidIntervalError: c.-302 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-302C>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-301C>T: HGVSInvalidIntervalError: c.-301 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-301C>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-301C>A: HGVSInvalidIntervalError: c.-301 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-301C>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-300C>G: HGVSInvalidIntervalError: c.-300 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-300C>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-298C>T: HGVSInvalidIntervalError: c.-298 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-298C>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-298C>G: HGVSInvalidIntervalError: c.-298 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-298C>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-297C>G: HGVSInvalidIntervalError: c.-297 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-297C>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-285T>C: HGVSInvalidIntervalError: c.-285 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-285T>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-282G>A: HGVSInvalidIntervalError: c.-282 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-282G>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-277_-262dup: HGVSInvalidIntervalError: c.-277 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-277_-262dup"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-277_-269dup: HGVSInvalidIntervalError: c.-277 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-277_-269dup"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-280G>A: HGVSInvalidIntervalError: c.-280 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-280G>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-277G>A: HGVSInvalidIntervalError: c.-277 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-277G>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-275G>T: HGVSInvalidIntervalError: c.-275 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-275G>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-269G>A: HGVSInvalidIntervalError: c.-269 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-269G>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-267T>C: HGVSInvalidIntervalError: c.-267 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-267T>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-264G>A: HGVSInvalidIntervalError: c.-264 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-264G>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-263T>G: HGVSInvalidIntervalError: c.-263 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-263T>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-263T>C: HGVSInvalidIntervalError: c.-263 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-263T>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-262G>C: HGVSInvalidIntervalError: c.-262 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-262G>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-259G>C: HGVSInvalidIntervalError: c.-259 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-259G>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-258C>T: HGVSInvalidIntervalError: c.-258 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-258C>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-256T>G: HGVSInvalidIntervalError: c.-256 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-256T>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-256T>A: HGVSInvalidIntervalError: c.-256 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-256T>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-240C>T: HGVSInvalidIntervalError: c.-240 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-240C>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-239C>T: HGVSInvalidIntervalError: c.-239 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-239C>T"
+      },
       {
         "error_code": "normalization_engine_failure",
         "reason": "Local HGVS normalization failed for NM_000059.4:c.-223C>A: HGVSInvalidIntervalError: c.-223 coordinate is out of bounds",
@@ -1037,13 +2112,13 @@
       },
       {
         "error_code": "normalization_engine_failure",
-        "reason": "Local HGVS normalization failed for NM_000059.4:c.-214C>A: HGVSInvalidIntervalError: c.-214 coordinate is out of bounds",
-        "source_name": "NM_000059.4:c.-214C>A"
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-214C>T: HGVSInvalidIntervalError: c.-214 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-214C>T"
       },
       {
         "error_code": "normalization_engine_failure",
-        "reason": "Local HGVS normalization failed for NM_000059.4:c.-214C>T: HGVSInvalidIntervalError: c.-214 coordinate is out of bounds",
-        "source_name": "NM_000059.4:c.-214C>T"
+        "reason": "Local HGVS normalization failed for NM_000059.4:c.-214C>A: HGVSInvalidIntervalError: c.-214 coordinate is out of bounds",
+        "source_name": "NM_000059.4:c.-214C>A"
       },
       {
         "error_code": "normalization_engine_failure",
@@ -1081,9 +2156,14 @@
         "source_name": "NM_000059.4:c.-200C>T"
       },
       {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.*1388G>T: HGVSInvalidIntervalError: c.*1388 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.*1388G>T"
+      },
+      {
         "error_code": "reference_data_unavailable",
-        "reason": "Required local reference data are unavailable for NM_007294.4:c.*1382_*1383insC: Sequence interval 7086:7107 is outside NM_007294.4 length 7088",
-        "source_name": "NM_007294.4:c.*1382_*1383insC"
+        "reason": "Required local reference data are unavailable for NM_007294.4:c.*1382dup: Sequence interval 7086:7107 is outside NM_007294.4 length 7088",
+        "source_name": "NM_007294.4:c.*1382dup"
       },
       {
         "error_code": "reference_data_unavailable",
@@ -1132,13 +2212,183 @@
       },
       {
         "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.-119G>C: HGVSInvalidIntervalError: c.-119 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.-119G>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
         "reason": "Local HGVS normalization failed for NM_007294.4:c.-119del: HGVSInvalidIntervalError: c.-119 coordinate is out of bounds",
         "source_name": "NM_007294.4:c.-119del"
       },
       {
         "error_code": "normalization_engine_failure",
-        "reason": "Local HGVS normalization failed for NM_007294.4:c.-119G>C: HGVSInvalidIntervalError: c.-119 coordinate is out of bounds",
-        "source_name": "NM_007294.4:c.-119G>C"
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.-120T>A: HGVSInvalidIntervalError: c.-120 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.-120T>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.-121G>C: HGVSInvalidIntervalError: c.-121 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.-121G>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.-122C>T: HGVSInvalidIntervalError: c.-122 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.-122C>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.-125C>T: HGVSInvalidIntervalError: c.-125 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.-125C>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.-129T>A: HGVSInvalidIntervalError: c.-129 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.-129T>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.-137_-133delinsCCGG: HGVSInvalidIntervalError: c.-137 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.-137_-133delinsCCGG"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.-133C>T: HGVSInvalidIntervalError: c.-133 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.-133C>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.-135T>A: HGVSInvalidIntervalError: c.-135 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.-135T>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.-136C>T: HGVSInvalidIntervalError: c.-136 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.-136C>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.-137A>G: HGVSInvalidIntervalError: c.-137 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.-137A>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.-138A>G: HGVSInvalidIntervalError: c.-138 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.-138A>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.-142T>A: HGVSInvalidIntervalError: c.-142 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.-142T>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.-143A>G: HGVSInvalidIntervalError: c.-143 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.-143A>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.-146dup: HGVSInvalidIntervalError: c.-146 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.-146dup"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.-145delinsTC: HGVSInvalidIntervalError: c.-145 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.-145delinsTC"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.-145A>G: HGVSInvalidIntervalError: c.-145 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.-145A>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.-146T>A: HGVSInvalidIntervalError: c.-146 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.-146T>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.-146T>C: HGVSInvalidIntervalError: c.-146 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.-146T>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.-147A>G: HGVSInvalidIntervalError: c.-147 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.-147A>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.-148G>A: HGVSInvalidIntervalError: c.-148 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.-148G>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.-149A>G: HGVSInvalidIntervalError: c.-149 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.-149A>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.-154A>C: HGVSInvalidIntervalError: c.-154 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.-154A>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.-188C>T: HGVSInvalidIntervalError: c.-188 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.-188C>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.-192T>C: HGVSInvalidIntervalError: c.-192 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.-192T>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.-193G>A: HGVSInvalidIntervalError: c.-193 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.-193G>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.-195C>A: HGVSInvalidIntervalError: c.-195 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.-195C>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.-201G>A: HGVSInvalidIntervalError: c.-201 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.-201G>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.-219G>A: HGVSInvalidIntervalError: c.-219 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.-219G>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.-219G>C: HGVSInvalidIntervalError: c.-219 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.-219G>C"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.-220C>A: HGVSInvalidIntervalError: c.-220 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.-220C>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.-236G>A: HGVSInvalidIntervalError: c.-236 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.-236G>A"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.-244C>T: HGVSInvalidIntervalError: c.-244 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.-244C>T"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.-253T>G: HGVSInvalidIntervalError: c.-253 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.-253T>G"
+      },
+      {
+        "error_code": "normalization_engine_failure",
+        "reason": "Local HGVS normalization failed for NM_007294.4:c.-264T>G: HGVSInvalidIntervalError: c.-264 coordinate is out of bounds",
+        "source_name": "NM_007294.4:c.-264T>G"
       },
       {
         "error_code": "normalization_engine_failure",
@@ -1164,23 +2414,23 @@
     }
   },
   "normalization_conflicts": {
-    "excess_source_row_count": 295,
-    "source_row_count": 589,
-    "variant_count": 294
+    "excess_source_row_count": 0,
+    "source_row_count": 0,
+    "variant_count": 0
   },
-  "records": 12950,
+  "records": 12947,
   "reference_transcripts": {
     "NM_000059.4": "BRCA2",
     "NM_007294.4": "BRCA1"
   },
-  "rows_seen": 13481,
+  "rows_seen": 13182,
   "source_files": {
-    "ucsc_enigma_brcamfa_2026_08_18": {
+    "ucsc_enigma_brcamfa_2026_11_05": {
       "combination_status": "publisher_combined",
       "description_url": "https://hgdownload.soe.ucsc.edu/hubs/enigma/enigma.html",
-      "file": "BRCAmfa.hg38.2026-08-18.bed",
-      "sha256": "40729f95aff57c879f6d46f013ea2f2d1b0eab63d0fc92562c14454c702d85d0",
-      "track_release": "2026-08-18",
+      "file": "BRCAmfa.hg38.2026-11-05.bed",
+      "sha256": "d4f24f3b40669be68e8d6cfbbf406d03a6d889555ccf0e7a57424607d47e9672",
+      "track_release": "2026-11-05",
       "url": "https://hgdownload.soe.ucsc.edu/hubs/enigma/hg38/BRCAmfa.bb"
     }
   },
@@ -1217,10 +2467,15 @@
     ],
     "clinical_lr_data_release": {
       "build_record_url": "https://github.com/ucscGenomeBrowser/kent/blob/master/src/hg/makeDb/doc/enigma.txt",
+      "changes": [
+        "Exclude Zanti 2025 No evidence* ccLR from combined LR following ENIGMA VCEP guidance.",
+        "Merge equivalent alleles across source spellings; update HGVS/interval display and preserve five significant LR figures."
+      ],
       "description_url": "https://hgdownload.soe.ucsc.edu/hubs/enigma/enigma.html",
       "independent_of_specification_version": true,
       "name": "UCSC ENIGMA BRCA1/BRCA2 likelihood for PP4 and BP5",
-      "release_date": "2026-08-18",
+      "release_date": "2026-11-05",
+      "release_date_basis": "UCSC build record documents release on 2026-11-05; HTTP Last-Modified agrees.",
       "role": "Provides variant-specific publisher-combined clinical LR values"
     },
     "combination_policy": {
@@ -1229,13 +2484,14 @@
       "external_source_multiplication": "not_allowed",
       "publication_components": "Retain for audit and display. Do not multiply them again in ARIANE.",
       "runtime_input": "Use the publisher-combined LR exactly as supplied by the pinned UCSC ENIGMA track.",
-      "source_caveat": "UCSC reports that some residual overlap between Parsons 2019 and Easton 2007 may remain and recommends reviewing component values."
+      "source_caveat": "UCSC reports that some residual overlap between Parsons 2019 and Easton 2007 may remain and recommends reviewing component values.",
+      "uninformative_case_control": "Zanti No evidence* ccLR is retained for audit but excluded from combined LR, evidence types and contribution counts. A ccLR-only excluded row has no combined LR or criterion."
     },
     "conversion": {
-      "output_sha256_required": "40729f95aff57c879f6d46f013ea2f2d1b0eab63d0fc92562c14454c702d85d0",
+      "output_sha256_required": "d4f24f3b40669be68e8d6cfbbf406d03a6d889555ccf0e7a57424607d47e9672",
       "tool": "UCSC bigBedToBed linux.x86_64",
       "tool_download_url": "https://hgdownload.soe.ucsc.edu/admin/exe/linux.x86_64/bigBedToBed",
-      "tool_sha256_used_for_pinned_bed": "f69501853a8966afce2d473ae2185e682173ba43c252eb754a564f962eba5afb"
+      "tool_sha256_used_for_pinned_bed": "31305f8abc4c84934703c866eb8bbabd6012f192522fbf8ad2aef0191451f2bc"
     },
     "current_track_publications": [
       {
@@ -1260,7 +2516,7 @@
       }
     ],
     "datasets": {
-      "ucsc_enigma_brcamfa_2026_08_18": {
+      "ucsc_enigma_brcamfa_2026_11_05": {
         "assembly": "GRCh38",
         "columns": [
           "chrom",
@@ -1291,18 +2547,25 @@
           "mouseOver"
         ],
         "combination_status": "publisher_combined",
-        "derived_from_bigbed_file": "BRCAmfa.hg38.2026-08-18.bb",
-        "derived_from_bigbed_sha256": "853289298f01b2d8831066cba4c7ba7c3c7b5ae8dab78412fdf8376a6e628152",
-        "expected_rows": 13481,
-        "expected_rows_without_transcript_hgvsc": 210,
-        "file": "BRCAmfa.hg38.2026-08-18.bed",
-        "remote_content_length": 665599,
-        "remote_last_modified": "2026-08-18T22:07:46Z",
+        "derived_from_bigbed_file": "BRCAmfa.hg38.2026-11-05.bb",
+        "derived_from_bigbed_sha256": "833ca06d1dce0a0e412ee2e7fc3f345caf4037760caa310923cf58d2bb63182c",
+        "expected_rows": 13182,
+        "expected_rows_without_transcript_hgvsc": 0,
+        "file": "BRCAmfa.hg38.2026-11-05.bed",
+        "remote_content_length": 599867,
+        "remote_last_modified": "2026-11-05T14:38:48Z",
         "schema": "bed9+17",
-        "sha256": "40729f95aff57c879f6d46f013ea2f2d1b0eab63d0fc92562c14454c702d85d0",
+        "sha256": "d4f24f3b40669be68e8d6cfbbf406d03a6d889555ccf0e7a57424607d47e9672",
         "url": "https://hgdownload.soe.ucsc.edu/hubs/enigma/hg38/BRCAmfa.bb"
       }
     },
+    "notation_alias_sources": [
+      {
+        "file": "BRCAmfa.hg38.2026-08-18.bed",
+        "role": "Retain previously accepted source notations only after current reference normalization; do not reuse historical LR values.",
+        "sha256": "40729f95aff57c879f6d46f013ea2f2d1b0eab63d0fc92562c14454c702d85d0"
+      }
+    ],
     "schema_version": 3,
     "scope": "ENIGMA BRCA1/2 combined clinical likelihood ratios for PP4/BP5",
     "status": "validated_source_manifest",
@@ -1331,7 +2594,7 @@
     }
   },
   "source_manifest_file": "clinical_lr_sources.manifest.json",
-  "source_manifest_sha256": "43784cfbb3d7a7d7216872138c9d6b20f1491b54c38d346246eab05c725ddacd",
+  "source_manifest_sha256": "b2e6744e03222fb2a87d1c93d1fd66466b4a482100f67497974ae99cc16edef9",
   "status": "validated_derived_snapshot",
   "target_rule_version": "ENIGMA BRCA1/2 VCEP 1.2 PP4/BP5 thresholds"
 }

@@ -80,52 +80,25 @@ Nový registr se však neaktivuje automaticky: kandidáty musí odborně zkontro
 Nepřítomnost varianty v registru nadále nesmí být interpretována jako
 nepřítomnost RNA evidence.
 
-## 6. PP4/BP5: rozdíl mezi combined LR a štítkem zdrojového tracku
+## 6. PP4/BP5: klinický zdroj a prahy, vyřešeno 2026-12-14
 
-U 40 variant se síla vypočtená z nezkráceného `combined LR` podle publikovaných
-prahových hodnot ENIGMA VCEP v1.2 liší od štítku `ACMGcode` v UCSC ENIGMA
-tracku. Jde o 1 variantu u hranice BP5 Very Strong `0,00285`, 27 variant u
-hranice BP5 Strong `0,05`, 8 variant u hranice BP5 Moderate `0,23` a 4 varianty
-u hranice PP4 Moderate `4,3`. U posledních čtyř je výpočet ARIANE o jeden
-stupeň silnější než štítek zdroje. U ostatních 36 je výpočet ARIANE o jeden
-stupeň slabší.
+Odpověď ENIGMA VCEP z 15. října 2026 potvrdila, že se publikované LR kombinují
+a výsledná hodnota se převádí podle právě schválených specifikací. Rozdíly
+v prahových hodnotách ve zdrojovém štítku jsou rozdíly zaokrouhlení. ARIANE
+proto používá prahy VCEP v1.2 a zdrojový štítek ponechává v auditu.
 
-Rozdíly odpovídají dvěma zveřejněným sadám prahů. Specifikace ENIGMA VCEP
-v1.2, vydaná 9. ledna 2025, uvádí pro PP4 a BP5 hranice `4,3`, `0,23`, `0,05`
-a `0,00285`.
-Zanti et al., publikováno 25. května 2025, používá obecné kalibrované hranice
-`4,33`, `0,231`, `0,053` a `0,0029`. UCSC v srpnu 2026 nahradilo původní
-case-control složku hodnotami Zanti, přepočítalo combined LR a současně uvádí,
-že multifaktoriální likelihood track je sestaven z publikovaných studií a je
-nezávislý na verzi specifikace.
+Od ARIANE 1.10.18 je připnuté vydání UCSC z 5. listopadu 2026, které na pokyn
+ENIGMA VCEP vylučuje Zanti ccLR s označením `No evidence*`. Původní hodnota
+a důvod zůstávají v provenance; do evidence ani počtu příspěvků nevstupují.
+Záznam s tímto jediným ccLR nemá combined LR ani kód. Jde o změnu datového
+zdroje; specifikace zůstává v1.2. Vydání také slučuje ekvivalentní alely
+a uvádí LR na pět platných číslic. Převod zdroje, součty komponent, stav
+neinformativních záznamů a zachování aliasů mají regresní testy.
 
-Srpen 2026 tedy není datem vydání nové VCEP specifikace. Jde o datum
-aktualizace UCSC datového tracku. Aktuální registr ClinGen byl zkontrolován
-1. září 2026 a jako nejnovější schválenou specifikaci stále uvádí verzi 1.2,
-schválenou 9. ledna 2025. Záznam stejné verze na Zenodu vznikl technicky
-18. července 2026, ale nemění datum schválení ani obsah pravidel.
-
-Příkladem je BRCA2 `c.7805+34T>G`. Track uvádí combined LR `0,00286` a štítek
-BP5 Very Strong. Hodnota splňuje hranici Zanti `<= 0,0029`, ale nesplňuje
-hranici VCEP v1.2 `<= 0,00285`. Podle VCEP v1.2 proto ARIANE přiřadí
-BP5 Strong. Nejde o rozdílnou hodnotu LR, ale o rozdílnou hranici pro převod LR
-na sílu kritéria.
-
-Zanti je novější než VCEP v1.2, ale novější publikace sama nemění platnou
-specifikaci VCEP. ARIANE proto používá numerické LR z aktuálního tracku a sílu
-odvozuje z prahů připnuté politiky VCEP v1.2. Původní `ACMGcode`, použitá sada
-prahů a vypočtený výsledek VCEP se zachovávají pro audit. Prahy ani body se
-nemění podle štítku zdrojového datasetu.
-
-Zbývající dotaz k metodickému potvrzení: Má se aktualizovaný combined LR z
-UCSC tracku vždy převést na sílu pomocí doslovných prahů CSpec v1.2, i když
-štítek tracku odpovídá později publikovaným hranicím Zanti? Do vydání nové
-verze VCEP nebo získání výslovného metodického potvrzení ARIANE používá prahy
-VCEP v1.2.
-
-Zdroje: [ClinGen ENIGMA BRCA1/2 VCEP v1.2](https://cspec.genome.network/cspec/ui/svi/doc/GN092?version=1.2.0),
-[Zanti et al. 2025](https://www.nature.com/articles/s41467-025-59979-6) a
-[UCSC ENIGMA track](https://hgdownload.soe.ucsc.edu/hubs/enigma/enigma.html).
+Zdroje: [UCSC Methods a Changelog](https://hgdownload.soe.ucsc.edu/hubs/enigma/enigma.html),
+[technický záznam vydání](https://github.com/ucscGenomeBrowser/kent/blob/master/src/hg/makeDb/doc/enigma.txt),
+[ENIGMA VCEP v1.2](https://cspec.genome.network/cspec/ui/svi/doc/GN097?version=1.2)
+a `ClinGen_uncertainities_261015_MP_abs.docx`, otázka 2.
 
 ## 7. Lokální HGVS mapování pro další geny
 
